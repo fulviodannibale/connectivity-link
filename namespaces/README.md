@@ -23,7 +23,6 @@ Namespaces provide:
   - `developer-hub` - Developer Hub (Backstage) resources
   - `neuralbank-stack` - NeuralBank application resources
   - `rhbk-operator` - Keycloak resources
-  - `workshop-pipelines` - Tekton pipeline resources
   - `openshift-devspaces` - Dev Spaces resources
   - Additional namespaces as needed
 
@@ -53,13 +52,13 @@ This application is managed by ArgoCD:
 
 - **`developer-hub`**: Developer Hub (Backstage) deployment
 - **`neuralbank-stack`**: NeuralBank application stack
-- **`workshop-pipelines`**: Tekton pipelines and CI/CD resources
 - **`openshift-devspaces`**: Dev Spaces workspaces
 
 ### Operator Namespaces
 
 - **`rhbk-operator`**: Keycloak operator and instances
-- **`kuadrant-operator`**: Kuadrant/Authorino operator
+- **`kuadrant-operator`**: Solo si usas Kuadrant **upstream** por separado (opcional). Con RHCL no se usa.
+- **`kuadrant-system`**: Controlador de Kuadrant/Authorino **incluido en el operador RHCL** (Red Hat Connectivity Link). No hay que instalar un operador de Kuadrant aparte; RHCL lo despliega aquí.
 - **`rhdh-operator`**: Developer Hub operator
 
 ## Best Practices

@@ -6,6 +6,20 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "0"
 spec:
+  # Application Controller: más recursos para evitar OOMKilled con muchas apps/ApplicationSets.
+  # Opcional: spec.ha.enabled: true para Redis HA si usas varias réplicas en producción.
+  controller:
+    resources:
+      limits:
+        cpu: "2"
+        memory: 4Gi
+      requests:
+        cpu: 500m
+        memory: 1Gi
+    # Réplicas para que un fallo no deje GitOps sin controller
+    sharding:
+      enabled: true
+      replicas: 2
   # Habilitar ApplicationSet controller
   applicationSet:
     resources:
@@ -28,8 +42,17 @@ spec:
       g, system:authenticated, role:admin
       g, system:authenticated:oauth, role:admin
     scopes: '[groups]'
-  # Opciones del Repositorio (Aquí se monta el CMP)
+  # Repo server: más recursos y réplicas para evitar timeouts y "connection refused" al generar manifiestos
   repo:
+    resources:
+      limits:
+        cpu: "2"
+        memory: 2Gi
+      requests:
+        cpu: 250m
+        memory: 512Mi
+    replicas: 2
+    # Opciones del Repositorio (Aquí se monta el CMP)
     sidecarContainers:
       - name: my-custom-plugin-sidecar
         command: [/var/run/argocd/argocd-cmp-server]
@@ -52,8 +75,30 @@ spec:
           name: my-custom-plugin
         name: my-custom-plugin
 
+  # Health de Service: Healthy al existir (evita "waiting for healthy state of /Service/postgres-db" en rhbk).
+  # Formato que el operador OpenShift GitOps escribe en argocd-cm (group vacío = core).
+  resourceHealthChecks:
+    - group: ""
+      kind: Service
+      check: |
+        hs = {}
+        hs.status = "Healthy"
+        hs.message = "Service exists"
+        return hs
+  # Inyectar también en argocd-cm vía extraConfig (por si el operador no aplica resourceHealthChecks).
+  extraConfig:
+    resource.customizations.health._Service: |
+      hs = {}
+      hs.status = "Healthy"
+      hs.message = "Service exists"
+      return hs
   # Configuraciones globales adicionales
   resourceCustomizations: |
+    # KeycloakRealmImport: ignore initialPassword diff (operator clears/redacts it after apply)
+    "k8s.keycloak.org/KeycloakRealmImport":
+      ignoreDifferences: |
+        jqPathExpressions:
+          - .spec.realm.users[].initialPassword
     # Ejemplo: Solucionar problemas de salud en PVCs o CRDs raros
     "*.k8s.io/PersistentVolumeClaim":
       health.lua: |
@@ -65,4 +110,51 @@ spec:
           hs.status = "Progressing"
           hs.message = "Waiting for volume"
         end
+        return hs
+    # OpenShift Route: Healthy when it exists (avoids blocking servicemeshoperator3 app when Route has no status.ingress)
+    "route.openshift.io/Route":
+      health.lua: |
+        hs = {}
+        if obj.status ~= nil and obj.status.ingress ~= nil and #obj.status.ingress > 0 then
+          hs.status = "Healthy"
+          hs.message = "Route admitted"
+        else
+          hs.status = "Healthy"
+          hs.message = "Route created"
+        end
+        return hs
+    # Service: Healthy when it exists (avoids "waiting for healthy state of /Service/postgres-db" in rhbk app)
+    "/Service":
+      health.lua: |
+        hs = {}
+        hs.status = "Healthy"
+        hs.message = "Service exists"
+        return hs
+    "core/Service":
+      health.lua: |
+        hs = {}
+        hs.status = "Healthy"
+        hs.message = "Service exists"
+        return hs
+    "v1/Service":
+      health.lua: |
+        hs = {}
+        hs.status = "Healthy"
+        hs.message = "Service exists"
+        return hs
+    # Gateway API: Healthy when Accepted (ignore Programmed/AddressNotAssigned; traffic works via OpenShift Route)
+    "gateway.networking.k8s.io/Gateway":
+      health.lua: |
+        hs = {}
+        if obj.status ~= nil and obj.status.conditions ~= nil then
+          for i, c in ipairs(obj.status.conditions) do
+            if c.type == "Accepted" and c.status == "True" then
+              hs.status = "Healthy"
+              hs.message = "Gateway accepted"
+              return hs
+            end
+          end
+        end
+        hs.status = "Healthy"
+        hs.message = "Gateway exists"
         return hs

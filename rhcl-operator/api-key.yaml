@@ -1,0 +1,104 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: '4'
+  name: neuralbank-gateway-ext
+  namespace: istio-system
+spec:
+  gatewayClassName: istio
+  listeners:
+    - allowedRoutes:
+        namespaces:
+          from: All
+      name: http
+      port: 8080
+      protocol: HTTP
+    - allowedRoutes:
+        namespaces:
+          from: All
+      name: https
+      port: 443
+      protocol: HTTPS
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: api-key-route
+  annotations:
+    argocd.argoproj.io/sync-wave: "5"  
+spec:
+  hostnames:
+    - neuralbank-ext.apps.cluster-gpzvq.gpzvq.sandbox670.opentlc.com
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: neuralbank-gateway-ext
+      namespace: istio-system
+  rules:
+    - backendRefs:
+        - group: ''
+          kind: Service
+          name: neuralbank-backend-svc
+          port: 8080
+          weight: 1
+      matches:
+        - path:
+            type: PathPrefix
+            value: /api
+        - path:
+            type: PathPrefix
+            value: /q
+---
+apiVersion: kuadrant.io/v1
+kind: AuthPolicy
+metadata:
+  name: api-key-authpolicy
+spec:
+  rules:
+    authentication:
+      api-key-auth:
+        apiKey:
+          allNamespaces: false
+          selector:
+            matchLabels:
+              app: neuralbank
+        metrics: false
+        priority: 0
+    response:
+      unauthenticated:
+        body:
+          value: '{"error":"Unauthorized","reason":"No se encontro la credencial en el cluster"}'
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: api-key-route
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: client-api-key
+  labels:
+    app: neuralbank
+    kuadrant.io/managed-by: authorino
+stringData:
+  api_key: "OpenShiftIA"
+type: Opaque
+---
+apiVersion: kuadrant.io/v1
+kind: RateLimitPolicy
+metadata:
+  name: api-key-ratelimit
+  namespace: neuralbank-stack
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: api-key-route
+  limits:
+    "limit-by-api-key":
+      rates:
+        - limit: 5
+          window: 1m 
+      counters:
+        - expression: auth.identity.id

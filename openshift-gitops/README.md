@@ -76,6 +76,30 @@ Applications are categorized by type:
 
 ## Troubleshooting
 
+### Health check: Service (postgres-db / rhbk)
+
+If the **rhbk** app is stuck on "waiting for healthy state of /Service/postgres-db", Argo CD is waiting for the Service to be marked Healthy. By default, Services of type LoadBalancer are only Healthy when they have `loadBalancer.ingress`; our Service is ClusterIP/headless.
+
+**Immediate fix (manual ConfigMap patch):** apply the health customization in the cluster:
+
+1. **Patch the ConfigMap** (Bash / Git Bash):
+
+```bash
+oc -n openshift-gitops patch cm argocd-cm --type merge -p '{"data":{"resource.customizations.health._Service":"hs = {}\nhs.status = \"Healthy\"\nhs.message = \"Service exists\"\nreturn hs"}}'
+```
+
+   On PowerShell, use a file to avoid quoting issues: create `service-health-patch.json` with content `{"data":{"resource.customizations.health._Service":"hs = {}\nhs.status = \"Healthy\"\nhs.message = \"Service exists\"\nreturn hs"}}`, then run `oc -n openshift-gitops patch cm argocd-cm --type merge -p (Get-Content service-health-patch.json -Raw)`.
+
+2. **Restart the application controller** so it reloads the config (OpenShift GitOps uses a StatefulSet named `openshift-gitops-application-controller`):
+
+```bash
+oc -n openshift-gitops rollout restart statefulset openshift-gitops-application-controller
+```
+
+3. **Re-sync the rhbk app** in the Argo CD UI or CLI.
+
+**GitOps approach:** The patch `patches/argocd-instance-patch.yaml` already includes `resourceHealthChecks` and `extraConfig` for Service. If after syncing the **openshift-gitops** app the `argocd-cm` still does not show the key, the ArgoCD CR may not be patched by this app (verify the CR has `spec.resourceHealthChecks` or `spec.extraConfig`).
+
 ### Common Issues
 
 1. **Applications not syncing**

@@ -9,6 +9,7 @@ spec:
   db:
     vendor: postgres
     host: postgres-db
+    database: keycloak
     usernameSecret:
       name: keycloak-db-secret
       key: username
@@ -19,7 +20,7 @@ spec:
   #http:
   #  tlsSecret: rhbk-tls-secret
   hostname:
-    hostname: rhbk.apps.cluster-gpzvq.gpzvq.sandbox670.opentlc.com
+    hostname: rhbk.apps.cluster-wjvhz.dynamic.redhatworkshops.io
   proxy:
     headers: xforwarded # double check your reverse proxy sets and overwrites the X-Forwarded-* headers
   additionalOptions:

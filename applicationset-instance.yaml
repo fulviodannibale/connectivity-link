@@ -14,68 +14,190 @@ spec:
             path: openshift-gitops
             sync_wave: "0"
             app_type: plain
-          - name: namespaces
-            namespace: openshift-gitops
-            path: namespaces
-            sync_wave: "1"
-            app_type: plain
-          - name: operators
-            namespace: openshift-gitops
-            path: operators
-            sync_wave: "2"
-            app_type: plain
+          # OAuth HTPasswd IDP (disabled; uncomment to enable)
+          # - name: oauth-ocp
+          #   namespace: openshift-config
+          #   path: oauth-ocp
+          #   sync_wave: "1"
+          #   app_type: plain
           - name: developer-hub
             namespace: developer-hub
             path: developer-hub
-            sync_wave: "2"
-            app_type: plain
-          - name: servicemeshoperator3
-            namespace: openshift-operators
-            path: servicemeshoperator3
             sync_wave: "3"
             app_type: plain
+          # servicemeshoperator3 in separate ApplicationSet (prune: false) so Istio-created Services are not pruned
+          # Kuadrant CR in kuadrant-system (recommended namespace for the CR)
+          - name: kuadrant-system
+            namespace: kuadrant-system
+            path: rhcl-operator/kuadrant-system
+            sync_wave: "5"
+            app_type: plain
+          # After servicemeshoperator3 so Gateway API provider (Istio) is installed before Kuadrant/Authorino. Connectivity Link resources deploy to kuadrant-system.
           - name: rhcl-operator
-            namespace: openshift-operators
+            namespace: kuadrant-system
             path: rhcl-operator
-            sync_wave: "3"
+            sync_wave: "6"
             app_type: plain
-          # RBAC applications
-          - name: workshop-pipelines-rbac
-            namespace: workshop-pipelines
-            path: workshop-pipelines
-            sync_wave: "2"
-            app_type: rbac
+          - name: observability
+            namespace: observability
+            path: observability
+            sync_wave: "5"
+            app_type: plain
           # RHBK with kustomize patches
           - name: rhbk
             namespace: rhbk-operator
             path: rhbk
             sync_wave: "2"
             app_type: kustomize
-            keycloak_host: rhbk.apps.cluster-gpzvq.gpzvq.sandbox670.opentlc.com
-            app_host: neuralbank.apps.cluster-gpzvq.gpzvq.sandbox670.opentlc.com
-          # Helm applications - Internal repo
-          - name: neuralbank-stack
-            namespace: neuralbank-stack
-            path: neuralbank-stack
-            sync_wave: "5"
-            app_type: helm-internal
-            keycloak_host: rhbk.apps.cluster-gpzvq.gpzvq.sandbox670.opentlc.com
-            app_host: neuralbank.apps.cluster-gpzvq.gpzvq.sandbox670.opentlc.com
-          # DotNet Demo Application
-          - name: dotnet-demo
-            namespace: dotnet-demo
-            path: dotnet-demo
+            keycloak_host: rhbk.apps.cluster-wjvhz.dynamic.redhatworkshops.io
+            app_host: neuralbank.apps.cluster-wjvhz.dynamic.redhatworkshops.io
+          # DevSpaces (will be handled by separate ApplicationSet)
+          # LiteMaaS (cluster domain in litemaas/cluster-config.env; run update-cluster-domain.sh to set)
+          - name: litemaas
+            namespace: litemaas
+            path: litemaas
             sync_wave: "6"
             app_type: plain
   template:
     metadata:
       name: '{{.name}}'
+      annotations:
+        argocd.argoproj.io/sync-wave: '{{.sync_wave}}'
     spec:
       project: default
       source:
         repoURL: 'https://gitlab.com/maximilianoPizarro/connectivity-link.git'
         targetRevision: main
         path: '{{.path}}'
+      destination:
+        server: 'https://kubernetes.default.svc'
+        namespace: '{{.namespace}}'
+      ignoreDifferences:
+        # OIDCPolicy: Kuadrant reorders tokenSource (authorizationHeader name/prefix, cookie)
+        - group: extensions.kuadrant.io
+          kind: OIDCPolicy
+          jsonPointers: ["/spec/auth"]
+        # RateLimitPolicy: Kuadrant reorders limits (conditions/counters/rates) and targetRef
+        - group: kuadrant.io
+          kind: RateLimitPolicy
+          jsonPointers: ["/spec/limits", "/spec/targetRef"]
+        # Services created by Istio for Gateways (not in Git); ignore so no diff.
+        - group: ""
+          kind: Service
+          namespace: litemaas
+          name: litemaas-gateway-istio
+          jsonPointers: ["/spec", "/status", "/metadata/annotations", "/metadata/labels", "/metadata/ownerReferences", "/metadata/creationTimestamp", "/metadata/resourceVersion", "/metadata/uid"]
+        - group: ""
+          kind: Service
+          namespace: neuralbank-stack
+          name: neuralbank-gateway-istio
+          jsonPointers: ["/spec", "/status", "/metadata/annotations", "/metadata/labels", "/metadata/ownerReferences", "/metadata/creationTimestamp", "/metadata/resourceVersion", "/metadata/uid"]
+        # Gateway: ignore status and annotations (Istio adds status, etc.)
+        - group: gateway.networking.k8s.io
+          kind: Gateway
+          namespace: litemaas
+          jsonPointers: ["/status", "/metadata/annotations"]
+        - group: gateway.networking.k8s.io
+          kind: Gateway
+          namespace: kuadrant-system
+          jsonPointers: ["/status", "/metadata/annotations"]
+        - group: gateway.networking.k8s.io
+          kind: Gateway
+          namespace: neuralbank-stack
+          jsonPointers: ["/status", "/metadata/annotations"]
+        # KeycloakRealmImport: operator clears initialPassword after apply (avoid permanent diff)
+        - group: k8s.keycloak.org
+          kind: KeycloakRealmImport
+          jqPathExpressions: [".spec.realm.users[].initialPassword"]
+      syncPolicy:
+        automated:
+          selfHeal: true
+          prune: true
+        syncOptions:
+          - CreateNamespace=true
+          - SkipDryRunOnMissingResource=true
+          - RespectIgnoreDifferences=true
+---
+# servicemeshoperator3: prune disabled so Istio-created resources in istio-system are not deleted
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: connectivity-infra-servicemeshoperator3
+  namespace: openshift-gitops
+spec:
+  goTemplate: true
+  generators:
+    - list:
+        elements:
+          - name: servicemeshoperator3
+            namespace: openshift-operators
+            path: servicemeshoperator3
+            sync_wave: "3"
+  template:
+    metadata:
+      name: '{{.name}}'
+      annotations:
+        argocd.argoproj.io/sync-wave: '{{.sync_wave}}'
+    spec:
+      project: default
+      source:
+        repoURL: 'https://gitlab.com/maximilianoPizarro/connectivity-link.git'
+        targetRevision: main
+        path: '{{.path}}'
+      destination:
+        server: 'https://kubernetes.default.svc'
+        namespace: '{{.namespace}}'
+      ignoreDifferences:
+        - group: gateway.networking.k8s.io
+          kind: Gateway
+          namespace: istio-system
+          jsonPointers: ["/status", "/metadata/annotations"]
+        # ClusterRole/ClusterRoleBinding: ignore last-applied-configuration (avoids apply warning when resource was touched by operator)
+        - group: rbac.authorization.k8s.io
+          kind: ClusterRole
+          name: argocd-sail-operator-manager
+          jqPathExpressions: ["$.metadata.annotations[\"kubectl.kubernetes.io/last-applied-configuration\"]"]
+        - group: rbac.authorization.k8s.io
+          kind: ClusterRoleBinding
+          name: argocd-sail-operator-binding
+          jqPathExpressions: ["$.metadata.annotations[\"kubectl.kubernetes.io/last-applied-configuration\"]"]
+      syncPolicy:
+        automated:
+          selfHeal: true
+          prune: false
+        syncOptions:
+          - CreateNamespace=true
+          - SkipDryRunOnMissingResource=true
+          - RespectIgnoreDifferences=true
+---
+# Namespaces app with directory.exclude so Backstage catalog-info.yaml (CRDs not yet installed at sync_wave 1) is not applied
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: connectivity-infra-namespaces
+  namespace: openshift-gitops
+spec:
+  goTemplate: true
+  generators:
+    - list:
+        elements:
+          - name: namespaces
+            namespace: openshift-gitops
+            path: namespaces
+            sync_wave: "1"
+  template:
+    metadata:
+      name: '{{.name}}'
+      annotations:
+        argocd.argoproj.io/sync-wave: '{{.sync_wave}}'
+    spec:
+      project: default
+      source:
+        repoURL: 'https://gitlab.com/maximilianoPizarro/connectivity-link.git'
+        targetRevision: main
+        path: '{{.path}}'
+        directory:
+          exclude: catalog-info.yaml
       destination:
         server: 'https://kubernetes.default.svc'
         namespace: '{{.namespace}}'
@@ -91,87 +213,17 @@ spec:
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
-  name: connectivity-apps-helm-external
+  name: operators-helm
   namespace: openshift-gitops
 spec:
   goTemplate: true
   generators:
     - list:
         elements:
-          - name: workshop-pipelines
-            namespace: workshop-pipelines
-            helmRepoURL: 'https://maximilianopizarro.github.io/workshop-pipelines/'
-            chart: workshop-pipelines
-            chartVersion: "0.1.6"
-            sync_wave: "5"
-  template:
-    metadata:
-      name: '{{.name}}'
-    spec:
-      project: default
-      source:
-        repoURL: '{{.helmRepoURL}}'
-        targetRevision: '{{.chartVersion}}'
-        chart: '{{.chart}}'
-      destination:
-        server: 'https://kubernetes.default.svc'
-        namespace: '{{.namespace}}'
-      syncPolicy:
-        automated:
-          selfHeal: true
-          prune: true
-        syncOptions:
-          - CreateNamespace=false
----
-apiVersion: argoproj.io/v1alpha1
-kind: ApplicationSet
-metadata:
-  name: librechat-rbac
-  namespace: openshift-gitops
-spec:
-  goTemplate: true
-  generators:
-    - list:
-        elements:
-          - name: librechat-rbac
-            namespace: librechat
-            path: librechat-rbac
-            sync_wave: "6"
-  template:
-    metadata:
-      name: '{{.name}}'
-      annotations:
-        argocd.argoproj.io/sync-wave: '{{.sync_wave}}'
-    spec:
-      project: default
-      source:
-        repoURL: 'https://gitlab.com/maximilianoPizarro/connectivity-link.git'
-        targetRevision: main
-        path: '{{.path}}'
-      destination:
-        server: 'https://kubernetes.default.svc'
-        namespace: '{{.namespace}}'
-      syncPolicy:
-        automated:
-          selfHeal: true
-          prune: true
-        syncOptions:
-          - CreateNamespace=true
----
-apiVersion: argoproj.io/v1alpha1
-kind: ApplicationSet
-metadata:
-  name: librechat-helm
-  namespace: openshift-gitops
-spec:
-  goTemplate: true
-  generators:
-    - list:
-        elements:
-          - name: librechat
-            namespace: librechat
-            path: librechat
-            sync_wave: "7"
+          - name: operators
+            namespace: openshift-gitops
+            path: operators
+            sync_wave: "2"
   template:
     metadata:
       name: '{{.name}}'
@@ -197,41 +249,36 @@ spec:
           - CreateNamespace=true
           - SkipDryRunOnMissingResource=true
           - RespectIgnoreDifferences=true
-      ignoreDifferences:
-        - group: apps
-          kind: StatefulSet
-          jsonPointers:
-            - /spec/template/metadata/annotations/container.seccomp.security.alpha.kubernetes.io~1log-dir
-            - /spec/template/metadata/annotations/container.seccomp.security.alpha.kubernetes.io~1mongodb
-        - group: apps
-          kind: StatefulSet
-          name: librechat-postgresql
-          jsonPointers:
-            - /spec/template/metadata/annotations/container.seccomp.security.alpha.kubernetes.io~1postgresql
-            - /spec/template/spec/containers/0/securityContext/seLinuxOptions
-            - /spec/template/spec/securityContext/seLinuxOptions
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
-  name: redhat-cop
+  name: connectivity-apps-helm-internal
   namespace: openshift-gitops
 spec:
   goTemplate: true
   generators:
     - list:
         elements:
-          - name: nexus2
-            namespace: nexus2
-            path: nexus2
+          - name: neuralbank-stack
+            namespace: neuralbank-stack
+            path: neuralbank-stack
+            sync_wave: "5"
+            keycloak_host: rhbk.apps.cluster-wjvhz.dynamic.redhatworkshops.io
+            app_host: neuralbank.apps.cluster-wjvhz.dynamic.redhatworkshops.io
   template:
     metadata:
       name: '{{.name}}'
+      annotations:
+        argocd.argoproj.io/sync-wave: '{{.sync_wave}}'
     spec:
       project: default
       source:
         repoURL: 'https://gitlab.com/maximilianoPizarro/connectivity-link.git'
         targetRevision: main
+        helm:
+          valueFiles:
+            - values.yaml
         path: '{{.path}}'
       destination:
         server: 'https://kubernetes.default.svc'
@@ -242,14 +289,14 @@ spec:
           prune: true
         syncOptions:
           - CreateNamespace=true
+          - SkipDryRunOnMissingResource=true
+          - RespectIgnoreDifferences=true
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
   name: devspaces
   namespace: openshift-gitops
-  annotations:
-    argocd.argoproj.io/sync-wave: "7"  
 spec:
   goTemplate: true
   generators:
@@ -258,9 +305,12 @@ spec:
           - name: devspaces
             namespace: devspaces
             path: devspaces
+            sync_wave: "7"
   template:
     metadata:
       name: '{{.name}}'
+      annotations:
+        argocd.argoproj.io/sync-wave: '{{.sync_wave}}'
     spec:
       project: default
       source:
@@ -273,7 +323,7 @@ spec:
       syncPolicy:
         automated:
           selfHeal: true
-          prune: false  # Deshabilitar prune para evitar que ArgoCD elimine la CRD instalada por el operador
+          prune: false
         syncOptions:
           - CreateNamespace=true
           - SkipDryRunOnMissingResource=true
@@ -282,4 +332,3 @@ spec:
         - group: apiextensions.k8s.io
           kind: CustomResourceDefinition
           name: checlusters.org.eclipse.che
-

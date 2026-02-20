@@ -1,34 +1,5 @@
-# ------------------------------------------------------------
-# 1. Gateway (Implementación con Istio)
-# ------------------------------------------------------------
-apiVersion: gateway.networking.k8s.io/v1
-kind: Gateway
-metadata:
-  name: neuralbank-gateway
-  annotations:
-    argocd.argoproj.io/sync-wave: "4"  
-spec:
-  gatewayClassName: istio
-  listeners:
-    - name: http
-      protocol: HTTP
-      port: 8080
-      allowedRoutes:
-        namespaces:
-          from: All
-    - name: https
-      protocol: HTTPS
-      port: 443
-      allowedRoutes:
-        namespaces:
-          from: All
-
-      # tls:
-      #   mode: Terminate
-      #   certificateRefs:
-      #     - kind: Secret
-      #       name: neuralbank-tls-secret
----
+# Gateways moved to their app namespaces: neuralbank-gateway -> neuralbank-stack (rhcl-operator), litemaas-gateway -> litemaas.
+# RBAC below for istio-system (e.g. annotate job, any remaining resources).
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
@@ -42,6 +13,42 @@ rules:
   resources:
   - gateways
   - httproutes
+  verbs:
+  - create
+  - get
+  - update
+  - patch
+  - delete
+  - list
+  - watch
+- apiGroups:
+  - limitador.kuadrant.io
+  resources:
+  - limitadors
+  verbs:
+  - create
+  - get
+  - update
+  - patch
+  - delete
+  - list
+  - watch
+- apiGroups:
+  - kuadrant.io
+  resources:
+  - kuadrants
+  verbs:
+  - create
+  - get
+  - update
+  - patch
+  - delete
+  - list
+  - watch
+- apiGroups:
+  - operator.authorino.kuadrant.io
+  resources:
+  - authorinos
   verbs:
   - create
   - get

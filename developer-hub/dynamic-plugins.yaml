@@ -16,9 +16,10 @@ data:
       - package:  ./dynamic-plugins/dist/backstage-community-plugin-catalog-backend-module-keycloak-dynamic
         disabled: false
       - package: ./dynamic-plugins/dist/backstage-plugin-catalog-backend-module-gitlab-dynamic
-        disabled: false
+        disabled: true
+      # Lightspeed plugin disabled (image version conflicts with llama-stack)
       - package: oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/red-hat-developer-hub-backstage-plugin-lightspeed:bs_1.42.5__1.0.3!red-hat-developer-hub-backstage-plugin-lightspeed
-        disabled: false
+        disabled: true
         pluginConfig:
           lightspeed:
             # OPTIONAL: Custom users prompts displayed to users
@@ -44,8 +45,9 @@ data:
                     menuItem:
                       icon: LightspeedIcon
                       text: Lightspeed
+      # Lightspeed backend disabled (image version conflicts)
       - package: oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/red-hat-developer-hub-backstage-plugin-lightspeed-backend:bs_1.42.5__1.0.3!red-hat-developer-hub-backstage-plugin-lightspeed-backend
-        disabled: false
+        disabled: true
         pluginConfig:
           lightspeed:
             # Connect to lightspeed-core service running as sidecar
@@ -57,7 +59,7 @@ data:
     
             # Port for lightspeed-core service (running as sidecar)
             servicePort: 8082            
-      - package: ./dynamic-plugins/dist/backstage-plugin-scaffolder-backend-module-github-dynamic
+      - package: ./dynamic-plugins/dist/backstage-plugin-scaffolder-backend-module-gitlab-dynamic
         disabled: false
       # Kubernetes Backend Plugin
       # Note: The frontend plugin is included by default in Red Hat Developer Hub
@@ -76,23 +78,6 @@ data:
       # TechDocs MCP Tool - Temporarily disabled due to missing dependency @backstage/plugin-techdocs-node
       # - package: oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/redhat-developer-hub-backstage-plugin-techdocs-mcp-tool:next__0.1.1!redhat-developer-hub-backstage-plugin-techdocs-mcp-tool
       #   disabled: false
-      # Nexus Repository Manager Plugin (Frontend) - Latest version
-      - package: oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/backstage-community-plugin-nexus-repository-manager:next__1.16.0!backstage-community-plugin-nexus-repository-manager
-        disabled: false
-        pluginConfig:
-          dynamicPlugins:
-            frontend:
-              backstage-community.plugin-nexus-repository-manager:
-                mountPoints:
-                  - mountPoint: entity.page.nexus-repository-manager/cards
-                    importName: NexusRepositoryManagerCard
-                    config:
-                      layout:
-                        gridColumn: "1 / -1"
-                        gridRowStart: 1
-                      if:
-                        allOf:
-                          - isNexusRepositoryManagerAvailable
       # Tekton Plugin (Frontend) - Latest version
       - package: oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/backstage-community-plugin-tekton:next__3.29.0!backstage-community-plugin-tekton
         pluginConfig:

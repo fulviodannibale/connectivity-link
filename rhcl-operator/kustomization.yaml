@@ -2,11 +2,11 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   #- keycloak-authpolicy.yaml
-  #- neuralbank-oidc-callback.yaml
   - rolebinding.yaml
   - oidc-policy.yaml
-  - kuadrant.yaml
+  - gateway-neuralbank.yaml
   - neuralbank-route.yaml
   - ratelimit-policy-customers.yaml
 
-namespace: neuralbank-stack
+# Gateway in istio-system; Route + HTTPRoutes + OIDCPolicy + RateLimitPolicy in neuralbank-stack (policies same ns as target). rolebinding in neuralbank-stack.
+patches: []
