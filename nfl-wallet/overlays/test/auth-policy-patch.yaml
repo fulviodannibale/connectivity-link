@@ -1,4 +1,4 @@
-# AuthPolicy override: require API key only for /api-bills, /api-customers, /api-raiders. Frontend (/) allows anonymous.
+# AuthPolicy override: require API key only for /api-bills, /api-customers, /api-raiders (excl. /swagger). Frontend and Swagger allow anonymous.
 apiVersion: kuadrant.io/v1
 kind: AuthPolicy
 metadata:
@@ -15,7 +15,7 @@ spec:
     authentication:
       "api-key":
         when:
-          - predicate: 'request.method != "OPTIONS" && (request.path.startsWith("/api-bills") || request.path.startsWith("/api-customers") || request.path.startsWith("/api-raiders"))'
+          - predicate: 'request.method != "OPTIONS" && !request.path.contains("/swagger") && (request.path.startsWith("/api-bills") || request.path.startsWith("/api-customers") || request.path.startsWith("/api-raiders"))'
         apiKey:
           selector:
             matchLabels:
@@ -26,5 +26,5 @@ spec:
             name: X-Api-Key
       "anonymous":
         when:
-          - predicate: 'request.method == "OPTIONS" || (!request.path.startsWith("/api-bills") && !request.path.startsWith("/api-customers") && !request.path.startsWith("/api-raiders"))'
+          - predicate: 'request.method == "OPTIONS" || request.path.contains("/swagger") || (!request.path.startsWith("/api-bills") && !request.path.startsWith("/api-customers") && !request.path.startsWith("/api-raiders"))'
         anonymous: {}
