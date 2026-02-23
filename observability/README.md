@@ -16,6 +16,8 @@ This ArgoCD Application deploys observability resources using the **Red Hat Open
 - **ServiceMonitor** (`kuadrant`): Discovers and scrapes Kuadrant/Authorino metrics from the `istio-system` namespace so the COO Prometheus can collect them. The Kuadrant CR in `rhcl-operator/kuadrant.yaml` has `components.observability.enable: true` so the controller exposes metrics.
 - **ServiceMonitor** (`litemaas-gateway-metrics`): Scrapes Envoy metrics (port 15090) for the LiteMaaS gateway so request metrics (e.g. `istio_requests_total`) are available.
 - **ServiceMonitor** (`neuralbank-gateway-metrics`): Same for the Neuralbank gateway so request metrics are available for both gateways.
+- **ServiceMonitor** (`nfl-wallet-test-gateway-metrics`): Scrapes Envoy metrics for the NFL Wallet test gateway (`nfl-wallet-test` namespace).
+- **ServiceMonitor** (`nfl-wallet-prod-gateway-metrics`): Same for the NFL Wallet prod gateway (`nfl-wallet-prod` namespace).
 
 ## Usage
 
@@ -42,8 +44,10 @@ If you don't see request metrics (e.g. `istio_requests_total`) for the gateways:
 
 2. **ServiceMonitors and targets**
    - ServiceMonitors live in namespace `observability` and point at Services in `istio-system` (gateways) or Kuadrant/Authorino pods.
-   - Check that the gateway Services have the label used by the ServiceMonitor, e.g. `gateway.networking.k8s.io/gateway-name=litemaas-gateway` or `neuralbank-gateway`:  
-     `oc get svc -n istio-system -l gateway.networking.k8s.io/gateway-name`
+   - Check that the gateway Services have the label used by the ServiceMonitor, e.g. `gateway.networking.k8s.io/gateway-name=litemaas-gateway` or `neuralbank-gateway` (istio-system), or `nfl-wallet-gateway` (nfl-wallet-test, nfl-wallet-prod):  
+     `oc get svc -n istio-system -l gateway.networking.k8s.io/gateway-name`  
+     `oc get svc -n nfl-wallet-test -l gateway.networking.k8s.io/gateway-name`  
+     `oc get svc -n nfl-wallet-prod -l gateway.networking.k8s.io/gateway-name`
    - In Prometheus (or the COO Prometheus UI), check **Status → Targets** and ensure the `observability/*` jobs show targets and are "UP".
 
 3. **Grafana / dashboards**

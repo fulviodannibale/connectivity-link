@@ -1,0 +1,23 @@
+# ServiceMonitor (RHOBS/COO): NFL Wallet test gateway metrics via Envoy port 15090.
+# Gateway is in nfl-wallet-test namespace.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: nfl-wallet-test-gateway-metrics
+  namespace: observability
+  labels:
+    app.kubernetes.io/component: gateway
+    connectivity-link.redhat.com/monitor: "true"
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  selector:
+    matchLabels:
+      gateway.networking.k8s.io/gateway-name: nfl-wallet-gateway
+  namespaceSelector:
+    matchNames:
+      - nfl-wallet-test
+  endpoints:
+    - port: "15090"
+      path: /stats/prometheus
+      interval: 30s
