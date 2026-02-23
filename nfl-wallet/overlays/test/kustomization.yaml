@@ -8,7 +8,6 @@ resources:
   - ../../base
   - api-keys-secret.yaml
   - auth-policy-patch.yaml
-  - waypoint-gateway.yaml
   - namespace-mesh.yaml
 
 patches:

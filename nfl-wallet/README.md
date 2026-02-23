@@ -25,11 +25,9 @@ nfl-wallet/
 
 ## Mesh (test and prod)
 
-Overlays include **waypoint** Gateway and **namespace-mesh** labels to enable Istio mesh:
-- **Ambient mode**: `istio.io/dataplane-mode=ambient`, `istio.io/use-waypoint=waypoint` — enables L7 observability (metrics, tracing)
-- **Sidecar fallback**: `istio-injection=enabled` — used if ambient mode is not enabled in the cluster
-
-Requires ambient mode enabled in SMCP (OpenShift Service Mesh 3.2+) or sidecar injection.
+Overlays include **namespace-mesh** labels to enable Istio mesh. The chart creates `nfl-wallet-waypoint`; we enroll the namespace to use it:
+- **Ambient mode**: `istio.io/dataplane-mode=ambient`, `istio.io/use-waypoint=nfl-wallet-waypoint` — L7 observability (metrics, tracing)
+- **Sidecar fallback**: `istio-injection=enabled` — used if ambient mode is not enabled
 
 ## API keys (test and prod)
 
