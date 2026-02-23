@@ -392,6 +392,9 @@ spec:
               # Secrets in app namespace (not kuadrant-system) so AuthPolicy can find them
               - name: nfl-wallet.kuadrantNamespace
                 value: "{{namespace}}"
+              # Disable per-API AuthPolicy (bills); use Gateway-level AuthPolicy from connectivity-link overlays
+              - name: nfl-wallet.gateway.authPolicy.bills.enabled
+                value: "false"
         - repoURL: https://gitlab.com/maximilianoPizarro/connectivity-link.git
           targetRevision: main
           path: nfl-wallet/overlays/{{overlay}}

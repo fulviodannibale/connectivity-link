@@ -29,12 +29,14 @@ AuthPolicy in test and prod requires the `X-Api-Key` header **only for /api path
 
 **Test with curl:**
 ```bash
-# Test (key from helm-values: nfl-wallet-customers-key)
-curl -H "X-Api-Key: nfl-wallet-customers-key" https://nfl-wallet-test.apps.cluster-l29wg.dynamic.redhatworkshops.io/
+# Prod - frontend (no key needed)
+curl https://nfl-wallet-prod.apps.cluster-l29wg.dynamic.redhatworkshops.io/
 
-# Prod
-curl -H "X-Api-Key: nfl-wallet-customers-key" https://nfl-wallet-prod.apps.cluster-l29wg.dynamic.redhatworkshops.io/
+# Prod - API (key required)
+curl -H "X-Api-Key: nfl-wallet-customers-key" https://nfl-wallet-prod.apps.cluster-l29wg.dynamic.redhatworkshops.io/api-customers/Customers
 ```
+
+The frontend must send `X-Api-Key` in API requests (fetch/axios). Configure the webapp to include the header when calling /api-bills, /api-customers, /api-raiders.
 
 The AuthPolicy patch allows unauthenticated access to `/` (frontend); `/api` paths still require `X-Api-Key`.
 
