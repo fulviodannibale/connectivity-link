@@ -29,8 +29,12 @@ else
 fi
 
 echo ""
-echo "=== 5. Test metrics endpoint on a gateway pod ==="
-GATEWAY_POD=$(kubectl get pods -n $NS_PROD -l gateway.networking.k8s.io/gateway-name=nfl-wallet-gateway -o jsonpath='{.items[0].metadata.name}' 2>/dev/null || echo "")
+echo "=== 5. Pod labels (to verify ServiceMonitor/PodMonitor selectors) ==="
+kubectl get pods -n $NS_PROD -o custom-columns='NAME:.metadata.name,LABELS:.metadata.labels' 2>/dev/null | head -10 || true
+
+echo ""
+echo "=== 6. Test metrics endpoint on a gateway pod ==="
+GATEWAY_POD=$(kubectl get pods -n $NS_PROD -l gateway.networking.k8s.io/gateway-name -o jsonpath='{.items[0].metadata.name}' 2>/dev/null || echo "")
 if [ -n "$GATEWAY_POD" ]; then
   echo "Pod: $GATEWAY_POD"
   kubectl exec -n $NS_PROD $GATEWAY_POD -- curl -sS 'localhost:15090/stats/prometheus' 2>/dev/null | grep -E "istio_requests_total|envoy_" | head -3 || echo "No istio_* metrics (try -c istio-proxy or -c gateway; check port 15090)"

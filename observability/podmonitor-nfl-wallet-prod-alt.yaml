@@ -1,18 +1,19 @@
-# PodMonitor (RHOBS/COO): NFL Wallet prod waypoint - fallback when ServiceMonitor selector doesn't match.
+# PodMonitor (RHOBS/COO): NFL Wallet prod - alternative selector (app.kubernetes.io/name=gateway).
+# Use if podmonitor-nfl-wallet-prod-gateway-pods finds no targets. Some Istio versions use this label.
 apiVersion: monitoring.rhobs/v1
 kind: PodMonitor
 metadata:
-  name: nfl-wallet-prod-waypoint-pods
+  name: nfl-wallet-prod-gateway-alt
   namespace: observability
   labels:
-    app.kubernetes.io/component: waypoint
+    app.kubernetes.io/component: gateway
     connectivity-link.redhat.com/monitor: "true"
   annotations:
     argocd.argoproj.io/sync-wave: "2"
 spec:
   selector:
     matchLabels:
-      gateway.networking.k8s.io/gateway-name: nfl-wallet-waypoint
+      app.kubernetes.io/name: gateway
   namespaceSelector:
     matchNames:
       - nfl-wallet-prod

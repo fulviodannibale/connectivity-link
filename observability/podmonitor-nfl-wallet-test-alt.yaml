@@ -1,18 +1,18 @@
-# PodMonitor (RHOBS/COO): NFL Wallet test waypoint - fallback when ServiceMonitor selector doesn't match.
+# PodMonitor (RHOBS/COO): NFL Wallet test - alternative selector (app.kubernetes.io/name=gateway).
 apiVersion: monitoring.rhobs/v1
 kind: PodMonitor
 metadata:
-  name: nfl-wallet-test-waypoint-pods
+  name: nfl-wallet-test-gateway-alt
   namespace: observability
   labels:
-    app.kubernetes.io/component: waypoint
+    app.kubernetes.io/component: gateway
     connectivity-link.redhat.com/monitor: "true"
   annotations:
     argocd.argoproj.io/sync-wave: "2"
 spec:
   selector:
     matchLabels:
-      gateway.networking.k8s.io/gateway-name: nfl-wallet-waypoint
+      app.kubernetes.io/name: gateway
   namespaceSelector:
     matchNames:
       - nfl-wallet-test
