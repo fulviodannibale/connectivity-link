@@ -11,6 +11,7 @@ metadata:
 spec:
   logLevel: info
   retention: 7d
-  # Monitor cluster and workload metrics (ServiceMonitor/PodMonitor from any namespace)
-  # Omit resourceSelector to allow scraping all selected metrics, or scope as needed.
-  # resourceSelector: {}
+  # Discover ServiceMonitors/PodMonitors with this label (kuadrant, litemaas, neuralbank, nfl-wallet gateways)
+  resourceSelector:
+    matchLabels:
+      connectivity-link.redhat.com/monitor: "true"

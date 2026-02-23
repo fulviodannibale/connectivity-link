@@ -1,7 +1,7 @@
 # ServiceMonitor (RHOBS/COO): LiteMaaS gateway metrics via Envoy port 15090.
 # Gateway is in litemaas namespace.
 # Based on: https://gitlab.com/maximilianoPizarro/NFL-Wallet/blob/main/helm/nfl-wallet/templates/service-monitor-gateway-rhobs.yaml
-apiVersion: monitoring.coreos.com/v1
+apiVersion: monitoring.rhobs/v1
 kind: ServiceMonitor
 metadata:
   name: litemaas-gateway-metrics

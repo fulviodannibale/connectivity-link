@@ -1,6 +1,6 @@
 # ServiceMonitor so Cluster Observability Operator (COO) Prometheus discovers and scrapes Kuadrant/Authorino metrics.
 # Kuadrant (RHCL) runs in istio-system; this monitor targets that namespace.
-apiVersion: monitoring.coreos.com/v1
+apiVersion: monitoring.rhobs/v1
 kind: ServiceMonitor
 metadata:
   name: kuadrant

@@ -1,6 +1,6 @@
 # ServiceMonitor (RHOBS/COO): NFL Wallet test gateway metrics via Envoy port 15090.
 # Gateway is in nfl-wallet-test namespace.
-apiVersion: monitoring.coreos.com/v1
+apiVersion: monitoring.rhobs/v1
 kind: ServiceMonitor
 metadata:
   name: nfl-wallet-test-gateway-metrics

@@ -36,6 +36,8 @@ The `MonitoringStack` CR uses API `monitoring.rhobs/v1alpha1`. Ensure the operat
 
 ## Troubleshooting: no request metrics
 
+**ServiceMonitors use `monitoring.rhobs/v1`** (COO). The MonitoringStack `resourceSelector` matches label `connectivity-link.redhat.com/monitor: "true"`.
+
 If you don't see request metrics (e.g. `istio_requests_total`) for the gateways:
 
 1. **COO and MonitoringStack**
@@ -48,6 +50,7 @@ If you don't see request metrics (e.g. `istio_requests_total`) for the gateways:
      `oc get svc -n istio-system -l gateway.networking.k8s.io/gateway-name`  
      `oc get svc -n nfl-wallet-test -l gateway.networking.k8s.io/gateway-name`  
      `oc get svc -n nfl-wallet-prod -l gateway.networking.k8s.io/gateway-name`
+   - If NFL Wallet Services are in `istio-system` (shared gateway), update the ServiceMonitor `namespaceSelector` to include `istio-system`.
    - In Prometheus (or the COO Prometheus UI), check **Status → Targets** and ensure the `observability/*` jobs show targets and are "UP".
 
 3. **Grafana / dashboards**

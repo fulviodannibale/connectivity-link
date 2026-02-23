@@ -1,6 +1,6 @@
 # ServiceMonitor (RHOBS/COO): Neuralbank gateway metrics via Envoy port 15090.
 # Gateway is in neuralbank-stack namespace.
-apiVersion: monitoring.coreos.com/v1
+apiVersion: monitoring.rhobs/v1
 kind: ServiceMonitor
 metadata:
   name: neuralbank-gateway-metrics
