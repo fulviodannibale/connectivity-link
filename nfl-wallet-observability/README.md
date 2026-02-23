@@ -13,4 +13,5 @@ To change the cluster domain, edit the patch in `kustomization.yaml` (Route `/sp
 ## Requirements
 
 - Grafana Operator installed
-- Prometheus scraping Istio metrics (the datasource uses `promxy-acm-observability` by default; adjust the URL in nfl-wallet-gitops if your Prometheus is on a different host)
+- **Observability** app synced (MonitoringStack + ServiceMonitors for nfl-wallet-test/prod gateways)
+- The datasource is patched to use `connectivity-link-stack-prometheus` (in-cluster) instead of the default Promxy/ACM URL

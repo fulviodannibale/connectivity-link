@@ -15,3 +15,11 @@ patches:
       - op: replace
         path: /spec/host
         value: grafana-nfl-wallet-service.apps.cluster-l29wg.dynamic.redhatworkshops.io
+  - target:
+      kind: GrafanaDatasource
+      name: prometheus-istio
+      namespace: observability
+    patch: |-
+      - op: replace
+        path: /spec/datasource/url
+        value: http://connectivity-link-stack-prometheus.observability.svc.cluster.local:9090
