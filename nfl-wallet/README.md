@@ -1,8 +1,8 @@
 # NFL Wallet – Rutas (Gateway + Canary)
 
-Kustomización para desplegar **solo 2 OpenShift Routes** por entorno:
-- **nfl-wallet-gateway**: tráfico al gateway (frontend + APIs vía HTTPRoute del chart)
-- **nfl-wallet-canary**: tráfico al canary (blue/green en prod)
+Kustomización para desplegar las rutas de NFL Wallet:
+- **dev/test**: solo **nfl-wallet-gateway** (el host canary es cluster-wide, solo en prod)
+- **prod**: **nfl-wallet-gateway** + **nfl-wallet-canary** + API keys para AuthPolicy
 
 Las rutas del chart Helm (`gateway.route`, `webapp.route`) se desactivan en el ApplicationSet para evitar duplicados.
 
@@ -10,17 +10,22 @@ Las rutas del chart Helm (`gateway.route`, `webapp.route`) se desactivan en el A
 
 ```
 nfl-wallet/
-├── base/
-│   ├── gateway-route.yaml   # Route -> nfl-wallet-gateway-istio
-│   ├── canary-route.yaml    # Route -> nfl-wallet-gateway-istio (canary host)
+├── base/                    # gateway route (todos los envs)
+│   ├── gateway-route.yaml
+│   └── kustomization.yaml
+├── base-canary/             # canary route (solo prod)
+│   ├── canary-route.yaml
 │   └── kustomization.yaml
 ├── overlays/
-│   ├── dev/                 # nfl-wallet-dev.apps... + nfl-wallet-canary.apps...
-│   ├── test/
-│   └── prod/
-├── kustomization.yaml
+│   ├── dev/                 # solo gateway
+│   ├── test/                # solo gateway
+│   └── prod/                # gateway + canary + api-keys-secret.yaml
 └── README.md
 ```
+
+## API keys (prod)
+
+El AuthPolicy en prod exige el header `X-Api-Key`. Los Secrets en `overlays/prod/api-keys-secret.yaml` proveen las keys. Para producción, reemplazar por Sealed Secrets o External Secrets; no commitear keys reales en texto plano.
 
 ## Cluster domain
 

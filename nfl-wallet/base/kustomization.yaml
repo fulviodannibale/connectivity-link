@@ -3,4 +3,3 @@ kind: Kustomization
 
 resources:
   - gateway-route.yaml
-  - canary-route.yaml

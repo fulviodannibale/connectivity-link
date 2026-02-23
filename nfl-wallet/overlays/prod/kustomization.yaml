@@ -5,6 +5,8 @@ namespace: nfl-wallet-prod
 
 resources:
   - ../../base
+  - ../../base-canary
+  - api-keys-secret.yaml
 
 patches:
   - target:

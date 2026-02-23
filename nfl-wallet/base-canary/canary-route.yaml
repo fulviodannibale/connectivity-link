@@ -1,5 +1,5 @@
-# OpenShift Route: único route para canary (blue/green). Tráfico -> nfl-wallet-gateway-istio en prod.
-# El HTTPRoute bluegreen enruta nfl-wallet-canary.apps... al frontend prod/test con weight split.
+# OpenShift Route: único route para canary (blue/green). Solo en prod.
+# El host nfl-wallet-canary.apps... es cluster-wide; no crear en dev/test.
 apiVersion: route.openshift.io/v1
 kind: Route
 metadata:
