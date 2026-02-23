@@ -780,6 +780,12 @@
             msg: "ApplicationSet file not found: {{ applicationset_file }}"
           when: not applicationset_file_stat.stat.exists
 
+        - name: Delete obsolete nfl-wallet-routes ApplicationSet (consolidated into nfl-wallet apps)
+          command: oc delete applicationset nfl-wallet-routes -n "{{ gitops_namespace }}" --ignore-not-found=true
+          register: delete_routes_result
+          changed_when: delete_routes_result.rc == 0 and 'deleted' in delete_routes_result.stdout
+          failed_when: false
+
         - name: Apply ApplicationSet
           command: oc apply -f "{{ applicationset_file }}"
           register: apply_applicationset_result

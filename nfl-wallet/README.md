@@ -1,55 +1,55 @@
-# NFL Wallet – Rutas (Gateway + Canary)
+# NFL Wallet – Routes (Gateway + Canary)
 
-Kustomización para desplegar las rutas de NFL Wallet:
-- **dev/test**: solo **nfl-wallet-gateway** (el host canary es cluster-wide, solo en prod)
-- **prod**: **nfl-wallet-gateway** + **nfl-wallet-canary** + API keys para AuthPolicy
+Kustomization to deploy NFL Wallet routes:
+- **dev/test**: **nfl-wallet-gateway** only (canary host is cluster-wide, prod only)
+- **prod**: **nfl-wallet-gateway** + **nfl-wallet-canary** + API keys for AuthPolicy
 
-Las rutas del chart Helm (`gateway.route`, `webapp.route`) se desactivan en el ApplicationSet para evitar duplicados.
+Helm chart routes (`gateway.route`, `webapp.route`) are disabled in the ApplicationSet to avoid duplicates.
 
-## Estructura
+## Structure
 
 ```
 nfl-wallet/
-├── base/                    # gateway route (todos los envs)
+├── base/                    # gateway route (all envs)
 │   ├── gateway-route.yaml
 │   └── kustomization.yaml
-├── base-canary/             # canary route (solo prod)
+├── base-canary/             # canary route (prod only)
 │   ├── canary-route.yaml
 │   └── kustomization.yaml
 ├── overlays/
-│   ├── dev/                 # solo gateway
-│   ├── test/                # solo gateway
+│   ├── dev/                 # gateway only
+│   ├── test/                # gateway only
 │   └── prod/                # gateway + canary + api-keys-secret.yaml
 └── README.md
 ```
 
-## API keys (test y prod)
+## API keys (test and prod)
 
-El AuthPolicy en test y prod exige el header `X-Api-Key`. Los Secrets en `overlays/test/` y `overlays/prod/` proveen las keys.
+AuthPolicy in test and prod requires the `X-Api-Key` header. The chart creates Secrets in the app namespace (parameter `nfl-wallet.kuadrantNamespace`). Overlays also include backup secrets.
 
-**Probar con curl:**
+**Test with curl:**
 ```bash
-# Test
-curl -H "X-Api-Key: nfl-wallet-test-key" https://nfl-wallet-test.apps.cluster-l29wg.dynamic.redhatworkshops.io/
+# Test (key from helm-values: nfl-wallet-customers-key)
+curl -H "X-Api-Key: nfl-wallet-customers-key" https://nfl-wallet-test.apps.cluster-l29wg.dynamic.redhatworkshops.io/
 
 # Prod
-curl -H "X-Api-Key: nfl-wallet-prod-key" https://nfl-wallet-prod.apps.cluster-l29wg.dynamic.redhatworkshops.io/
+curl -H "X-Api-Key: nfl-wallet-customers-key" https://nfl-wallet-prod.apps.cluster-l29wg.dynamic.redhatworkshops.io/
 ```
 
-En el navegador no se puede enviar el header; para acceso sin key al frontend habría que modificar el AuthPolicy en nfl-wallet-gitops (excluir `/` con `when`).
+Browsers cannot send the header; for unauthenticated frontend access, modify the AuthPolicy in nfl-wallet-gitops (exclude `/` with `when`).
 
-Para producción: usar Sealed Secrets o External Secrets; no commitear keys reales.
+For production: use Sealed Secrets or External Secrets; do not commit real keys.
 
 ## Cluster domain
 
-Por defecto: `cluster-l29wg.dynamic.redhatworkshops.io`. Para cambiar, editar los patches en cada overlay.
+Default: `cluster-l29wg.dynamic.redhatworkshops.io`. To change, edit the patches in each overlay.
 
-## Despliegue
+## Deployment
 
-El ApplicationSet `nfl-wallet-routes` despliega automáticamente:
-- `nfl-wallet-routes-dev` → `nfl-wallet/overlays/dev` → namespace `nfl-wallet-dev`
-- `nfl-wallet-routes-test` → `nfl-wallet/overlays/test` → namespace `nfl-wallet-test`
-- `nfl-wallet-routes-prod` → `nfl-wallet/overlays/prod` → namespace `nfl-wallet-prod`
+Routes deploy together with the chart (2 sources per app in ApplicationSet nfl-wallet):
+- `nfl-wallet-nfl-wallet-dev` → helm + nfl-wallet/overlays/dev
+- `nfl-wallet-nfl-wallet-test` → helm + nfl-wallet/overlays/test
+- `nfl-wallet-nfl-wallet-prod` → helm + nfl-wallet/overlays/prod
 
 Manual:
 ```bash

@@ -1,5 +1,5 @@
-# OpenShift Route: único route para el gateway. Tráfico -> nfl-wallet-gateway-istio.
-# El HTTPRoute del chart enruta / al frontend. Host reemplazado por overlay.
+# OpenShift Route: single route for the gateway. Traffic -> nfl-wallet-gateway-istio.
+# Chart HTTPRoute routes / to frontend. Host replaced by overlay.
 apiVersion: route.openshift.io/v1
 kind: Route
 metadata:

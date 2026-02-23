@@ -389,6 +389,9 @@ spec:
                 value: "false"
               - name: nfl-wallet.webapp.route.enabled
                 value: "false"
+              # Secrets in app namespace (not kuadrant-system) so AuthPolicy can find them
+              - name: nfl-wallet.kuadrantNamespace
+                value: "{{namespace}}"
         - repoURL: https://gitlab.com/maximilianoPizarro/connectivity-link.git
           targetRevision: main
           path: nfl-wallet/overlays/{{overlay}}

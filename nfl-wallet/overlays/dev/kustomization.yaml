@@ -3,7 +3,7 @@ kind: Kustomization
 
 namespace: nfl-wallet-dev
 
-# Solo gateway route; canary solo en prod (host cluster-wide)
+# Gateway route only; canary in prod only (host is cluster-wide)
 resources:
   - ../../base
 
