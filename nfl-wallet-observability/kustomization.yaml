@@ -1,0 +1,17 @@
+# NFL Wallet observability from nfl-wallet-gitops, with cluster domain override for Grafana Route.
+# Base: https://github.com/maximilianoPizarro/nfl-wallet-gitops/tree/main/observability
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - https://github.com/maximilianoPizarro/nfl-wallet-gitops/observability?ref=main
+
+patches:
+  - target:
+      kind: Route
+      name: grafana-nfl-wallet-service
+      namespace: observability
+    patch: |-
+      - op: replace
+        path: /spec/host
+        value: grafana-nfl-wallet-service.apps.cluster-l29wg.dynamic.redhatworkshops.io

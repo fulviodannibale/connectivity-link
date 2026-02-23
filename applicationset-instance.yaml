@@ -450,3 +450,40 @@ spec:
           prune: true
         syncOptions:
           - CreateNamespace=true
+---
+# NFL Wallet observability (Grafana Operator, dashboard) from nfl-wallet-gitops.
+# Cluster domain override in nfl-wallet-observability/kustomization.yaml.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: nfl-wallet-observability
+  namespace: openshift-gitops
+spec:
+  generators:
+    - list:
+        elements:
+          - name: nfl-wallet-observability
+            namespace: observability
+            clusterDomain: cluster-l29wg.dynamic.redhatworkshops.io
+  template:
+    metadata:
+      name: "{{name}}"
+      labels:
+        app.kuadrant.io/part-of: application-lifecycle
+        app.kubernetes.io/managed-by: argocd
+        argocd.argoproj.io/application-set-name: nfl-wallet-observability
+    spec:
+      project: default
+      source:
+        repoURL: https://gitlab.com/maximilianoPizarro/connectivity-link.git
+        targetRevision: main
+        path: nfl-wallet-observability
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{namespace}}"
+      syncPolicy:
+        automated:
+          selfHeal: true
+          prune: true
+        syncOptions:
+          - CreateNamespace=true
