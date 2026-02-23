@@ -389,9 +389,7 @@ spec:
                 value: "false"
               - name: nfl-wallet.webapp.route.enabled
                 value: "false"
-              # Secrets in app namespace (not kuadrant-system) so AuthPolicy can find them
-              - name: nfl-wallet.kuadrantNamespace
-                value: "{{namespace}}"
+              # Chart creates API key secrets in kuadrant-system; AuthPolicy uses allNamespaces: true to find them
               # Disable per-API AuthPolicy (bills); use Gateway-level AuthPolicy from connectivity-link overlays
               - name: nfl-wallet.gateway.authPolicy.bills.enabled
                 value: "false"
