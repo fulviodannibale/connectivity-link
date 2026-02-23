@@ -1,0 +1,7 @@
+# Kustomization raíz: usa overlays según entorno.
+# Desplegar con: kustomize build overlays/dev | kubectl apply -f -
+# O via Argo CD ApplicationSet nfl-wallet-routes.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources: []

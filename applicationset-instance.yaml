@@ -333,3 +333,146 @@ spec:
         - group: apiextensions.k8s.io
           kind: CustomResourceDefinition
           name: checlusters.org.eclipse.che
+---
+# NFL Wallet - multi-environment (cluster domain: cluster-l29wg.dynamic.redhatworkshops.io)
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: nfl-wallet
+  namespace: openshift-gitops
+spec:
+  generators:
+    - list:
+        elements:
+          - appName: nfl-wallet
+            namespace: nfl-wallet-dev
+            path: nfl-wallet-dev
+            clusterDomain: cluster-l29wg.dynamic.redhatworkshops.io
+          - appName: nfl-wallet
+            namespace: nfl-wallet-test
+            path: nfl-wallet-test
+            clusterDomain: cluster-l29wg.dynamic.redhatworkshops.io
+          - appName: nfl-wallet
+            namespace: nfl-wallet-prod
+            path: nfl-wallet-prod
+            clusterDomain: cluster-l29wg.dynamic.redhatworkshops.io
+  template:
+    metadata:
+      name: "{{appName}}-{{namespace}}"
+      labels:
+        velero.io/exclude-from-backup: "true"
+        app.kubernetes.io/part-of: application-lifecycle
+        app.kubernetes.io/managed-by: argocd
+        argocd.argoproj.io/application-set-name: nfl-wallet
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/maximilianoPizarro/nfl-wallet-gitops.git
+        targetRevision: main
+        path: "{{path}}"
+        helm:
+          valueFiles:
+            - helm-values.yaml
+          parameters:
+            - name: nfl-wallet.clusterDomain
+              value: "{{clusterDomain}}"
+            - name: nfl-wallet.gateway.route.host
+              value: "{{namespace}}.apps.{{clusterDomain}}"
+            - name: nfl-wallet.webapp.route.host
+              value: "webapp-{{namespace}}.apps.{{clusterDomain}}"
+            - name: nfl-wallet.blueGreen.hostname
+              value: "nfl-wallet-canary.apps.{{clusterDomain}}"
+            # Rutas definidas en connectivity-link/nfl-wallet (1 gateway + 1 canary)
+            - name: nfl-wallet.gateway.route.enabled
+              value: "false"
+            - name: nfl-wallet.webapp.route.enabled
+              value: "false"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{namespace}}"
+      ignoreDifferences:
+        - group: route.openshift.io
+          kind: Route
+          jsonPointers:
+            - /status
+            - /metadata/resourceVersion
+        - group: apps
+          kind: Deployment
+          jsonPointers:
+            - /spec/template/metadata/annotations
+            - /metadata/annotations
+            - /metadata/resourceVersion
+            - /status
+        - group: ""
+          kind: Service
+          jsonPointers:
+            - /spec/clusterIP
+            - /spec/clusterIPs
+        - group: ""
+          kind: Secret
+          jsonPointers:
+            - /metadata/resourceVersion
+        - group: ""
+          kind: ConfigMap
+          jsonPointers:
+            - /metadata/resourceVersion
+        - group: gateway.networking.k8s.io
+          kind: Gateway
+          jsonPointers:
+            - /status
+        - group: gateway.networking.k8s.io
+          kind: HTTPRoute
+          jsonPointers:
+            - /status
+        - group: networking.kuadrant.io
+          kind: HTTPRoute
+          jsonPointers:
+            - /status
+        - group: kuadrant.io
+          kind: AuthPolicy
+          jsonPointers:
+            - /status
+      syncPolicy:
+        automated:
+          selfHeal: true
+          prune: true
+        syncOptions:
+          - CreateNamespace=true
+---
+# NFL Wallet routes: 1 gateway + 1 canary por env (desde connectivity-link/nfl-wallet)
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: nfl-wallet-routes
+  namespace: openshift-gitops
+spec:
+  generators:
+    - list:
+        elements:
+          - name: nfl-wallet-routes-dev
+            namespace: nfl-wallet-dev
+            overlay: dev
+          - name: nfl-wallet-routes-test
+            namespace: nfl-wallet-test
+            overlay: test
+          - name: nfl-wallet-routes-prod
+            namespace: nfl-wallet-prod
+            overlay: prod
+  template:
+    metadata:
+      name: "{{name}}"
+    spec:
+      project: default
+      source:
+        repoURL: https://gitlab.com/maximilianoPizarro/connectivity-link.git
+        targetRevision: main
+        path: nfl-wallet/overlays/{{overlay}}
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{namespace}}"
+      syncPolicy:
+        automated:
+          selfHeal: true
+          prune: true
+        syncOptions:
+          - CreateNamespace=true

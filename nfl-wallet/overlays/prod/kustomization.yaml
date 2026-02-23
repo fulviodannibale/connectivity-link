@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: nfl-wallet-prod
+
+resources:
+  - ../../base
+
+patches:
+  - target:
+      kind: Route
+      name: nfl-wallet-gateway
+    patch: |-
+      - op: replace
+        path: /spec/host
+        value: nfl-wallet-prod.apps.cluster-l29wg.dynamic.redhatworkshops.io
+  - target:
+      kind: Route
+      name: nfl-wallet-canary
+    patch: |-
+      - op: replace
+        path: /spec/host
+        value: nfl-wallet-canary.apps.cluster-l29wg.dynamic.redhatworkshops.io
