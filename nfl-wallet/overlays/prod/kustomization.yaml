@@ -7,6 +7,7 @@ resources:
   - ../../base
   - ../../base-canary
   - api-keys-secret.yaml
+  - auth-policy-patch.yaml
 
 patches:
   - target:

@@ -7,6 +7,7 @@ namespace: nfl-wallet-test
 resources:
   - ../../base
   - api-keys-secret.yaml
+  - auth-policy-patch.yaml
 
 patches:
   - target:

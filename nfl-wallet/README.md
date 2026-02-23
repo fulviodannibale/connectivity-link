@@ -18,14 +18,14 @@ nfl-wallet/
 │   └── kustomization.yaml
 ├── overlays/
 │   ├── dev/                 # gateway only
-│   ├── test/                # gateway only
-│   └── prod/                # gateway + canary + api-keys-secret.yaml
+│   ├── test/                # gateway + api-keys + auth-policy-patch
+│   └── prod/                # gateway + canary + api-keys + auth-policy-patch
 └── README.md
 ```
 
 ## API keys (test and prod)
 
-AuthPolicy in test and prod requires the `X-Api-Key` header. The chart creates Secrets in the app namespace (parameter `nfl-wallet.kuadrantNamespace`). Overlays also include backup secrets.
+AuthPolicy in test and prod requires the `X-Api-Key` header **only for /api paths**. The frontend (/) allows anonymous browser access via `auth-policy-patch.yaml`. The chart creates Secrets in the app namespace (parameter `nfl-wallet.kuadrantNamespace`). Overlays also include backup secrets.
 
 **Test with curl:**
 ```bash
@@ -36,7 +36,7 @@ curl -H "X-Api-Key: nfl-wallet-customers-key" https://nfl-wallet-test.apps.clust
 curl -H "X-Api-Key: nfl-wallet-customers-key" https://nfl-wallet-prod.apps.cluster-l29wg.dynamic.redhatworkshops.io/
 ```
 
-Browsers cannot send the header; for unauthenticated frontend access, modify the AuthPolicy in nfl-wallet-gitops (exclude `/` with `when`).
+The AuthPolicy patch allows unauthenticated access to `/` (frontend); `/api` paths still require `X-Api-Key`.
 
 For production: use Sealed Secrets or External Secrets; do not commit real keys.
 

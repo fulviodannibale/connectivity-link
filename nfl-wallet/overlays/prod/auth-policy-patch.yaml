@@ -1,0 +1,30 @@
+# AuthPolicy override: require API key only for /api paths. Frontend (/) allows anonymous browser access.
+apiVersion: kuadrant.io/v1
+kind: AuthPolicy
+metadata:
+  name: nfl-wallet-prod-auth
+  namespace: nfl-wallet-prod
+  annotations:
+    argocd.argoproj.io/ignore-healthcheck: "true"
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
+    name: nfl-wallet-gateway
+  rules:
+    authentication:
+      "api-key":
+        when:
+          - predicate: 'request.path.startsWith("/api")'
+        apiKey:
+          selector:
+            matchLabels:
+              api: nfl-wallet-prod
+            allNamespaces: false
+        credentials:
+          customHeader:
+            name: X-Api-Key
+      "anonymous":
+        when:
+          - predicate: '!request.path.startsWith("/api")'
+        anonymous: {}
