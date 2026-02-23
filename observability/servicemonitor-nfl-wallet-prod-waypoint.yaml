@@ -18,6 +18,6 @@ spec:
     matchNames:
       - nfl-wallet-prod
   endpoints:
-    - port: "15090"
+    - port: "15021"
       path: /stats/prometheus
       interval: 30s

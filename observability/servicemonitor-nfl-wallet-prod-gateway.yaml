@@ -1,4 +1,4 @@
-# ServiceMonitor (RHOBS/COO): NFL Wallet prod gateway metrics via Envoy port 15090.
+# ServiceMonitor (RHOBS/COO): NFL Wallet prod gateway metrics. Service exposes 15021 (not 15090).
 apiVersion: monitoring.rhobs/v1
 kind: ServiceMonitor
 metadata:
@@ -17,6 +17,6 @@ spec:
     matchNames:
       - nfl-wallet-prod
   endpoints:
-    - port: "15090"
+    - port: "15021"
       path: /stats/prometheus
       interval: 30s
