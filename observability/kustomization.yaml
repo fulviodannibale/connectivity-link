@@ -8,3 +8,5 @@ resources:
   - servicemonitor-neuralbank-gateway.yaml
   - servicemonitor-nfl-wallet-test-gateway.yaml
   - servicemonitor-nfl-wallet-prod-gateway.yaml
+  - servicemonitor-nfl-wallet-test-waypoint.yaml
+  - servicemonitor-nfl-wallet-prod-waypoint.yaml

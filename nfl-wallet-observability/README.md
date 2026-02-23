@@ -19,10 +19,16 @@ To change the cluster domain, edit the patch in `kustomization.yaml` (Route `/sp
 
 ## Troubleshooting: no data in dashboard
 
-1. **Verify Prometheus targets** – In Prometheus UI (port-forward or route), check Status → Targets. Ensure `nfl-wallet-test-gateway-metrics` and `nfl-wallet-prod-gateway-metrics` show UP.
-2. **Generate traffic** – Send requests to the gateways so metrics exist:
+1. **Debug panel** – The dashboard has a "[Debug] Total request rate (all namespaces)" panel. If it shows data, metrics are being scraped; if empty, the ServiceMonitors may not be finding targets.
+2. **Verify Prometheus targets** – In Prometheus UI (port-forward or route), check Status → Targets. Ensure `nfl-wallet-*-gateway-metrics` and `nfl-wallet-*-waypoint-metrics` show UP.
+3. **Verify Service labels** – Istio Gateway API Services must have `gateway.networking.k8s.io/gateway-name`:
+   ```bash
+   kubectl get svc -n nfl-wallet-prod -l gateway.networking.k8s.io/gateway-name
+   kubectl get svc -n nfl-wallet-test -l gateway.networking.k8s.io/gateway-name
+   ```
+4. **Generate traffic** – Send requests to the gateways so metrics exist:
    ```bash
    curl -H "X-Api-Key: nfl-wallet-customers-key" https://nfl-wallet-test.apps.cluster-l29wg.dynamic.redhatworkshops.io/api-customers/Customers
    curl -H "X-Api-Key: nfl-wallet-customers-key" https://nfl-wallet-prod.apps.cluster-l29wg.dynamic.redhatworkshops.io/api-customers/Customers
    ```
-3. **Check metric names in Grafana Explore** – Run `istio_requests_total` to confirm metrics exist and inspect labels.
+5. **Check metric names in Grafana Explore** – Run `istio_requests_total` or `istio_requests_total{reporter=~"source|destination"}` to confirm metrics exist and inspect labels (`destination_workload_namespace`, `destination_service_namespace`).
