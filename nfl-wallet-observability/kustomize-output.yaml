@@ -1,0 +1,7 @@
+﻿kubectl : error: specify one path to kustomization.yaml
+At C:\Users\Max\AppData\Local\Temp\ps-script-bd35a535-75d2-47ec-a1d6-33725727b80e.ps1:87 char:88
++ ... ink\nfl-wallet-observability"; kubectl kustomize build . 2>&1 | Out-F ...
++                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (error: specify ...tomization.yaml:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
