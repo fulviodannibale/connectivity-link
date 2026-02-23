@@ -33,7 +33,7 @@ metadata:
     argocd.argoproj.io/sync-wave: "6"
     haproxy.router.openshift.io/timeout: 300s
 spec:
-  host: neuralbank.apps.cluster-wjvhz.dynamic.redhatworkshops.io
+  host: neuralbank.apps.cluster-l29wg.dynamic.redhatworkshops.io
   to:
     kind: Service
     name: neuralbank-gateway-istio

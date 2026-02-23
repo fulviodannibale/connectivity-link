@@ -49,8 +49,8 @@ spec:
             path: rhbk
             sync_wave: "2"
             app_type: kustomize
-            keycloak_host: rhbk.apps.cluster-wjvhz.dynamic.redhatworkshops.io
-            app_host: neuralbank.apps.cluster-wjvhz.dynamic.redhatworkshops.io
+            keycloak_host: rhbk.apps.cluster-l29wg.dynamic.redhatworkshops.io
+            app_host: neuralbank.apps.cluster-l29wg.dynamic.redhatworkshops.io
           # DevSpaces (will be handled by separate ApplicationSet)
           # LiteMaaS (cluster domain in litemaas/cluster-config.env; run update-cluster-domain.sh to set)
           - name: litemaas
@@ -264,8 +264,8 @@ spec:
             namespace: neuralbank-stack
             path: neuralbank-stack
             sync_wave: "5"
-            keycloak_host: rhbk.apps.cluster-wjvhz.dynamic.redhatworkshops.io
-            app_host: neuralbank.apps.cluster-wjvhz.dynamic.redhatworkshops.io
+            keycloak_host: rhbk.apps.cluster-l29wg.dynamic.redhatworkshops.io
+            app_host: neuralbank.apps.cluster-l29wg.dynamic.redhatworkshops.io
   template:
     metadata:
       name: '{{.name}}'

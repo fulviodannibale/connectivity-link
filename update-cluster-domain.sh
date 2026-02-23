@@ -12,7 +12,7 @@ YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
 # Default demo cluster domain
-OLD_DOMAIN="apps.cluster-wjvhz.dynamic.redhatworkshops.io"
+OLD_DOMAIN="apps.cluster-l29wg.dynamic.redhatworkshops.io"
 
 echo -e "${YELLOW}========================================${NC}"
 echo -e "${YELLOW}Cluster Domain Update Script${NC}"

@@ -20,7 +20,7 @@ spec:
   #http:
   #  tlsSecret: rhbk-tls-secret
   hostname:
-    hostname: rhbk.apps.cluster-wjvhz.dynamic.redhatworkshops.io
+    hostname: rhbk.apps.cluster-l29wg.dynamic.redhatworkshops.io
   proxy:
     headers: xforwarded # double check your reverse proxy sets and overwrites the X-Forwarded-* headers
   additionalOptions:

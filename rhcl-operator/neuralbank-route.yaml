@@ -11,7 +11,7 @@ spec:
     - name: neuralbank-gateway
       namespace: neuralbank-stack
   hostnames:
-    - "neuralbank.apps.cluster-wjvhz.dynamic.redhatworkshops.io"
+    - "neuralbank.apps.cluster-l29wg.dynamic.redhatworkshops.io"
   rules:
     - matches:
         - path:
@@ -36,7 +36,7 @@ spec:
     - name: neuralbank-gateway
       namespace: neuralbank-stack
   hostnames:
-    - "neuralbank.apps.cluster-wjvhz.dynamic.redhatworkshops.io"
+    - "neuralbank.apps.cluster-l29wg.dynamic.redhatworkshops.io"
   rules:
     - matches:
         - path:

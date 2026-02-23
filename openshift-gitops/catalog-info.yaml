@@ -4,7 +4,7 @@ metadata:
   name: argocd
   description: OpenShift GitOps (ArgoCD) - GitOps controller for managing Kubernetes applications and infrastructure
   annotations:
-    backstage.io/view-url: https://openshift-gitops-server-openshift-gitops.apps.cluster-wjvhz.dynamic.redhatworkshops.io
+    backstage.io/view-url: https://openshift-gitops-server-openshift-gitops.apps.cluster-l29wg.dynamic.redhatworkshops.io
     argocd/app-name: openshift-gitops
     argocd/app-namespace: openshift-gitops
     gitlab.com/project-slug: maximilianoPizarro/connectivity-link
