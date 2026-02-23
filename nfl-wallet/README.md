@@ -23,9 +23,22 @@ nfl-wallet/
 └── README.md
 ```
 
-## API keys (prod)
+## API keys (test y prod)
 
-El AuthPolicy en prod exige el header `X-Api-Key`. Los Secrets en `overlays/prod/api-keys-secret.yaml` proveen las keys. Para producción, reemplazar por Sealed Secrets o External Secrets; no commitear keys reales en texto plano.
+El AuthPolicy en test y prod exige el header `X-Api-Key`. Los Secrets en `overlays/test/` y `overlays/prod/` proveen las keys.
+
+**Probar con curl:**
+```bash
+# Test
+curl -H "X-Api-Key: nfl-wallet-test-key" https://nfl-wallet-test.apps.cluster-l29wg.dynamic.redhatworkshops.io/
+
+# Prod
+curl -H "X-Api-Key: nfl-wallet-prod-key" https://nfl-wallet-prod.apps.cluster-l29wg.dynamic.redhatworkshops.io/
+```
+
+En el navegador no se puede enviar el header; para acceso sin key al frontend habría que modificar el AuthPolicy en nfl-wallet-gitops (excluir `/` con `when`).
+
+Para producción: usar Sealed Secrets o External Secrets; no commitear keys reales.
 
 ## Cluster domain
 

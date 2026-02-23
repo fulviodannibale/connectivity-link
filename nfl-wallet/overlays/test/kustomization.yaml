@@ -6,6 +6,7 @@ namespace: nfl-wallet-test
 # Solo gateway route; canary solo en prod (host cluster-wide)
 resources:
   - ../../base
+  - api-keys-secret.yaml
 
 patches:
   - target:
