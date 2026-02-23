@@ -23,6 +23,14 @@ nfl-wallet/
 └── README.md
 ```
 
+## Mesh (test and prod)
+
+Overlays include **waypoint** Gateway and **namespace-mesh** labels to enable Istio mesh:
+- **Ambient mode**: `istio.io/dataplane-mode=ambient`, `istio.io/use-waypoint=waypoint` — enables L7 observability (metrics, tracing)
+- **Sidecar fallback**: `istio-injection=enabled` — used if ambient mode is not enabled in the cluster
+
+Requires ambient mode enabled in SMCP (OpenShift Service Mesh 3.2+) or sidecar injection.
+
 ## API keys (test and prod)
 
 AuthPolicy in test and prod requires the `X-Api-Key` header **only for /api paths**. The frontend (/) allows anonymous browser access via `auth-policy-patch.yaml`. The chart creates Secrets in the app namespace (parameter `nfl-wallet.kuadrantNamespace`). Overlays also include backup secrets.
