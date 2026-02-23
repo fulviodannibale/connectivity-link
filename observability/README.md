@@ -16,8 +16,8 @@ This ArgoCD Application deploys observability resources using the **Red Hat Open
 - **ServiceMonitor** (`kuadrant`): Discovers and scrapes Kuadrant/Authorino metrics from the `istio-system` namespace so the COO Prometheus can collect them. The Kuadrant CR in `rhcl-operator/kuadrant.yaml` has `components.observability.enable: true` so the controller exposes metrics.
 - **ServiceMonitor** (`litemaas-gateway-metrics`): Scrapes Envoy metrics (port 15090) for the LiteMaaS gateway so request metrics (e.g. `istio_requests_total`) are available.
 - **ServiceMonitor** (`neuralbank-gateway-metrics`): Same for the Neuralbank gateway so request metrics are available for both gateways.
-- **ServiceMonitor** (`nfl-wallet-test-gateway-metrics`): Scrapes Envoy metrics for the NFL Wallet test gateway (`nfl-wallet-test` namespace).
-- **ServiceMonitor** (`nfl-wallet-prod-gateway-metrics`): Same for the NFL Wallet prod gateway (`nfl-wallet-prod` namespace).
+- **ServiceMonitor** (`nfl-wallet-*-gateway-metrics`, `nfl-wallet-*-waypoint-metrics`): Scrapes Envoy metrics (port 15090) for NFL Wallet gateways and waypoints.
+- **PodMonitor** (`nfl-wallet-*-gateway-pods`, `nfl-wallet-*-waypoint-pods`): Fallback when ServiceMonitor selector doesn't match; selects gateway/waypoint pods directly.
 
 ## Usage
 
@@ -44,14 +44,12 @@ If you don't see request metrics (e.g. `istio_requests_total`) for the gateways:
    - Confirm the operator is installed: `oc get csv -n openshift-cluster-observability-operator`
    - Confirm the stack exists and Prometheus is running: `oc get monitoringstack -n observability` and `oc get pods -n observability`
 
-2. **ServiceMonitors and targets**
-   - ServiceMonitors live in namespace `observability` and point at Services in `istio-system` (gateways) or Kuadrant/Authorino pods.
-   - Check that the gateway Services have the label used by the ServiceMonitor, e.g. `gateway.networking.k8s.io/gateway-name=litemaas-gateway` or `neuralbank-gateway` (istio-system), or `nfl-wallet-gateway` (nfl-wallet-test, nfl-wallet-prod):  
-     `oc get svc -n istio-system -l gateway.networking.k8s.io/gateway-name`  
-     `oc get svc -n nfl-wallet-test -l gateway.networking.k8s.io/gateway-name`  
-     `oc get svc -n nfl-wallet-prod -l gateway.networking.k8s.io/gateway-name`
-   - If NFL Wallet Services are in `istio-system` (shared gateway), update the ServiceMonitor `namespaceSelector` to include `istio-system`.
-   - In Prometheus (or the COO Prometheus UI), check **Status → Targets** and ensure the `observability/*` jobs show targets and are "UP".
+2. **ServiceMonitors, PodMonitors and targets**
+   - ServiceMonitors match Services; PodMonitors match Pods directly (fallback for NFL Wallet).
+   - Check gateway Services: `oc get svc -n nfl-wallet-test -l gateway.networking.k8s.io/gateway-name` (same for nfl-wallet-prod).
+   - Check gateway Pods: `oc get pods -n nfl-wallet-prod -l gateway.networking.k8s.io/gateway-name` (gateway and waypoint pods).
+   - Verify metrics endpoint: `oc exec -n nfl-wallet-prod deploy/nfl-wallet-gateway -c istio-proxy -- curl -sS localhost:15090/stats/prometheus | head -20` (adjust deploy name if different).
+   - In Prometheus (port-forward `connectivity-link-stack-prometheus` or OpenShift Observe), check **Status → Targets** and ensure `nfl-wallet-*` jobs show targets and are "UP".
 
 3. **Grafana / dashboards**
    - If you use Grafana, ensure the datasource points to the Prometheus instance created by the MonitoringStack (e.g. `connectivity-link-stack-prometheus.observability.svc.cluster.local`). Request metrics will appear as `istio_requests_total` and similar when scraped from the gateway Envoy (port 15090).
