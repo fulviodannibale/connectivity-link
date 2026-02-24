@@ -11,11 +11,11 @@ spec:
   controller:
     resources:
       limits:
-        cpu: "2"
-        memory: 4Gi
+        cpu: "4"
+        memory: 8Gi
       requests:
-        cpu: 500m
-        memory: 1Gi
+        cpu: "1"
+        memory: 2Gi
     # Réplicas para que un fallo no deje GitOps sin controller
     sharding:
       enabled: true
@@ -25,10 +25,10 @@ spec:
     resources:
       limits:
         cpu: "2"
-        memory: 1Gi
+        memory: 2Gi
       requests:
-        cpu: 250m
-        memory: 512Mi
+        cpu: 500m
+        memory: 1Gi
   # Habilitar autenticación OAuth nativa de OpenShift
   sso:
     provider: dex
@@ -46,11 +46,11 @@ spec:
   repo:
     resources:
       limits:
-        cpu: "2"
-        memory: 2Gi
+        cpu: "4"
+        memory: 4Gi
       requests:
-        cpu: 250m
-        memory: 512Mi
+        cpu: 500m
+        memory: 1Gi
     replicas: 2
     # Opciones del Repositorio (Aquí se monta el CMP)
     sidecarContainers:

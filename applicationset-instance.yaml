@@ -362,6 +362,8 @@ spec:
   template:
     metadata:
       name: "{{appName}}-{{namespace}}"
+      annotations:
+        argocd.argoproj.io/sync-wave: "8"
       labels:
         velero.io/exclude-from-backup: "true"
         app.kubernetes.io/part-of: application-lifecycle
