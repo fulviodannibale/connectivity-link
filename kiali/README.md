@@ -10,7 +10,7 @@ Observability console for the Istio service mesh. Provides topology, metrics, tr
 
 ## What is deployed
 
-- **Kiali CR** (`kiali`): Custom resource that the Kiali Operator watches to deploy Kiali in `istio-system`
+- **Kiali CR** (`kiali`): Custom resource that the Kiali Operator watches to deploy Kiali in `openshift-cluster-observability-operator`
 
 ## Configuration
 

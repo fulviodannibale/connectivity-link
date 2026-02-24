@@ -44,7 +44,7 @@ spec:
             sync_wave: "5"
             app_type: plain
           - name: kiali
-            namespace: istio-system
+            namespace: openshift-cluster-observability-operator
             path: kiali
             sync_wave: "6"
             app_type: plain

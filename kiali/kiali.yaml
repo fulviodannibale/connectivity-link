@@ -1,23 +1,17 @@
 # Kiali CR - observability console for Istio service mesh.
 # Requires: kiali-ossm operator installed (operators/helm-values).
-# Kiali Operator watches this CR and deploys Kiali in istio-system.
+# Deployed to openshift-cluster-observability-operator (consolidated with observability stack).
 apiVersion: kiali.io/v1alpha1
 kind: Kiali
 metadata:
   name: kiali
-  namespace: istio-system
+  namespace: openshift-cluster-observability-operator
   annotations:
     argocd.argoproj.io/sync-wave: "5"
 spec:
   deployment:
-    namespace: istio-system
+    namespace: openshift-cluster-observability-operator
     cluster_wide_access: true
-    ingress:
-      override_yaml:
-        spec:
-          tls:
-            termination: edge
-            insecureEdgeTerminationPolicy: Redirect
   external_services:
     prometheus:
       url: "http://prometheus-operated.openshift-cluster-observability-operator.svc.cluster.local:9090"

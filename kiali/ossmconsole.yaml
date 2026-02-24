@@ -1,0 +1,15 @@
+# OSSMConsole CR - OpenShift Service Mesh Console plugin (Kiali in OpenShift Console).
+# Requires: kiali-ossm operator + Kiali Server installed.
+# The Kiali Operator watches this CR and installs the OSSMC plugin.
+apiVersion: kiali.io/v1alpha1
+kind: OSSMConsole
+metadata:
+  name: ossmconsole
+  namespace: openshift-cluster-observability-operator
+  annotations:
+    argocd.argoproj.io/sync-wave: "6"
+spec:
+  version: default
+  kiali:
+    serviceName: kiali
+    serviceNamespace: openshift-cluster-observability-operator
