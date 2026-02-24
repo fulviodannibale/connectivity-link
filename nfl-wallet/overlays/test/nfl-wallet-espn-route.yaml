@@ -22,7 +22,7 @@ spec:
     - name: external-gateway
       namespace: istio-system
   hostnames:
-    - "nfl-wallet-test-espn.apps.cluster-l29wg.dynamic.redhatworkshops.io"
+    - "nfl-wallet-test-espn.apps.cluster-2td5h.2td5h.sandbox3014.opentlc.com"
   rules:
 
     # ESCENARIO 1: Acceso con API KEY
