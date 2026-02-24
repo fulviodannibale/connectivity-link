@@ -8,6 +8,7 @@ namespace: openshift-cluster-observability-operator
 
 resources:
   - https://github.com/maximilianoPizarro/nfl-wallet-gitops/observability?ref=main
+  - prometheus-route.yaml
 
 patches:
   - path: dashboard-patch.yaml
@@ -30,4 +31,4 @@ patches:
     patch: |-
       - op: replace
         path: /spec/datasource/url
-        value: http://prometheus-operated.openshift-cluster-observability-operator.svc.cluster.local:9090
+        value: https://prometheus-observability.apps.cluster-2td5h.2td5h.sandbox3014.opentlc.com
