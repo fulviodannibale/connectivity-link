@@ -30,4 +30,4 @@ patches:
     patch: |-
       - op: replace
         path: /spec/datasource/url
-        value: http://connectivity-link-stack-prometheus.openshift-cluster-observability-operator.svc.cluster.local:9090
+        value: http://prometheus-operated.openshift-cluster-observability-operator.svc.cluster.local:9090
