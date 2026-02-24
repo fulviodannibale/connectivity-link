@@ -9,6 +9,7 @@ resources:
   - api-keys-secret.yaml
   - auth-policy-patch.yaml
   - namespace-mesh.yaml
+  - nfl-wallet-espn-route.yaml
 
 patches:
   - target:
