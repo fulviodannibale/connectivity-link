@@ -58,3 +58,26 @@ spec:
 ```
 
 Con `authPolicy.enabled: "false"` en el ApplicationSet, el chart no creará su AuthPolicy y solo se usará el de connectivity-link (con bypass para Swagger).
+
+---
+
+## PodMonitor: puerto de métricas (15090)
+
+El chart crea un PodMonitor para el gateway con puerto 15020, pero las métricas de Istio están en **15090** (`/stats/prometheus`). El ApplicationSet ya pasa `nfl-wallet.observability.gatewayPodMonitor.port: "15090"`.
+
+Para que funcione, el template del PodMonitor en nfl-wallet-gitops debe usar el valor:
+
+```yaml
+# En el template del PodMonitor (ej. podmonitor-gateway-rhobs.yaml)
+podMetricsEndpoints:
+  - port: {{ .Values.observability.gatewayPodMonitor.port | default "15020" }}
+    path: /stats/prometheus
+    interval: 30s
+```
+
+Y en `values.yaml` o `helm-values.yaml`:
+```yaml
+observability:
+  gatewayPodMonitor:
+    port: "15020"  # default; ApplicationSet override: 15090
+```

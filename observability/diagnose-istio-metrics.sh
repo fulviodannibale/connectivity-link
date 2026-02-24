@@ -37,10 +37,10 @@ echo "=== 6. Test metrics endpoint on a gateway pod ==="
 GATEWAY_POD=$(kubectl get pods -n $NS_PROD -l gateway.networking.k8s.io/gateway-name -o jsonpath='{.items[0].metadata.name}' 2>/dev/null || echo "")
 if [ -n "$GATEWAY_POD" ]; then
   echo "Pod: $GATEWAY_POD"
-  echo "Testing port 15090 (Envoy stats):"
-  kubectl exec -n $NS_PROD $GATEWAY_POD -- curl -sS 'localhost:15090/stats/prometheus' 2>/dev/null | grep -E "istio_requests_total|envoy_" | head -2 || echo "  No metrics on 15090"
-  echo "Testing port 15021 (Service exposes this):"
-  kubectl exec -n $NS_PROD $GATEWAY_POD -- curl -sS 'localhost:15021/stats/prometheus' 2>/dev/null | grep -E "istio_requests_total|envoy_" | head -2 || echo "  No metrics on 15021"
+  echo "To test metrics (container has no curl): run in another terminal:"
+  echo "  kubectl port-forward -n $NS_PROD $GATEWAY_POD 15090:15090 15021:15021"
+  echo "  curl -sS localhost:15090/stats/prometheus | grep istio_requests_total | head -2"
+  echo "  curl -sS localhost:15021/stats/prometheus | grep istio_requests_total | head -2"
 else
   echo "No gateway pod found. List pods: kubectl get pods -n $NS_PROD"
 fi

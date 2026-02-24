@@ -49,8 +49,8 @@ spec:
             path: rhbk
             sync_wave: "2"
             app_type: kustomize
-            keycloak_host: rhbk.apps.cluster-l29wg.dynamic.redhatworkshops.io
-            app_host: neuralbank.apps.cluster-l29wg.dynamic.redhatworkshops.io
+            keycloak_host: rhbk.apps.cluster-2td5h.2td5h.sandbox3014.opentlc.com
+            app_host: neuralbank.apps.cluster-2td5h.2td5h.sandbox3014.opentlc.com
           # DevSpaces (will be handled by separate ApplicationSet)
           # LiteMaaS (cluster domain in litemaas/cluster-config.env; run update-cluster-domain.sh to set)
           - name: litemaas
@@ -265,8 +265,8 @@ spec:
             namespace: neuralbank-stack
             path: neuralbank-stack
             sync_wave: "5"
-            keycloak_host: rhbk.apps.cluster-l29wg.dynamic.redhatworkshops.io
-            app_host: neuralbank.apps.cluster-l29wg.dynamic.redhatworkshops.io
+            keycloak_host: rhbk.apps.cluster-2td5h.2td5h.sandbox3014.opentlc.com
+            app_host: neuralbank.apps.cluster-2td5h.2td5h.sandbox3014.opentlc.com
   template:
     metadata:
       name: '{{.name}}'
@@ -334,7 +334,7 @@ spec:
           kind: CustomResourceDefinition
           name: checlusters.org.eclipse.che
 ---
-# NFL Wallet - multi-environment (cluster domain: cluster-l29wg.dynamic.redhatworkshops.io)
+# NFL Wallet - multi-environment (cluster domain: cluster-2td5h.2td5h.sandbox3014.opentlc.com)
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
@@ -348,17 +348,17 @@ spec:
             namespace: nfl-wallet-dev
             path: nfl-wallet-dev
             overlay: dev
-            clusterDomain: cluster-l29wg.dynamic.redhatworkshops.io
+            clusterDomain: cluster-2td5h.2td5h.sandbox3014.opentlc.com
           - appName: nfl-wallet
             namespace: nfl-wallet-test
             path: nfl-wallet-test
             overlay: test
-            clusterDomain: cluster-l29wg.dynamic.redhatworkshops.io
+            clusterDomain: cluster-2td5h.2td5h.sandbox3014.opentlc.com
           - appName: nfl-wallet
             namespace: nfl-wallet-prod
             path: nfl-wallet-prod
             overlay: prod
-            clusterDomain: cluster-l29wg.dynamic.redhatworkshops.io
+            clusterDomain: cluster-2td5h.2td5h.sandbox3014.opentlc.com
   template:
     metadata:
       name: "{{appName}}-{{namespace}}"
@@ -396,6 +396,9 @@ spec:
               # Disable chart's Gateway-level AuthPolicy (test/prod); connectivity-link overlays provide AuthPolicy with swagger bypass
               - name: authPolicy.enabled
                 value: "false"
+              # PodMonitor port: chart uses 15020 but metrics are on 15090 (Envoy stats)
+              - name: nfl-wallet.observability.gatewayPodMonitor.port
+                value: "15090"
         - repoURL: https://gitlab.com/maximilianoPizarro/connectivity-link.git
           targetRevision: main
           path: nfl-wallet/overlays/{{overlay}}
@@ -444,6 +447,11 @@ spec:
           kind: AuthPolicy
           jsonPointers:
             - /status
+        # PodMonitor: chart uses port 15020; metrics are on 15090. Ignore so manual patch persists.
+        - group: monitoring.rhobs
+          kind: PodMonitor
+          jsonPointers:
+            - /spec/podMetricsEndpoints
       syncPolicy:
         automated:
           selfHeal: true
@@ -464,7 +472,7 @@ spec:
         elements:
           - name: nfl-wallet-observability
             namespace: observability
-            clusterDomain: cluster-l29wg.dynamic.redhatworkshops.io
+            clusterDomain: cluster-2td5h.2td5h.sandbox3014.opentlc.com
   template:
     metadata:
       name: "{{name}}"

@@ -49,7 +49,7 @@ If you don't see request metrics (e.g. `istio_requests_total`) for the gateways:
    - Check gateway Services: `oc get svc -n nfl-wallet-test -l gateway.networking.k8s.io/gateway-name` (same for nfl-wallet-prod).
    - Check gateway Pods: `oc get pods -n nfl-wallet-prod -l gateway.networking.k8s.io/gateway-name` (gateway and waypoint pods).
    - **See actual pod labels** (if no targets): `oc get pods -n nfl-wallet-prod --show-labels` and look for gateway/waypoint pods.
-   - Verify metrics endpoint: Service exposes 15021; Envoy stats may be on 15090. Test: `oc exec -n nfl-wallet-prod deploy/nfl-wallet-gateway-istio -- curl -sS localhost:15090/stats/prometheus | head -5`
+   - Verify metrics endpoint (container has no curl; use port-forward): `kubectl port-forward -n nfl-wallet-prod deploy/nfl-wallet-gateway-istio 15090:15090 15021:15021` then `curl localhost:15090/stats/prometheus | head -5`
    - In Prometheus (port-forward `connectivity-link-stack-prometheus` or OpenShift Observe), check **Status → Targets** and ensure `nfl-wallet-*` jobs show targets and are "UP".
 
 3. **Grafana / dashboards**

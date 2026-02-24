@@ -19,7 +19,7 @@ patches:
     patch: |-
       - op: replace
         path: /spec/host
-        value: grafana-nfl-wallet-service.apps.cluster-l29wg.dynamic.redhatworkshops.io
+        value: grafana-nfl-wallet-service.apps.cluster-2td5h.2td5h.sandbox3014.opentlc.com
   - target:
       kind: GrafanaDatasource
       name: prometheus-istio
