@@ -48,7 +48,7 @@ spec:
               replaceFullPath: /apis/site/v2/sports/football/nfl/scoreboard
       backendRefs:
         - name: espn-api-backend
-          port: 80
+          port: 8080
 
     # ESCENARIO 2: Acceso PÚBLICO
     # No requiere headers extra y usa el prefijo /public/nfl
@@ -69,4 +69,4 @@ spec:
               replaceFullPath: /apis/site/v2/sports/football/nfl/scoreboard
       backendRefs:
         - name: espn-api-backend
-          port: 80
+          port: 8080
