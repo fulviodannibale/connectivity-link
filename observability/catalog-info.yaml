@@ -2,7 +2,7 @@ apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
   name: observability-stack
-  namespace: observability
+  namespace: openshift-cluster-observability-operator
   description: Cluster Observability - Prometheus monitoring stack (COO)
   annotations:
     argocd/app-name: observability

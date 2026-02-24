@@ -1,6 +1,6 @@
 # Observability (Cluster Observability Operator)
 
-This ArgoCD Application deploys observability resources using the **Red Hat OpenShift Cluster Observability Operator (COO)**.
+This ArgoCD Application deploys observability resources using the **Red Hat OpenShift Cluster Observability Operator (COO)**. All resources are deployed to **openshift-cluster-observability-operator** (consolidated with the COO operator namespace).
 
 ## Prerequisites
 
@@ -8,7 +8,7 @@ This ArgoCD Application deploys observability resources using the **Red Hat Open
 
 ## What is deployed
 
-- **Namespace**: `observability`
+- **Namespace**: `openshift-cluster-observability-operator`
 - **MonitoringStack** (`connectivity-link-stack`): A monitoring stack that includes:
   - **Prometheus** for metrics collection
   - Configurable retention (default 7 days)
@@ -23,7 +23,7 @@ This ArgoCD Application deploys observability resources using the **Red Hat Open
 
 1. Ensure the **operators** application has synced so the Cluster Observability Operator is installed.
 2. Sync the **observability** application in ArgoCD.
-3. Prometheus and related resources will be created in the `observability` namespace by the COO.
+3. Prometheus and related resources will be created in the `openshift-cluster-observability-operator` namespace by the COO.
 4. To add dashboards or Grafana, deploy the [Grafana Operator](https://docs.openshift.com/container-platform/latest/monitoring/enabling-the-grafana-operator.html) and create a Grafana instance with Prometheus as a data source (e.g. the service exposed by the MonitoringStack).
 
 ## Operator versions
@@ -42,7 +42,7 @@ If you don't see request metrics (e.g. `istio_requests_total`) for the gateways:
 
 1. **COO and MonitoringStack**
    - Confirm the operator is installed: `oc get csv -n openshift-cluster-observability-operator`
-   - Confirm the stack exists and Prometheus is running: `oc get monitoringstack -n observability` and `oc get pods -n observability`
+   - Confirm the stack exists and Prometheus is running: `oc get monitoringstack -n openshift-cluster-observability-operator` and `oc get pods -n openshift-cluster-observability-operator`
 
 2. **ServiceMonitors, PodMonitors and targets**
    - ServiceMonitors match Services; PodMonitors match Pods directly (fallback for NFL Wallet).
@@ -53,7 +53,7 @@ If you don't see request metrics (e.g. `istio_requests_total`) for the gateways:
    - In Prometheus (port-forward `connectivity-link-stack-prometheus` or OpenShift Observe), check **Status → Targets** and ensure `nfl-wallet-*` jobs show targets and are "UP".
 
 3. **Grafana / dashboards**
-   - If you use Grafana, ensure the datasource points to the Prometheus instance created by the MonitoringStack (e.g. `connectivity-link-stack-prometheus.observability.svc.cluster.local`). Request metrics will appear as `istio_requests_total` and similar when scraped from the gateway Envoy (port 15090).
+   - If you use Grafana, ensure the datasource points to the Prometheus instance (e.g. `connectivity-link-stack-prometheus.openshift-cluster-observability-operator.svc.cluster.local:9090`). Request metrics will appear as `istio_requests_total` and similar when scraped from the gateway Envoy (port 15090).
 
 ## Links
 

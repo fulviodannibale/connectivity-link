@@ -1,6 +1,6 @@
 # Observability sync checklist
 
-If `kubectl get servicemonitor,podmonitor -n observability -l connectivity-link.redhat.com/monitor=true` returns "No resources found":
+If `kubectl get servicemonitor,podmonitor -n openshift-cluster-observability-operator -l connectivity-link.redhat.com/monitor=true` returns "No resources found":
 
 ## 1. Verify changes are in Git
 ```bash
@@ -27,7 +27,7 @@ kubectl get crd podmonitors.monitoring.rhobs.io
 
 ## 4. List ALL ServiceMonitors (no label filter)
 ```bash
-kubectl get servicemonitor -n observability
+kubectl get servicemonitor -n openshift-cluster-observability-operator
 kubectl get servicemonitor -A
 ```
 

@@ -171,7 +171,7 @@ spec:
             path: rhcl-operator
             sync_wave: "3"
           - name: observability
-            namespace: observability
+            namespace: openshift-cluster-observability-operator
             path: observability
             sync_wave: "5"
   template:
@@ -755,15 +755,14 @@ Service Mesh Operator (Istio) configurations for service mesh control plane and 
 
 ### Observability (`observability/`)
 
-Metrics and monitoring via the **Red Hat OpenShift Cluster Observability Operator (COO)**:
+Metrics and monitoring via the **Red Hat OpenShift Cluster Observability Operator (COO)**. All resources deploy to `openshift-cluster-observability-operator`:
 
-- [`observability/namespace.yaml`](observability/namespace.yaml) — Namespace for the monitoring stack
-- [`observability/monitoring-stack.yaml`](observability/monitoring-stack.yaml) — `MonitoringStack` CR that deploys Prometheus (7-day retention) in the `observability` namespace
-- [`observability/kustomization.yaml`](observability/kustomization.yaml) — Kustomize configuration
+- [`observability/monitoring-stack.yaml`](observability/monitoring-stack.yaml) — `MonitoringStack` CR that deploys Prometheus (7-day retention)
+- [`observability/kustomization.yaml`](observability/kustomization.yaml) — Kustomize configuration (ServiceMonitors, PodMonitors)
 
 **Prerequisites:** The Cluster Observability Operator must be installed (included in `operators` Helm values; operator runs in `openshift-cluster-observability-operator`). The **observability** application syncs after operators (sync_wave: 5).
 
-**Usage:** After syncing, the COO creates Prometheus and related resources in `observability`. You can add Grafana (e.g. via Grafana Operator) and use the Prometheus service as a data source for dashboards.
+**Usage:** After syncing, the COO creates Prometheus and related resources in `openshift-cluster-observability-operator`. You can add Grafana (e.g. via Grafana Operator) and use the Prometheus service as a data source for dashboards.
 
 ### Namespaces (`namespaces/`)
 

@@ -4,7 +4,7 @@ apiVersion: monitoring.rhobs/v1
 kind: ServiceMonitor
 metadata:
   name: nfl-wallet-prod-waypoint-metrics
-  namespace: observability
+  namespace: openshift-cluster-observability-operator
   labels:
     app.kubernetes.io/component: waypoint
     connectivity-link.redhat.com/monitor: "true"

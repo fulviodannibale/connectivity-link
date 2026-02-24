@@ -4,7 +4,7 @@ apiVersion: monitoring.rhobs/v1
 kind: PodMonitor
 metadata:
   name: nfl-wallet-prod-gateway-pods
-  namespace: observability
+  namespace: openshift-cluster-observability-operator
   labels:
     app.kubernetes.io/component: gateway
     connectivity-link.redhat.com/monitor: "true"

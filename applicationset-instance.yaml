@@ -39,7 +39,7 @@ spec:
             sync_wave: "6"
             app_type: plain
           - name: observability
-            namespace: observability
+            namespace: openshift-cluster-observability-operator
             path: observability
             sync_wave: "5"
             app_type: plain
@@ -473,7 +473,7 @@ spec:
     - list:
         elements:
           - name: nfl-wallet-observability
-            namespace: observability
+            namespace: openshift-cluster-observability-operator
             clusterDomain: cluster-2td5h.2td5h.sandbox3014.opentlc.com
   template:
     metadata:

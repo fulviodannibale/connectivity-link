@@ -16,8 +16,8 @@ kubectl get pods -n $NS_PROD -l gateway.networking.k8s.io/gateway-name 2>/dev/nu
 kubectl get pods -n $NS_TEST -l gateway.networking.k8s.io/gateway-name 2>/dev/null || echo "No pods found"
 
 echo ""
-echo "=== 3. ServiceMonitor/PodMonitor in observability ==="
-kubectl get servicemonitor,podmonitor -n observability 2>/dev/null | grep -E "nfl-wallet|NAME" || echo "No nfl-wallet monitors (or CRD not installed)"
+echo "=== 3. ServiceMonitor/PodMonitor in openshift-cluster-observability-operator ==="
+kubectl get servicemonitor,podmonitor -n openshift-cluster-observability-operator 2>/dev/null | grep -E "nfl-wallet|NAME" || echo "No nfl-wallet monitors (or CRD not installed)"
 
 echo ""
 echo "=== 3b. Service labels (verify selector matches) ==="
@@ -25,12 +25,12 @@ echo "  Run: kubectl get svc -n $NS_PROD -l gateway.networking.k8s.io/gateway-na
 
 echo ""
 echo "=== 4. Prometheus targets (nfl-wallet jobs) ==="
-PROM_POD=$(kubectl get pods -n observability -l 'app.kubernetes.io/name=prometheus' -o jsonpath='{.items[0].metadata.name}' 2>/dev/null || echo "")
-[ -z "$PROM_POD" ] && PROM_POD=$(kubectl get pods -n observability -l 'app=prometheus' -o jsonpath='{.items[0].metadata.name}' 2>/dev/null || echo "")
+PROM_POD=$(kubectl get pods -n openshift-cluster-observability-operator -l 'app.kubernetes.io/name=prometheus' -o jsonpath='{.items[0].metadata.name}' 2>/dev/null || echo "")
+[ -z "$PROM_POD" ] && PROM_POD=$(kubectl get pods -n openshift-cluster-observability-operator -l 'app=prometheus' -o jsonpath='{.items[0].metadata.name}' 2>/dev/null || echo "")
 if [ -n "$PROM_POD" ]; then
-  kubectl exec -n observability $PROM_POD -c prometheus -- wget -qO- 'http://localhost:9090/api/v1/targets' 2>/dev/null | jq -r '.data.activeTargets[] | select(.labels.job | test("nfl-wallet")) | "\(.labels.job) \(.labels.namespace) \(.health)"' 2>/dev/null || echo "Could not query Prometheus targets"
+  kubectl exec -n openshift-cluster-observability-operator $PROM_POD -c prometheus -- wget -qO- 'http://localhost:9090/api/v1/targets' 2>/dev/null | jq -r '.data.activeTargets[] | select(.labels.job | test("nfl-wallet")) | "\(.labels.job) \(.labels.namespace) \(.health)"' 2>/dev/null || echo "Could not query Prometheus targets"
 else
-  echo "Prometheus pod not found. Port-forward and check Status → Targets in Prometheus UI."
+  echo "Prometheus pod not found. Port-forward connectivity-link-stack-prometheus and check Status → Targets in Prometheus UI."
 fi
 
 echo ""

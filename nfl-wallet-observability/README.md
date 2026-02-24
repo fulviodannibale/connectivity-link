@@ -6,7 +6,7 @@ The Grafana Route host is overridden with the connectivity-link cluster domain (
 
 ## Deployment
 
-The ApplicationSet `nfl-wallet-observability` deploys this app to the `observability` namespace.
+The ApplicationSet `nfl-wallet-observability` deploys this app to the `openshift-cluster-observability-operator` namespace.
 
 To change the cluster domain, edit the patch in `kustomization.yaml` (Route `/spec/host` path).
 

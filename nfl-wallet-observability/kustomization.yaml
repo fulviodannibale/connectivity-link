@@ -1,7 +1,10 @@
 # NFL Wallet observability from nfl-wallet-gitops, with cluster domain override for Grafana Route.
 # Base: https://github.com/maximilianoPizarro/nfl-wallet-gitops/tree/main/observability
+# Deployed to openshift-cluster-observability-operator (consolidated with COO).
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+
+namespace: openshift-cluster-observability-operator
 
 resources:
   - https://github.com/maximilianoPizarro/nfl-wallet-gitops/observability?ref=main
@@ -11,11 +14,11 @@ patches:
     target:
       kind: ConfigMap
       name: nfl-wallet-dashboard-json
-      namespace: observability
+      namespace: openshift-cluster-observability-operator
   - target:
       kind: Route
       name: grafana-nfl-wallet-service
-      namespace: observability
+      namespace: openshift-cluster-observability-operator
     patch: |-
       - op: replace
         path: /spec/host
@@ -23,8 +26,8 @@ patches:
   - target:
       kind: GrafanaDatasource
       name: prometheus-istio
-      namespace: observability
+      namespace: openshift-cluster-observability-operator
     patch: |-
       - op: replace
         path: /spec/datasource/url
-        value: http://connectivity-link-stack-prometheus.observability.svc.cluster.local:9090
+        value: http://connectivity-link-stack-prometheus.openshift-cluster-observability-operator.svc.cluster.local:9090
