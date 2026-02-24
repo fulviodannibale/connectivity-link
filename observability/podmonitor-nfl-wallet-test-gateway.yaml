@@ -1,4 +1,4 @@
-# PodMonitor (RHOBS/COO): NFL Wallet test - gateway and waypoint pods.
+# PodMonitor (RHOBS/COO): NFL Wallet test - gateway pods only (Envoy stats on 15090).
 apiVersion: monitoring.rhobs/v1
 kind: PodMonitor
 metadata:
@@ -11,9 +11,14 @@ metadata:
     argocd.argoproj.io/sync-wave: "2"
 spec:
   selector:
+    matchLabels:
+      app.kubernetes.io/component: gateway
     matchExpressions:
-    - key: gateway.networking.k8s.io/gateway-name
-      operator: Exists
+      - key: gateway.networking.k8s.io/gateway-name
+        operator: In
+        values:
+          - nfl-wallet-gateway
+          - nfl-wallet-gateway-istio
   namespaceSelector:
     matchNames:
       - nfl-wallet-test

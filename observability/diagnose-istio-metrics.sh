@@ -17,11 +17,16 @@ kubectl get pods -n $NS_TEST -l gateway.networking.k8s.io/gateway-name 2>/dev/nu
 
 echo ""
 echo "=== 3. ServiceMonitor/PodMonitor in observability ==="
-kubectl get servicemonitor,podmonitor -n observability -l connectivity-link.redhat.com/monitor=true 2>/dev/null | grep -E "nfl-wallet|NAME" || true
+kubectl get servicemonitor,podmonitor -n observability 2>/dev/null | grep -E "nfl-wallet|NAME" || echo "No nfl-wallet monitors (or CRD not installed)"
+
+echo ""
+echo "=== 3b. Service labels (verify selector matches) ==="
+echo "  Run: kubectl get svc -n $NS_PROD -l gateway.networking.k8s.io/gateway-name -o yaml | grep -A20 'labels:'"
 
 echo ""
 echo "=== 4. Prometheus targets (nfl-wallet jobs) ==="
-PROM_POD=$(kubectl get pods -n observability -l app.kubernetes.io/name=prometheus -o jsonpath='{.items[0].metadata.name}' 2>/dev/null || echo "")
+PROM_POD=$(kubectl get pods -n observability -l 'app.kubernetes.io/name=prometheus' -o jsonpath='{.items[0].metadata.name}' 2>/dev/null || echo "")
+[ -z "$PROM_POD" ] && PROM_POD=$(kubectl get pods -n observability -l 'app=prometheus' -o jsonpath='{.items[0].metadata.name}' 2>/dev/null || echo "")
 if [ -n "$PROM_POD" ]; then
   kubectl exec -n observability $PROM_POD -c prometheus -- wget -qO- 'http://localhost:9090/api/v1/targets' 2>/dev/null | jq -r '.data.activeTargets[] | select(.labels.job | test("nfl-wallet")) | "\(.labels.job) \(.labels.namespace) \(.health)"' 2>/dev/null || echo "Could not query Prometheus targets"
 else
@@ -29,8 +34,8 @@ else
 fi
 
 echo ""
-echo "=== 5. Pod labels (to verify ServiceMonitor/PodMonitor selectors) ==="
-kubectl get pods -n $NS_PROD -o custom-columns='NAME:.metadata.name,LABELS:.metadata.labels' 2>/dev/null | head -10 || true
+echo "=== 5. Pod labels (gateway/waypoint for PodMonitor selector) ==="
+kubectl get pods -n $NS_PROD -l 'gateway.networking.k8s.io/gateway-name' -o custom-columns='NAME:.metadata.name,COMPONENT:.metadata.labels.app\.kubernetes\.io/component' 2>/dev/null || true
 
 echo ""
 echo "=== 6. Test metrics endpoint on a gateway pod ==="

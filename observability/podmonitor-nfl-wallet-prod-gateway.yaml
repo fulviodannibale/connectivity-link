@@ -1,5 +1,5 @@
-# PodMonitor (RHOBS/COO): NFL Wallet prod - gateway and waypoint pods.
-# Uses matchExpressions Exists to match any pod with gateway label (Istio may use different label formats).
+# PodMonitor (RHOBS/COO): NFL Wallet prod - gateway pods only (Envoy stats on 15090).
+# Waypoint uses 15021; use podmonitor-nfl-wallet-*-waypoint for waypoint metrics.
 apiVersion: monitoring.rhobs/v1
 kind: PodMonitor
 metadata:
@@ -12,9 +12,14 @@ metadata:
     argocd.argoproj.io/sync-wave: "2"
 spec:
   selector:
+    matchLabels:
+      app.kubernetes.io/component: gateway
     matchExpressions:
-    - key: gateway.networking.k8s.io/gateway-name
-      operator: Exists
+      - key: gateway.networking.k8s.io/gateway-name
+        operator: In
+        values:
+          - nfl-wallet-gateway
+          - nfl-wallet-gateway-istio
   namespaceSelector:
     matchNames:
       - nfl-wallet-prod
