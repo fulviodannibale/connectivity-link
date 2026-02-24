@@ -12,6 +12,12 @@ spec:
   deployment:
     namespace: istio-system
     cluster_wide_access: true
+    ingress:
+      override_yaml:
+        spec:
+          tls:
+            termination: edge
+            insecureEdgeTerminationPolicy: Redirect
   external_services:
     prometheus:
       url: "http://prometheus-operated.openshift-cluster-observability-operator.svc.cluster.local:9090"
