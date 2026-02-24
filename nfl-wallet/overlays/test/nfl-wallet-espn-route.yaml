@@ -1,4 +1,21 @@
-
+---
+# 0. OpenShift Route: expone el hostname ESPN hacia el Gateway de Istio
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: nfl-wallet-espn
+  namespace: nfl-wallet-test
+spec:
+  host: nfl-wallet-test-espn.apps.cluster-2td5h.2td5h.sandbox3014.opentlc.com
+  to:
+    kind: Service
+    name: nfl-wallet-gateway-istio
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
 ---
 # 1. Definición del Service (ExternalName)
 # Mapea el tráfico interno hacia el dominio real de ESPN
@@ -19,8 +36,7 @@ metadata:
   name: nfl-wallet-espn-route
 spec:
   parentRefs:
-    - name: external-gateway
-      namespace: istio-system
+    - name: nfl-wallet-gateway
   hostnames:
     - "nfl-wallet-test-espn.apps.cluster-2td5h.2td5h.sandbox3014.opentlc.com"
   rules:
