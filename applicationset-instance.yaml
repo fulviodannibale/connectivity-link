@@ -43,6 +43,11 @@ spec:
             path: observability
             sync_wave: "5"
             app_type: plain
+          - name: kiali
+            namespace: istio-system
+            path: kiali
+            sync_wave: "6"
+            app_type: plain
           # RHBK with kustomize patches
           - name: rhbk
             namespace: rhbk-operator

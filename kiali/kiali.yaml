@@ -1,0 +1,22 @@
+# Kiali CR - observability console for Istio service mesh.
+# Requires: kiali-ossm operator installed (operators/helm-values).
+# Kiali Operator watches this CR and deploys Kiali in istio-system.
+apiVersion: kiali.io/v1alpha1
+kind: Kiali
+metadata:
+  name: kiali
+  namespace: istio-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "5"
+spec:
+  deployment:
+    namespace: istio-system
+    cluster_wide_access: true
+  external_services:
+    prometheus:
+      url: "http://prometheus-operated.openshift-cluster-observability-operator.svc.cluster.local:9090"
+    grafana:
+      enabled: true
+      url: "https://grafana-nfl-wallet-service.apps.cluster-2td5h.2td5h.sandbox3014.opentlc.com"
+    tracing:
+      enabled: false
