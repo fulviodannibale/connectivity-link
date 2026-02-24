@@ -13,6 +13,8 @@ spec:
     type: InPlace
   version: v1.27.3
   values:
+    meshConfig:
+      enablePrometheusMerge: true
     pilot:
       trustedZtunnelNamespace: ztunnel
 ---
