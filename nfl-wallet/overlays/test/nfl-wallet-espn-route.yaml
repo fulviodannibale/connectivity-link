@@ -1,0 +1,72 @@
+
+---
+# 1. Definición del Service (ExternalName)
+# Mapea el tráfico interno hacia el dominio real de ESPN
+apiVersion: v1
+kind: Service
+metadata:
+  name: espn-api-backend
+spec:
+  type: ExternalName
+  externalName: site.api.espn.com
+
+---
+# 2. HTTPRoute para el dominio de Red Hat Workshops
+# Configura el ruteo, la modificación de headers y el rewrite de URL
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: nfl-wallet-espn-route
+spec:
+  parentRefs:
+    - name: external-gateway
+      namespace: istio-system
+  hostnames:
+    - "nfl-wallet-test-espn.apps.cluster-l29wg.dynamic.redhatworkshops.io"
+  rules:
+
+    # ESCENARIO 1: Acceso con API KEY
+    # Requiere header 'x-api-key' y usa el prefijo /auth/nfl
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /auth/nfl
+          headers:
+            - name: x-api-key
+              type: Exact
+              value: "mi-clave-segura-123"
+      filters:
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            set:
+              - name: Host
+                value: site.api.espn.com
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /apis/site/v2/sports/football/nfl/scoreboard
+      backendRefs:
+        - name: espn-api-backend
+          port: 80
+
+    # ESCENARIO 2: Acceso PÚBLICO
+    # No requiere headers extra y usa el prefijo /public/nfl
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /public/nfl
+      filters:
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            set:
+              - name: Host
+                value: site.api.espn.com
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /apis/site/v2/sports/football/nfl/scoreboard
+      backendRefs:
+        - name: espn-api-backend
+          port: 80
