@@ -62,8 +62,9 @@ spec:
             # TLS: accept self-signed certs (e.g. OAuth server)
             - name: NODE_TLS_REJECT_UNAUTHORIZED
               value: '0'
+            # Use internal URL: management endpoints (/customer/new, /models) are at root, not /v1
             - name: LITELLM_API_URL
-              value: 'https://litemaas.apps.cluster-2td5h.2td5h.sandbox3014.opentlc.com/v1'
+              value: 'http://litellm:4000'
             - name: JWT_SECRET
               valueFrom:
                 secretKeyRef:

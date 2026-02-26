@@ -25,6 +25,7 @@ resources:
   - postgres-secret.yaml
   - litellm-secret.yaml
   - postgres-init-configmap.yaml
+  # litellm-model-config.yaml #post install
   - postgres-statefulset.yaml
   - postgres-service.yaml
   - litellm-deployment.yaml

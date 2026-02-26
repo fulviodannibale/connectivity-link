@@ -156,6 +156,102 @@ After successful deployment:
 - Use LiteMaaS to directly create the models. You can also connect to LiteLLM directly for advanced configuration.
 - Wait for the backend to sync models, or start a Rollout of the deployment to initiate the refresh.
 
+## Configuring LiteLLM Models via ConfigMap
+
+You can add or modify AI models in LiteLLM using a ConfigMap. The `litellm-model-config.yaml` defines the `litellm-config` ConfigMap with a `config.yaml` that lists the models.
+
+### 1. Add the ConfigMap to the deployment
+
+Ensure `litellm-model-config.yaml` is in the kustomization resources (it is included by default). Edit `litellm-model-config.yaml` to define your models:
+
+```yaml
+# litellm-model-config.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: litellm-config
+  namespace: litemaas
+data:
+  config.yaml: |
+    model_list:
+      - model_name: llama-3-2-3b
+        litellm_params:
+          model: openai/llama-3.2-3b
+          api_base: https://your-llm-endpoint.example.com/v1
+          api_key: "os.environ/LLM_API_KEY"   # LiteLLM syntax: inject via Secret, never hardcode
+```
+
+### 2. Apply the ConfigMap and patch the LiteLLM deployment
+
+After applying the base manifests (`oc apply -k .`), patch the LiteLLM deployment to mount the config:
+
+```bash
+oc patch deployment litellm -n litemaas --type='strategic' -p '{
+  "spec": {
+    "template": {
+      "spec": {
+        "containers": [
+          {
+            "name": "litellm",
+            "args": [
+              "--config",
+              "/app/config.yaml"
+            ],
+            "volumeMounts": [
+              {
+                "name": "config-volume",
+                "mountPath": "/app/config.yaml",
+                "subPath": "config.yaml"
+              }
+            ]
+          }
+        ],
+        "volumes": [
+          {
+            "name": "config-volume",
+            "configMap": {
+              "name": "litellm-config"
+            }
+          }
+        ]
+      }
+    }
+  }
+}'
+```
+
+### 3. Restart LiteLLM to pick up changes
+
+```bash
+oc rollout restart deployment/litellm -n litemaas
+```
+
+### 4. Inject API keys via Secret (required for model config)
+
+The config uses `os.environ/LLM_API_KEY` and `os.environ/LLM_ENDPOINT_URL`. Create a Secret and add it to the LiteLLM deployment:
+
+```bash
+oc create secret generic litellm-model-secrets -n litemaas \
+  --from-literal=LLM_API_KEY=sk-your-actual-key \
+  --from-literal=LLM_ENDPOINT_URL=https://your-llm-api.example.com/v1
+```
+
+Then patch the deployment to use it:
+
+```bash
+oc set env deployment/litellm -n litemaas --from=secret/litellm-model-secrets
+```
+
+### ⚠️ Security: Never commit API keys for models
+
+**Do not put real API keys or endpoint URLs with credentials in the repository.** Use one of these approaches:
+
+- **Secrets + env vars**: Use `os.environ/VAR_NAME` in the config (LiteLLM syntax) and inject values via OpenShift Secrets (see step 4 above).
+- **LiteLLM UI**: Add models and keys through the LiteLLM Admin UI after deployment.
+- **External secret managers**: Use Sealed Secrets, External Secrets Operator, or Vault—never commit keys to Git.
+
+If you must use a fixed `api_key` in the config for a specific provider, manage it outside the repo and never commit it.
+
 ## Support
 
 For troubleshooting and detailed configuration, see the complete deployment guide in `docs/deployment/openshift-deployment.md`.

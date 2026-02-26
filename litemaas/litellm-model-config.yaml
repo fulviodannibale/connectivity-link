@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: litellm-config
+  namespace: litemaas
+data:
+  # NEVER put real API keys here. Use os.environ/VAR_NAME and inject via Secret.
+  config.yaml: |
+    model_list:
+      - model_name: llama-3-2-3b
+        litellm_params:
+          model: openai/llama-3.2-3b
+          api_base: "os.environ/LLM_ENDPOINT_URL"
+          api_key: "os.environ/LLM_API_KEY"
