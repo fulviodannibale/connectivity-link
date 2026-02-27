@@ -1,0 +1,19 @@
+# Route to expose Thanos Querier UI for central querying of Prometheus metrics.
+# Service created by ThanosQuerier: thanos-querier-connectivity-link-querier
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: thanos-querier-connectivity-link
+  namespace: openshift-cluster-observability-operator
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  to:
+    kind: Service
+    name: thanos-querier-connectivity-link-querier
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+  wildcardPolicy: None

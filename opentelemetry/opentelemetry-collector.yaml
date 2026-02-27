@@ -1,0 +1,40 @@
+# OpenTelemetryCollector managed by Red Hat build of OpenTelemetry Operator.
+# Base config: OTLP receiver; extend with exporters for Prometheus, Jaeger, etc.
+# Requires: opentelemetry-operator installed (operators/helm-values).
+apiVersion: opentelemetry.io/v1alpha1
+kind: OpenTelemetryCollector
+metadata:
+  name: connectivity-link-collector
+  namespace: openshift-opentelemetry
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  mode: deployment
+  replicas: 1
+  config: |
+    receivers:
+      otlp:
+        protocols:
+          grpc:
+            endpoint: 0.0.0.0:4317
+          http:
+            endpoint: 0.0.0.0:4318
+    processors:
+      batch: {}
+    exporters:
+      logging:
+        verbosity: basic
+    service:
+      pipelines:
+        traces:
+          receivers: [otlp]
+          processors: [batch]
+          exporters: [logging]
+        metrics:
+          receivers: [otlp]
+          processors: [batch]
+          exporters: [logging]
+        logs:
+          receivers: [otlp]
+          processors: [batch]
+          exporters: [logging]

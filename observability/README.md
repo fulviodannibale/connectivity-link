@@ -11,8 +11,9 @@ This ArgoCD Application deploys observability resources using the **Red Hat Open
 - **Namespace**: `openshift-cluster-observability-operator`
 - **MonitoringStack** (`connectivity-link-stack`): A monitoring stack that includes:
   - **Prometheus** for metrics collection
+  - **Alertmanager** for alert routing (enabled)
+  - **Thanos Querier** via `ThanosQuerier` CR for central querying
   - Configurable retention (default 7 days)
-  - Optional: Alertmanager, Thanos Querier (can be enabled in the CR if needed)
 - **ServiceMonitor** (`kuadrant`): Discovers and scrapes Kuadrant/Authorino metrics from the `istio-system` namespace so the COO Prometheus can collect them. The Kuadrant CR in `rhcl-operator/kuadrant.yaml` has `components.observability.enable: true` so the controller exposes metrics.
 - **ServiceMonitor** (`litemaas-gateway-metrics`): Scrapes Envoy metrics (port 15090) for the LiteMaaS gateway so request metrics (e.g. `istio_requests_total`) are available.
 - **ServiceMonitor** (`neuralbank-gateway-metrics`): Same for the Neuralbank gateway so request metrics are available for both gateways.

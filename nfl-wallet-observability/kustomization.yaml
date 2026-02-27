@@ -24,11 +24,8 @@ patches:
       - op: replace
         path: /spec/host
         value: grafana-nfl-wallet-service.apps.cluster-2td5h.2td5h.sandbox3014.opentlc.com
-  - target:
+  # Override Prometheus datasource URL (base has promxy-acm-observability)
+  - path: grafana-datasource-url-patch.yaml
+    target:
       kind: GrafanaDatasource
       name: prometheus-istio
-      namespace: openshift-cluster-observability-operator
-    patch: |-
-      - op: replace
-        path: /spec/datasource/url
-        value: https://prometheus-observability.apps.cluster-2td5h.2td5h.sandbox3014.opentlc.com

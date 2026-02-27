@@ -20,3 +20,8 @@ subscriptions:
     namespace: openshift-operators
     channel: stable
     source: redhat-operators
+  # Red Hat build of OpenTelemetry Operator: deploy OpenTelemetryCollector for traces, metrics, logs.
+  - name: opentelemetry-operator
+    namespace: openshift-operators
+    channel: stable
+    source: redhat-operators

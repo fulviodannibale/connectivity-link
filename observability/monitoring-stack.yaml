@@ -1,16 +1,22 @@
 # MonitoringStack managed by Cluster Observability Operator (COO).
-# Deploys Prometheus for metrics; optional Alertmanager and Thanos.
+# Deploys Prometheus for metrics; optional Alertmanager and Thanos Querier.
 # Requires: Cluster Observability Operator installed (operators/helm-values).
 apiVersion: monitoring.rhobs/v1alpha1
 kind: MonitoringStack
 metadata:
   name: connectivity-link-stack
   namespace: openshift-cluster-observability-operator
+  labels:
+    connectivity-link.redhat.com/stack: "connectivity-link-stack"
   annotations:
     argocd.argoproj.io/sync-wave: "1"
 spec:
   logLevel: info
   retention: 7d
+  alertmanagerConfig:
+    disabled: false
+  prometheusConfig:
+    replicas: 1
   # Discover ServiceMonitors/PodMonitors with this label (kuadrant, litemaas, neuralbank, nfl-wallet gateways)
   resourceSelector:
     matchLabels:

@@ -30,7 +30,12 @@ declare -a APPLICATIONSETS=(
 declare -a APPLICATIONS=(
     # Applications sync_wave 7
     "devspaces"
+    # Applications sync_wave 6
+    "opentelemetry"
+    "kiali"
+    "litemaas"
     # Applications sync_wave 5
+    "observability"
     "neuralbank-stack"
     # Applications sync_wave 3
     "developer-hub"
@@ -55,6 +60,7 @@ declare -a NAMESPACES_TO_CLEAN=(
     "kuadrant-system"
     "observability"
     "openshift-cluster-observability-operator"
+    "openshift-opentelemetry"
     "istio-system"
     "devspaces"
 )
@@ -64,6 +70,7 @@ declare -a SUBSCRIPTIONS=(
     "rhcl-operator"
     "servicemeshoperator3"
     "cluster-observability-operator"
+    "opentelemetry-operator"
     "devspaces"
     "openshift-pipelines-operator-rh"
     "rhbk-operator"

@@ -48,6 +48,11 @@ spec:
             path: kiali
             sync_wave: "6"
             app_type: plain
+          - name: opentelemetry
+            namespace: openshift-opentelemetry
+            path: opentelemetry
+            sync_wave: "6"
+            app_type: plain
           # RHBK with kustomize patches
           - name: rhbk
             namespace: rhbk-operator

@@ -278,18 +278,17 @@ data:
               username: ${ARGOCD_INSTANCE_2_USERNAME}
               password: ${ARGOCD_INSTANCE_2_PASSWORD}
     # Kubernetes Integration
+    # In-cluster mode: omit serviceAccountToken so the pod uses its ServiceAccount token
+    # (automountServiceAccountToken: true). Required for Kuadrant APIProduct provider.
     kubernetes:
-      # Service locator method - required by the plugin
       serviceLocatorMethod:
         type: 'multiTenant'
-      # Cluster locator methods - required by the plugin
       clusterLocatorMethods:
         - type: 'config'
           clusters:
             - url: 'https://kubernetes.default.svc'
               name: 'local'
               authProvider: 'serviceAccount'
-              serviceAccountToken: ${token}
               skipTLSVerify: false
               skipMetricsLookup: false
       # Custom resources for Tekton plugin

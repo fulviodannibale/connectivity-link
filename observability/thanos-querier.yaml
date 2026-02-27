@@ -1,0 +1,13 @@
+# ThanosQuerier for central querying of Prometheus instances from the connectivity-link MonitoringStack.
+# Requires: MonitoringStack with matching labels (connectivity-link.redhat.com/stack).
+apiVersion: monitoring.rhobs/v1alpha1
+kind: ThanosQuerier
+metadata:
+  name: connectivity-link-querier
+  namespace: openshift-cluster-observability-operator
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  selector:
+    matchLabels:
+      connectivity-link.redhat.com/stack: "connectivity-link-stack"
