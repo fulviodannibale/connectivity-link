@@ -24,6 +24,13 @@ spec:
       enabled: true
   database:
     enableLocalDb: true
+  # Kuadrant plugin needs ServiceAccount token for in-cluster Kubernetes access
+  deployment:
+    patch:
+      spec:
+        template:
+          spec:
+            automountServiceAccountToken: true
   # Lightspeed/llama-stack sidecars disabled (image version conflicts: 0.2.17 vs 0.2.18, 0.4.4 tag missing)
   # deployment:
   #   patch:

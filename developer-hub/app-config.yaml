@@ -267,7 +267,7 @@ data:
         - type: url
           target: https://raw.gitlabusercontent.com/redhat-developer/red-hat-developer-hub-software-templates/main/templates.yaml
       rules:
-          - allow: [Component, Group, User, Resource, Location, Template, API, System, Domain]
+          - allow: [Component, Group, User, Resource, Location, Template, API, APIProduct, System, Domain]
     # ArgoCD Integration
     argocd:
       appLocatorMethods:
@@ -346,8 +346,8 @@ data:
       ocm: true
       gitlab: true
       gitlabOrg: false
-      gitlab: false
       jenkins: true
       permission: false
+      kuadrant: true
 
 
