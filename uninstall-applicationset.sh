@@ -61,6 +61,7 @@ declare -a NAMESPACES_TO_CLEAN=(
     "observability"
     "openshift-cluster-observability-operator"
     "openshift-opentelemetry"
+    "openshift-opentelemetry-operator"
     "istio-system"
     "devspaces"
 )
