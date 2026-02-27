@@ -289,9 +289,9 @@ data:
             - url: 'https://kubernetes.default.svc'
               name: 'local'
               authProvider: 'serviceAccount'
+              serviceAccountToken: ${K8S_SA_TOKEN}
               skipTLSVerify: false
               skipMetricsLookup: false
-              # Service account token is automatically mounted
       # Custom resources for Tekton plugin
       customResources:
         - group: 'tekton.dev'

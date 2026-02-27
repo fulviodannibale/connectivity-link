@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - rolebinding.yaml
   - kuadrant-rbac.yaml
+  - kuadrant-sa-token-secret.yaml
   # secrets-rhdh: created by install-gitops.yaml from Keycloak when Keycloak is operational (template: secret-secrets-rhdh.yaml.j2)
   #- ols-embeddings.yaml
   # Lightspeed/llama-stack disabled (image version conflicts)

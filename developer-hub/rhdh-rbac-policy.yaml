@@ -18,6 +18,14 @@ data:
     p, role:default/authenticated, lightspeed.chat.read, read, allow
     p, role:default/authenticated, lightspeed.chat.create, create, allow
     p, role:default/authenticated, lightspeed.chat.delete, delete, allow
+
+    # Kuadrant api-consumer permissions for ALL authenticated users (rbac-backend does not support role inheritance)
+    p, role:default/authenticated, kuadrant.apiproduct.read.all, read, allow
+    p, role:default/authenticated, kuadrant.apiproduct.list, read, allow
+    p, role:default/authenticated, kuadrant.apikey.create, create, allow, apiproduct:*/*
+    p, role:default/authenticated, kuadrant.apikey.read.own, read, allow
+    p, role:default/authenticated, kuadrant.apikey.update.own, update, allow
+    p, role:default/authenticated, kuadrant.apikey.delete.own, delete, allow
     
     # Catalog permissions for ALL users
     p, role:default/authenticated, catalog-entity, read, allow
@@ -57,6 +65,20 @@ data:
     p, role:default/platformengineer, scaffolder.action.execute, use, allow
 
     p, role:default/platformengineer, permission.policy, read, allow
+
+    # Kuadrant api-admin permissions for Platform Engineers (rbac-backend does not support role inheritance)
+    p, role:default/platformengineer, kuadrant.planpolicy.read, read, allow
+    p, role:default/platformengineer, kuadrant.planpolicy.list, read, allow
+    p, role:default/platformengineer, kuadrant.apiproduct.create, create, allow
+    p, role:default/platformengineer, kuadrant.apiproduct.read.all, read, allow
+    p, role:default/platformengineer, kuadrant.apiproduct.update.all, update, allow
+    p, role:default/platformengineer, kuadrant.apiproduct.delete.all, delete, allow
+    p, role:default/platformengineer, kuadrant.apiproduct.list, read, allow
+    p, role:default/platformengineer, kuadrant.apikey.create, create, allow, apiproduct:*/*
+    p, role:default/platformengineer, kuadrant.apikey.read.all, read, allow
+    p, role:default/platformengineer, kuadrant.apikey.update.all, update, allow
+    p, role:default/platformengineer, kuadrant.apikey.delete.all, delete, allow
+    p, role:default/platformengineer, kuadrant.apikey.approve, update, allow
     
     # Adoption Insights permissions for Platform Engineers
     p, role:default/platformengineer, adoption-insights.events.read, read, allow
@@ -134,11 +156,6 @@ data:
     p, role:default/api-admin, kuadrant.apikey.delete.all, delete, allow
     p, role:default/api-admin, kuadrant.apikey.approve, update, allow
     p, role:default/api-admin, catalog.entity.read, read, allow
-
-    # All authenticated users can browse APIs and request keys (api-consumer)
-    g, role:default/authenticated, role:default/api-consumer
-    # Platform engineers get full Kuadrant api-admin permissions
-    g, role:default/platformengineer, role:default/api-admin
 
     # ==========================================================
     # 5. LEGACY ROLES (Optional - for backward compatibility)
