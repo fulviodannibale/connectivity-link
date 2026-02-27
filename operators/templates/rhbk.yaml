@@ -17,8 +17,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "3"
 spec:
-  channel: stable-v26.2
-  startingCSV: rhbk-operator.v26.2.11-opr.1
+  channel: stable
   installPlanApproval: Automatic
   name: rhbk-operator
   source: redhat-operators
