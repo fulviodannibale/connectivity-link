@@ -98,8 +98,10 @@ data:
       # Kuadrant Plugin - API Products, API Keys, PlanPolicy, RateLimitPolicy, AuthPolicy
       - package: "@kuadrant/kuadrant-backstage-plugin-backend-dynamic@v0.1.0"
         disabled: false
+        integrity: sha512-+iz5a/38ZB/phehlHMcbM79S/bMZwslcxi+lnG5Tb2InlWtumloFK7OzZk11s0/CjJPytF3CipOz4QpFHQ09qw==
       - package: "@kuadrant/kuadrant-backstage-plugin-frontend@v0.1.0"
         disabled: false
+        integrity: sha512-3RLpjskJX4UqUQrc3gqg2TJL60cRKT+4mpnHH5OTi8leUxHgbyx2RnOmdRXivgXB1DwHK/oY7BsnPPft4Up2NQ==
         pluginConfig:
           dynamicPlugins:
             frontend:
