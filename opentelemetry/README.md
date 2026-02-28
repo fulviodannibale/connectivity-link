@@ -4,7 +4,7 @@ This ArgoCD Application deploys OpenTelemetry resources using the **Red Hat buil
 
 ## Prerequisites
 
-- **OpenTelemetry Operator** must be installed (included in `operators` Helm values). The operator runs in `openshift-operators` and watches all namespaces.
+- **OpenTelemetry Operator** must be installed (included in `operators/templates/opentelemetry-operator.yaml`). The operator runs in `openshift-opentelemetry-operator` and watches all namespaces.
 
 ## Resources
 
