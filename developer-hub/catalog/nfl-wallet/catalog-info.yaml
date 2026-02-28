@@ -12,7 +12,7 @@ metadata:
     - wallet
     - stadium
 spec:
-  owner: maximilianopizarro
+  owner: user:default/maximilianopizarro
   domain: nfl-wallet
 
 ---
@@ -30,7 +30,7 @@ metadata:
 spec:
   type: service
   lifecycle: experimental
-  owner: maximilianopizarro
+  owner: user:default/maximilianopizarro
   system: nfl-wallet-system
   providesApis:
     - nfl-wallet-api-customers
@@ -52,7 +52,7 @@ metadata:
 spec:
   type: service
   lifecycle: production
-  owner: maximilianopizarro
+  owner: user:default/maximilianopizarro
   system: nfl-wallet-system
   providesApis:
     - nfl-wallet-api-customers
@@ -74,7 +74,7 @@ metadata:
 spec:
   type: service
   lifecycle: production
-  owner: maximilianopizarro
+  owner: user:default/maximilianopizarro
   system: nfl-wallet-system
   providesApis:
     - nfl-wallet-api-customers
@@ -94,9 +94,9 @@ metadata:
 spec:
   type: openapi
   lifecycle: production
-  owner: maximilianopizarro
+  owner: user:default/maximilianopizarro
   system: nfl-wallet-system
-  definition:
+  definition: |
     openapi: "3.0.1"
     info:
       title: NFL Wallet - Customers API
@@ -185,9 +185,9 @@ metadata:
 spec:
   type: openapi
   lifecycle: production
-  owner: maximilianopizarro
+  owner: user:default/maximilianopizarro
   system: nfl-wallet-system
-  definition:
+  definition: |
     openapi: "3.0.1"
     info:
       title: NFL Wallet - Buffalo Bills API
@@ -359,9 +359,9 @@ metadata:
 spec:
   type: openapi
   lifecycle: production
-  owner: maximilianopizarro
+  owner: user:default/maximilianopizarro
   system: nfl-wallet-system
-  definition:
+  definition: |
     openapi: "3.0.1"
     info:
       title: NFL Wallet - Las Vegas Raiders API

@@ -24,6 +24,7 @@ data:
     p, role:default/authenticated, kuadrant.apiproduct.list, read, allow
     p, role:default/authenticated, kuadrant.apikey.create, create, allow, apiproduct:*/*
     p, role:default/authenticated, kuadrant.apikey.read.own, read, allow
+    p, role:default/authenticated, kuadrant.apikey.read.all, read, allow
     p, role:default/authenticated, kuadrant.apikey.update.own, update, allow
     p, role:default/authenticated, kuadrant.apikey.delete.own, delete, allow
     p, role:default/authenticated, kuadrant.apikey.list, read, allow
