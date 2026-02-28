@@ -302,12 +302,12 @@ data:
     # Tekton/CI Pipeline Configuration
     # Configure Tekton integration for pipeline visualization
     tekton:
-      dashboardUrl: 'https://tekton-dashboard.apps.cluster-2td5h.2td5h.sandbox3014.opentlc.com'
+      dashboardUrl: 'https://tekton-dashboard.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com'
       namespace: openshift-pipelines
     # CI/CD Integration
     ci:
       - name: tekton
-        baseUrl: 'https://tekton-dashboard.apps.cluster-2td5h.2td5h.sandbox3014.opentlc.com'
+        baseUrl: 'https://tekton-dashboard.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com'
         # Optional: Configure authentication if needed
         # auth:
         #   token: ${TEKTON_TOKEN}

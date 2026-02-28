@@ -4,12 +4,12 @@ metadata:
   name: devspaces
   description: Red Hat OpenShift Dev Spaces - Cloud-based development environment with workspaces
   annotations:
-    backstage.io/view-url: https://devspaces.apps.cluster-2td5h.2td5h.sandbox3014.opentlc.com
+    backstage.io/view-url: https://devspaces.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
     argocd/app-name: devspaces
     argocd/app-namespace: openshift-gitops
     # ArgoCD URL - Update with your cluster domain
     # Format: https://openshift-gitops-server-openshift-gitops.apps.<cluster-domain>/applications/devspaces
-    argocd/app-url: https://openshift-gitops-server-openshift-gitops.apps.cluster-2td5h.2td5h.sandbox3014.opentlc.com/applications/devspaces
+    argocd/app-url: https://openshift-gitops-server-openshift-gitops.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/applications/devspaces
     gitlab.com/project-slug: maximilianoPizarro/connectivity-link
   tags:
     - devspaces

@@ -18,4 +18,4 @@ patches:
     patch: |-
       - op: replace
         path: /spec/host
-        value: nfl-wallet-test.apps.cluster-2td5h.2td5h.sandbox3014.opentlc.com
+        value: nfl-wallet-test.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com

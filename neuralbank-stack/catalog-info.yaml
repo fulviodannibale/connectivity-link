@@ -5,12 +5,12 @@ metadata:
   namespace: default
   description: NeuralBank demo application stack - Full-stack application with frontend, backend, database, and proxy
   annotations:
-    backstage.io/view-url: https://neuralbank.apps.cluster-2td5h.2td5h.sandbox3014.opentlc.com
+    backstage.io/view-url: https://neuralbank.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
     argocd/app-name: neuralbank-stack
     argocd/app-namespace: openshift-gitops
     # ArgoCD URL - Update with your cluster domain
     # Format: https://openshift-gitops-server-openshift-gitops.apps.<cluster-domain>/applications/neuralbank-stack
-    argocd/app-url: https://openshift-gitops-server-openshift-gitops.apps.cluster-2td5h.2td5h.sandbox3014.opentlc.com/applications/neuralbank-stack
+    argocd/app-url: https://openshift-gitops-server-openshift-gitops.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/applications/neuralbank-stack
     gitlab.com/project-slug: maximilianoPizarro/connectivity-link
   tags:
     - neuralbank

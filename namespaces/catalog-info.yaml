@@ -8,7 +8,7 @@ metadata:
     argocd/app-namespace: openshift-gitops
     # ArgoCD URL - Update with your cluster domain
     # Format: https://openshift-gitops-server-openshift-gitops.apps.<cluster-domain>/applications/namespaces
-    argocd/app-url: https://openshift-gitops-server-openshift-gitops.apps.cluster-2td5h.2td5h.sandbox3014.opentlc.com/applications/namespaces
+    argocd/app-url: https://openshift-gitops-server-openshift-gitops.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/applications/namespaces
     gitlab.com/project-slug: maximilianoPizarro/connectivity-link
   tags:
     - namespaces

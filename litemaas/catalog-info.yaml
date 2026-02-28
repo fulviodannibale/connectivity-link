@@ -5,10 +5,10 @@ metadata:
   namespace: default
   description: LiteMaaS - LiteLLM-based Model-as-a-Service (frontend, backend, LiteLLM)
   annotations:
-    backstage.io/view-url: https://litemaas.apps.cluster-2td5h.2td5h.sandbox3014.opentlc.com
+    backstage.io/view-url: https://litemaas.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
     argocd/app-name: litemaas
     argocd/app-namespace: openshift-gitops
-    argocd/app-url: https://openshift-gitops-server-openshift-gitops.apps.cluster-2td5h.2td5h.sandbox3014.opentlc.com/applications/litemaas
+    argocd/app-url: https://openshift-gitops-server-openshift-gitops.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/applications/litemaas
     gitlab.com/project-slug: maximilianoPizarro/connectivity-link
   tags:
     - litemaas

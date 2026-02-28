@@ -18,8 +18,6 @@ metadata:
     argocd.argoproj.io/sync-wave: "3"
 spec:
   channel: stable
-  # Pin to Connectivity Link 1.3; remove startingCSV to allow automatic upgrades
-  #startingCSV: rhcl-operator.v1.3.0
   installPlanApproval: Automatic
   name: rhcl-operator
   source: redhat-operators

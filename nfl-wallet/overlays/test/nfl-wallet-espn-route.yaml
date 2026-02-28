@@ -6,7 +6,7 @@ metadata:
   name: nfl-wallet-espn
   namespace: nfl-wallet-test
 spec:
-  host: nfl-wallet-test-espn.apps.cluster-2td5h.2td5h.sandbox3014.opentlc.com
+  host: nfl-wallet-test-espn.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
   to:
     kind: Service
     name: nfl-wallet-gateway-istio
@@ -38,7 +38,7 @@ spec:
   parentRefs:
     - name: nfl-wallet-gateway
   hostnames:
-    - "nfl-wallet-test-espn.apps.cluster-2td5h.2td5h.sandbox3014.opentlc.com"
+    - "nfl-wallet-test-espn.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com"
   rules:
 
     # ESCENARIO 1: Acceso con API KEY

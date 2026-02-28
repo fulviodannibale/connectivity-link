@@ -17,6 +17,6 @@ spec:
       url: "http://prometheus-operated.openshift-cluster-observability-operator.svc.cluster.local:9090"
     grafana:
       enabled: true
-      url: "https://grafana-nfl-wallet-service.apps.cluster-2td5h.2td5h.sandbox3014.opentlc.com"
+      url: "https://grafana-nfl-wallet-service.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com"
     tracing:
       enabled: false
