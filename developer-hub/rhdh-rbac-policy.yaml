@@ -26,6 +26,9 @@ data:
     p, role:default/authenticated, kuadrant.apikey.read.own, read, allow
     p, role:default/authenticated, kuadrant.apikey.update.own, update, allow
     p, role:default/authenticated, kuadrant.apikey.delete.own, delete, allow
+    # HTTPRoutes: read/list for API publishing dropdown (required by Kuadrant plugin)
+    p, role:default/authenticated, kuadrant.httproutes.read, read, allow
+    p, role:default/authenticated, kuadrant.httproutes.list, read, allow
     
     # Catalog permissions for ALL users
     p, role:default/authenticated, catalog-entity, read, allow
