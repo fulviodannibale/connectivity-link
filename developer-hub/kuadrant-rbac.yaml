@@ -27,9 +27,10 @@ rules:
     resources: ["apikeys/status"]
     verbs: ["get", "patch", "update"]
   # Gateway API (Gateways, HTTPRoutes referenced by Kuadrant)
+  # Platform Engineers need create/update/delete for infrastructure; API Owners/Admins need read/list
   - apiGroups: ["gateway.networking.k8s.io"]
     resources: ["gateways", "httproutes"]
-    verbs: ["get", "list", "watch"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
   # Namespaces and Secrets (for API key storage)
   - apiGroups: [""]
     resources: ["namespaces"]

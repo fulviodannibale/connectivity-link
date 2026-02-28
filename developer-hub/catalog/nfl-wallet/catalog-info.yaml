@@ -1,0 +1,151 @@
+# NFL-Wallet catalog: components dev/test/prod and APIs (Customers, Bills, Raiders)
+# Swagger specs from nfl-wallet-dev; servers for dev/test/prod can be selected manually in Swagger UI
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: nfl-wallet-system
+  namespace: default
+  description: NFL Stadium Wallet - multi-tenant wallet application (dev/test/prod)
+  tags:
+    - nfl-wallet
+    - wallet
+    - stadium
+spec:
+  owner: maximilianopizarro
+  domain: nfl-wallet
+
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: nfl-wallet-dev
+  namespace: default
+  description: NFL Wallet - Development environment
+  annotations:
+    backstage.io/view-url: https://nfl-wallet-dev.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+  tags:
+    - nfl-wallet
+    - dev
+spec:
+  type: service
+  lifecycle: experimental
+  owner: maximilianopizarro
+  system: nfl-wallet-system
+  providesApis:
+    - nfl-wallet-api-customers
+    - nfl-wallet-api-bills
+    - nfl-wallet-api-raiders
+
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: nfl-wallet-test
+  namespace: default
+  description: NFL Wallet - Test environment
+  annotations:
+    backstage.io/view-url: https://nfl-wallet-test.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+  tags:
+    - nfl-wallet
+    - test
+spec:
+  type: service
+  lifecycle: production
+  owner: maximilianopizarro
+  system: nfl-wallet-system
+  providesApis:
+    - nfl-wallet-api-customers
+    - nfl-wallet-api-bills
+    - nfl-wallet-api-raiders
+
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: nfl-wallet-prod
+  namespace: default
+  description: NFL Wallet - Production environment
+  annotations:
+    backstage.io/view-url: https://nfl-wallet-prod.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+  tags:
+    - nfl-wallet
+    - prod
+spec:
+  type: service
+  lifecycle: production
+  owner: maximilianopizarro
+  system: nfl-wallet-system
+  providesApis:
+    - nfl-wallet-api-customers
+    - nfl-wallet-api-bills
+    - nfl-wallet-api-raiders
+
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: nfl-wallet-api-customers
+  namespace: default
+  description: |
+    NFL Wallet - Customers API. Customer data for NFL Stadium Wallet.
+    Servers (select or add manually in Swagger UI):
+    - Dev: https://nfl-wallet-dev.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+    - Test: https://nfl-wallet-test.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+    - Prod: https://nfl-wallet-prod.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+  tags:
+    - nfl-wallet
+    - customers
+spec:
+  type: openapi
+  lifecycle: production
+  owner: maximilianopizarro
+  system: nfl-wallet-system
+  definition:
+    $text: https://nfl-wallet-dev.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-customers/swagger/v1/swagger.json
+
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: nfl-wallet-api-bills
+  namespace: default
+  description: |
+    NFL Wallet - Buffalo Bills API. Wallet balance and transactions for NFL Stadium Wallet.
+    Servers (select or add manually in Swagger UI):
+    - Dev: https://nfl-wallet-dev.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+    - Test: https://nfl-wallet-test.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+    - Prod: https://nfl-wallet-prod.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+  tags:
+    - nfl-wallet
+    - bills
+spec:
+  type: openapi
+  lifecycle: production
+  owner: maximilianopizarro
+  system: nfl-wallet-system
+  definition:
+    $text: https://nfl-wallet-dev.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-bills/swagger/v1/swagger.json
+
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: nfl-wallet-api-raiders
+  namespace: default
+  description: |
+    NFL Wallet - Las Vegas Raiders API. Wallet balance and transactions for NFL Stadium Wallet.
+    Servers (select or add manually in Swagger UI):
+    - Dev: https://nfl-wallet-dev.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+    - Test: https://nfl-wallet-test.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+    - Prod: https://nfl-wallet-prod.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+  tags:
+    - nfl-wallet
+    - raiders
+spec:
+  type: openapi
+  lifecycle: production
+  owner: maximilianopizarro
+  system: nfl-wallet-system
+  definition:
+    $text: https://nfl-wallet-dev.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-raiders/swagger/v1/swagger.json
