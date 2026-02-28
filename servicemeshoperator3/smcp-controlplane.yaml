@@ -24,9 +24,6 @@ spec:
           opentelemetry:
             port: 4317
             service: connectivity-link-collector-collector.openshift-opentelemetry.svc.cluster.local
-      discoverySelectors:
-        - matchLabels:
-            istio-discovery: enabled
     pilot:
       trustedZtunnelNamespace: ztunnel
 ---
