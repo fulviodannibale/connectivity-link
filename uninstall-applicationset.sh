@@ -71,7 +71,7 @@ declare -a SUBSCRIPTIONS=(
     "rhcl-operator"
     "servicemeshoperator3"
     "cluster-observability-operator"
-    "opentelemetry-operator"
+    "opentelemetry-product"
     "devspaces"
     "openshift-pipelines-operator-rh"
     "rhbk-operator"
@@ -223,16 +223,18 @@ clean_subscriptions() {
     for sub in "${SUBSCRIPTIONS[@]}"; do
         print_info "Eliminando subscription: ${sub}"
         
+        # opentelemetry-product is in openshift-opentelemetry-operator; others in openshift-operators
+        local ns="openshift-operators"
+        [[ "${sub}" == "opentelemetry-product" ]] && ns="openshift-opentelemetry-operator"
         if [ "$DRY_RUN" = true ]; then
-            print_warning "[DRY-RUN] Se eliminaría subscription ${sub} del namespace openshift-operators"
+            print_warning "[DRY-RUN] Se eliminaría subscription ${sub} del namespace ${ns}"
             continue
         fi
-        
-        if oc get subscription "${sub}" -n openshift-operators &> /dev/null; then
-            oc delete subscription "${sub}" -n openshift-operators --wait=true --timeout=60s || true
+        if oc get subscription "${sub}" -n "${ns}" &> /dev/null; then
+            oc delete subscription "${sub}" -n "${ns}" --wait=true --timeout=60s || true
             print_success "Subscription ${sub} eliminada"
         else
-            print_warning "Subscription ${sub} no existe, omitiendo"
+            print_warning "Subscription ${sub} no existe en ${ns}, omitiendo"
         fi
     done
 }

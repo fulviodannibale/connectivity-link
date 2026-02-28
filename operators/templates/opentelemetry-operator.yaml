@@ -11,7 +11,7 @@ metadata:
 apiVersion: operators.coreos.com/v1alpha2
 kind: OperatorGroup
 metadata:
-  name: opentelemetry-operator
+  name: opentelemetry-product
   namespace: openshift-opentelemetry-operator
   annotations:
     argocd.argoproj.io/sync-wave: "2"
@@ -20,15 +20,15 @@ spec: {}
 apiVersion: operators.coreos.com/v1alpha1
 kind: Subscription
 metadata:
-  name: opentelemetry-operator
+  name: opentelemetry-product
   namespace: openshift-opentelemetry-operator
   annotations:
     argocd.argoproj.io/sync-wave: "2"
 spec:
   channel: stable
-  # Pin to specific version; verify: oc get packagemanifest opentelemetry-operator -n openshift-marketplace -o jsonpath='{.status.channels[*].currentCSV}'
+  # Pin to specific version; verify: oc get packagemanifest opentelemetry-product -n openshift-marketplace -o jsonpath='{.status.channels[*].currentCSV}'
   startingCSV: opentelemetry-operator.v0.144.0-1
   installPlanApproval: Automatic
-  name: opentelemetry-operator
+  name: opentelemetry-product
   source: redhat-operators
   sourceNamespace: openshift-marketplace
