@@ -87,12 +87,7 @@ kind: API
 metadata:
   name: nfl-wallet-api-customers
   namespace: default
-  description: |
-    NFL Wallet - Customers API. Customer data for NFL Stadium Wallet.
-    Servers (select or add manually in Swagger UI):
-    - Dev: https://nfl-wallet-dev.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
-    - Test: https://nfl-wallet-test.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
-    - Prod: https://nfl-wallet-prod.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+  description: NFL Wallet - Customers API. Customer data for NFL Stadium Wallet.
   tags:
     - nfl-wallet
     - customers
@@ -102,7 +97,80 @@ spec:
   owner: maximilianopizarro
   system: nfl-wallet-system
   definition:
-    $text: https://nfl-wallet-dev.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-customers/swagger/v1/swagger.json
+    openapi: "3.0.1"
+    info:
+      title: NFL Wallet - Customers API
+      description: Customer data for NFL Stadium Wallet.
+      version: v1
+    servers:
+      - url: https://nfl-wallet-dev.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-customers
+        description: Dev
+      - url: https://nfl-wallet-test.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-customers
+        description: Test
+      - url: https://nfl-wallet-prod.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-customers
+        description: Prod
+    paths:
+      /Customers:
+        get:
+          tags: [Customers]
+          responses:
+            "200":
+              description: OK
+              content:
+                application/json:
+                  schema:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Customer"
+      /Customers/{id}:
+        get:
+          tags: [Customers]
+          parameters:
+            - name: id
+              in: path
+              required: true
+              schema:
+                type: integer
+                format: int32
+          responses:
+            "200":
+              description: OK
+              content:
+                application/json:
+                  schema:
+                    $ref: "#/components/schemas/Customer"
+    components:
+      schemas:
+        Customer:
+          type: object
+          properties:
+            id:
+              type: integer
+              format: int32
+            documentNumber:
+              type: string
+              nullable: true
+            firstName:
+              type: string
+              nullable: true
+            lastName:
+              type: string
+              nullable: true
+            email:
+              type: string
+              nullable: true
+            createdAt:
+              type: string
+              format: date-time
+          additionalProperties: false
+      securitySchemes:
+        ApiKey:
+          type: apiKey
+          description: API Key to authorize requests. Set in Swagger to test.
+          name: X-API-Key
+          in: header
+    security:
+      - ApiKey: []
 
 ---
 apiVersion: backstage.io/v1alpha1
@@ -110,12 +178,7 @@ kind: API
 metadata:
   name: nfl-wallet-api-bills
   namespace: default
-  description: |
-    NFL Wallet - Buffalo Bills API. Wallet balance and transactions for NFL Stadium Wallet.
-    Servers (select or add manually in Swagger UI):
-    - Dev: https://nfl-wallet-dev.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
-    - Test: https://nfl-wallet-test.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
-    - Prod: https://nfl-wallet-prod.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+  description: NFL Wallet - Buffalo Bills API. Wallet balance and transactions for NFL Stadium Wallet.
   tags:
     - nfl-wallet
     - bills
@@ -125,7 +188,163 @@ spec:
   owner: maximilianopizarro
   system: nfl-wallet-system
   definition:
-    $text: https://nfl-wallet-dev.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-bills/swagger/v1/swagger.json
+    openapi: "3.0.1"
+    info:
+      title: NFL Wallet - Buffalo Bills API
+      description: Buffalo Bills wallet balance and transactions for NFL Stadium Wallet.
+      version: v1
+    servers:
+      - url: https://nfl-wallet-dev.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-bills
+        description: Dev
+      - url: https://nfl-wallet-test.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-bills
+        description: Test
+      - url: https://nfl-wallet-prod.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-bills
+        description: Prod
+    paths:
+      /Wallet/balance/{customerId}:
+        get:
+          tags: [Wallet]
+          parameters:
+            - name: customerId
+              in: path
+              required: true
+              schema:
+                type: integer
+                format: int32
+          responses:
+            "200":
+              description: OK
+              content:
+                application/json:
+                  schema:
+                    $ref: "#/components/schemas/WalletBalance"
+      /Wallet/transactions/{customerId}:
+        get:
+          tags: [Wallet]
+          parameters:
+            - name: customerId
+              in: path
+              required: true
+              schema:
+                type: integer
+                format: int32
+          responses:
+            "200":
+              description: OK
+              content:
+                application/json:
+                  schema:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/WalletTransaction"
+      /Wallet/load/{customerId}:
+        post:
+          tags: [Wallet]
+          parameters:
+            - name: customerId
+              in: path
+              required: true
+              schema:
+                type: integer
+                format: int32
+          requestBody:
+            content:
+              application/json:
+                schema:
+                  $ref: "#/components/schemas/LoadPayRequest"
+          responses:
+            "200":
+              description: OK
+              content:
+                application/json:
+                  schema:
+                    $ref: "#/components/schemas/WalletBalance"
+      /Wallet/pay/{customerId}:
+        post:
+          tags: [Wallet]
+          parameters:
+            - name: customerId
+              in: path
+              required: true
+              schema:
+                type: integer
+                format: int32
+          requestBody:
+            content:
+              application/json:
+                schema:
+                  $ref: "#/components/schemas/LoadPayRequest"
+          responses:
+            "200":
+              description: OK
+              content:
+                application/json:
+                  schema:
+                    $ref: "#/components/schemas/WalletBalance"
+    components:
+      schemas:
+        LoadPayRequest:
+          type: object
+          properties:
+            amount:
+              type: number
+              format: double
+          additionalProperties: false
+        WalletBalance:
+          type: object
+          properties:
+            id:
+              type: integer
+              format: int32
+            customerId:
+              type: integer
+              format: int32
+            currency:
+              type: string
+              nullable: true
+            availableBalance:
+              type: number
+              format: double
+            pendingBalance:
+              type: number
+              format: double
+            updatedAt:
+              type: string
+              format: date-time
+          additionalProperties: false
+        WalletTransaction:
+          type: object
+          properties:
+            id:
+              type: integer
+              format: int32
+            walletBalanceId:
+              type: integer
+              format: int32
+            type:
+              type: string
+              nullable: true
+            amount:
+              type: number
+              format: double
+            description:
+              type: string
+              nullable: true
+            status:
+              type: string
+              nullable: true
+            createdAt:
+              type: string
+              format: date-time
+          additionalProperties: false
+      securitySchemes:
+        ApiKey:
+          type: apiKey
+          description: API Key to authorize requests. Set in Swagger to test.
+          name: X-API-Key
+          in: header
+    security:
+      - ApiKey: []
 
 ---
 apiVersion: backstage.io/v1alpha1
@@ -133,12 +352,7 @@ kind: API
 metadata:
   name: nfl-wallet-api-raiders
   namespace: default
-  description: |
-    NFL Wallet - Las Vegas Raiders API. Wallet balance and transactions for NFL Stadium Wallet.
-    Servers (select or add manually in Swagger UI):
-    - Dev: https://nfl-wallet-dev.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
-    - Test: https://nfl-wallet-test.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
-    - Prod: https://nfl-wallet-prod.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+  description: NFL Wallet - Las Vegas Raiders API. Wallet balance and transactions for NFL Stadium Wallet.
   tags:
     - nfl-wallet
     - raiders
@@ -148,4 +362,160 @@ spec:
   owner: maximilianopizarro
   system: nfl-wallet-system
   definition:
-    $text: https://nfl-wallet-dev.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-raiders/swagger/v1/swagger.json
+    openapi: "3.0.1"
+    info:
+      title: NFL Wallet - Las Vegas Raiders API
+      description: Las Vegas Raiders wallet balance and transactions for NFL Stadium Wallet.
+      version: v1
+    servers:
+      - url: https://nfl-wallet-dev.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-raiders
+        description: Dev
+      - url: https://nfl-wallet-test.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-raiders
+        description: Test
+      - url: https://nfl-wallet-prod.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-raiders
+        description: Prod
+    paths:
+      /Wallet/balance/{customerId}:
+        get:
+          tags: [Wallet]
+          parameters:
+            - name: customerId
+              in: path
+              required: true
+              schema:
+                type: integer
+                format: int32
+          responses:
+            "200":
+              description: OK
+              content:
+                application/json:
+                  schema:
+                    $ref: "#/components/schemas/WalletBalance"
+      /Wallet/transactions/{customerId}:
+        get:
+          tags: [Wallet]
+          parameters:
+            - name: customerId
+              in: path
+              required: true
+              schema:
+                type: integer
+                format: int32
+          responses:
+            "200":
+              description: OK
+              content:
+                application/json:
+                  schema:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/WalletTransaction"
+      /Wallet/load/{customerId}:
+        post:
+          tags: [Wallet]
+          parameters:
+            - name: customerId
+              in: path
+              required: true
+              schema:
+                type: integer
+                format: int32
+          requestBody:
+            content:
+              application/json:
+                schema:
+                  $ref: "#/components/schemas/LoadPayRequest"
+          responses:
+            "200":
+              description: OK
+              content:
+                application/json:
+                  schema:
+                    $ref: "#/components/schemas/WalletBalance"
+      /Wallet/pay/{customerId}:
+        post:
+          tags: [Wallet]
+          parameters:
+            - name: customerId
+              in: path
+              required: true
+              schema:
+                type: integer
+                format: int32
+          requestBody:
+            content:
+              application/json:
+                schema:
+                  $ref: "#/components/schemas/LoadPayRequest"
+          responses:
+            "200":
+              description: OK
+              content:
+                application/json:
+                  schema:
+                    $ref: "#/components/schemas/WalletBalance"
+    components:
+      schemas:
+        LoadPayRequest:
+          type: object
+          properties:
+            amount:
+              type: number
+              format: double
+          additionalProperties: false
+        WalletBalance:
+          type: object
+          properties:
+            id:
+              type: integer
+              format: int32
+            customerId:
+              type: integer
+              format: int32
+            currency:
+              type: string
+              nullable: true
+            availableBalance:
+              type: number
+              format: double
+            pendingBalance:
+              type: number
+              format: double
+            updatedAt:
+              type: string
+              format: date-time
+          additionalProperties: false
+        WalletTransaction:
+          type: object
+          properties:
+            id:
+              type: integer
+              format: int32
+            walletBalanceId:
+              type: integer
+              format: int32
+            type:
+              type: string
+              nullable: true
+            amount:
+              type: number
+              format: double
+            description:
+              type: string
+              nullable: true
+            status:
+              type: string
+              nullable: true
+            createdAt:
+              type: string
+              format: date-time
+          additionalProperties: false
+      securitySchemes:
+        ApiKey:
+          type: apiKey
+          description: API Key to authorize requests. Set in Swagger to test.
+          name: X-API-Key
+          in: header
+    security:
+      - ApiKey: []
