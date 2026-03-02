@@ -1,7 +1,7 @@
 # OpenTelemetryCollector managed by Red Hat build of OpenTelemetry Operator.
 # Base config: OTLP receiver; extend with exporters for Prometheus, Jaeger, etc.
 # Requires: opentelemetry-operator installed (operators/helm-values).
-apiVersion: opentelemetry.io/v1alpha1
+apiVersion: opentelemetry.io/v1beta1
 kind: OpenTelemetryCollector
 metadata:
   name: connectivity-link-collector
