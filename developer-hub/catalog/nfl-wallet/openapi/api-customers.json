@@ -1,0 +1,90 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "NFL Wallet - Customers API",
+    "description": "Customer data for NFL Stadium Wallet.",
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "https://nfl-wallet-dev.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-customers",
+      "description": "Dev"
+    },
+    {
+      "url": "https://nfl-wallet-test.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-customers",
+      "description": "Test"
+    },
+    {
+      "url": "https://nfl-wallet-prod.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-customers",
+      "description": "Prod"
+    }
+  ],
+  "paths": {
+    "/Customers": {
+      "get": {
+        "tags": ["Customers"],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Customer" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/Customers/{id}": {
+      "get": {
+        "tags": ["Customers"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "integer", "format": "int32" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Customer" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Customer": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int32" },
+          "documentNumber": { "type": "string", "nullable": true },
+          "firstName": { "type": "string", "nullable": true },
+          "lastName": { "type": "string", "nullable": true },
+          "email": { "type": "string", "nullable": true },
+          "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "apiKey",
+        "description": "API Key to authorize requests. Set in Swagger to test.",
+        "name": "X-API-Key",
+        "in": "header"
+      }
+    }
+  },
+  "security": [{ "ApiKey": [] }]
+}
