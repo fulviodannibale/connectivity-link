@@ -12,7 +12,8 @@ metadata:
 spec:
   type: Monitoring
   monitoring:
-    thanosQuerier:
-      url: "http://thanos-querier-connectivity-link-querier.openshift-cluster-observability-operator.svc.cluster.local:9090"
-    alertmanager:
-      url: "http://connectivity-link-stack-alertmanager.openshift-cluster-observability-operator.svc.cluster.local:9093"
+    acm:
+      alertmanager:
+        url: "http://connectivity-link-stack-alertmanager.openshift-cluster-observability-operator.svc.cluster.local:9093"
+      thanosQuerier:
+        url: "http://thanos-querier-connectivity-link-querier.openshift-cluster-observability-operator.svc.cluster.local:9090"
