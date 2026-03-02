@@ -1,6 +1,5 @@
 # Namespace labels for Istio mesh. Merges with namespace from Helm chart.
-# Ambient mode: istio.io/dataplane-mode=ambient, istio.io/use-waypoint=nfl-wallet-waypoint
-# Sidecar mode: istio-injection=enabled (fallback if ambient not enabled)
+# Ambient mode only (no sidecar - avoids KIA1311/KIA1315/KIA1316).
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -8,4 +7,3 @@ metadata:
   labels:
     istio.io/dataplane-mode: ambient
     istio.io/use-waypoint: nfl-wallet-waypoint
-    istio-injection: enabled

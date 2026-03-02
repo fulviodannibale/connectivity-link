@@ -23,11 +23,11 @@ nfl-wallet/
 └── README.md
 ```
 
-## Mesh (test and prod)
+## Mesh (dev, test, prod)
 
-Overlays include **namespace-mesh** labels to enable Istio mesh. The chart creates `nfl-wallet-waypoint`; we enroll the namespace to use it:
-- **Ambient mode**: `istio.io/dataplane-mode=ambient`, `istio.io/use-waypoint=nfl-wallet-waypoint` — L7 observability (metrics, tracing)
-- **Sidecar fallback**: `istio-injection=enabled` — used if ambient mode is not enabled
+Overlays include **namespace-mesh** labels to enable Istio mesh:
+- **Dev**: `istio-injection=enabled` — sidecar mode (avoids "Out of mesh" when ambient labels are not picked up)
+- **Test/Prod**: `istio.io/dataplane-mode=ambient`, `istio.io/use-waypoint=nfl-wallet-waypoint` — ambient mode, L7 via waypoint
 
 ## API keys (test and prod)
 

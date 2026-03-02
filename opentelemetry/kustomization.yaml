@@ -4,3 +4,4 @@ namespace: openshift-opentelemetry
 resources:
   - namespace.yaml
   - opentelemetry-collector.yaml
+  - jaeger.yaml

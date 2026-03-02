@@ -6,6 +6,7 @@ namespace: nfl-wallet-dev
 # Gateway route only; canary in prod only (host is cluster-wide)
 resources:
   - ../../base
+  - namespace-mesh.yaml
 
 patches:
   - target:

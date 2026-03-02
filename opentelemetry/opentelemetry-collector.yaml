@@ -24,12 +24,14 @@ spec:
     exporters:
       debug:
         verbosity: basic
+      otlp/jaeger:
+        endpoint: jaeger.openshift-opentelemetry.svc.cluster.local:4317
     service:
       pipelines:
         traces:
           receivers: [otlp]
           processors: [batch]
-          exporters: [debug]
+          exporters: [debug, otlp/jaeger]
         metrics:
           receivers: [otlp]
           processors: [batch]
