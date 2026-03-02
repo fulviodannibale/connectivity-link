@@ -15,7 +15,6 @@ resources:
   - servicemonitor-nfl-wallet-prod-waypoint.yaml
   - podmonitor-nfl-wallet-test-gateway.yaml
   - podmonitor-nfl-wallet-prod-gateway.yaml
-  - podmonitor-nfl-wallet-test-waypoint.yaml
-  - podmonitor-nfl-wallet-prod-waypoint.yaml
+  - podmonitor-istio-waypoints.yaml
   - podmonitor-nfl-wallet-test-alt.yaml
   - podmonitor-nfl-wallet-prod-alt.yaml
