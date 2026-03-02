@@ -72,6 +72,7 @@ data:
     p, role:default/platformengineer, scaffolder.action.execute, use, allow
 
     p, role:default/platformengineer, permission.policy, read, allow
+    p, role:default/platformengineer, catalog.entity.read, read, allow
 
     # Kuadrant api-admin permissions for Platform Engineers (rbac-backend does not support role inheritance)
     p, role:default/platformengineer, kuadrant.planpolicy.read, read, allow
@@ -82,6 +83,7 @@ data:
     p, role:default/platformengineer, kuadrant.apiproduct.delete.all, delete, allow
     p, role:default/platformengineer, kuadrant.apiproduct.list, read, allow
     p, role:default/platformengineer, kuadrant.apikey.create, create, allow, apiproduct:*/*
+    p, role:default/platformengineer, kuadrant.apikey.read.own, read, allow
     p, role:default/platformengineer, kuadrant.apikey.read.all, read, allow
     p, role:default/platformengineer, kuadrant.apikey.update.all, update, allow
     p, role:default/platformengineer, kuadrant.apikey.delete.all, delete, allow
@@ -102,6 +104,9 @@ data:
     # Platform Engineers (Full Admin Permissions)
     # Users in infrastructure, platformengineers, and rhdh groups get admin role
     g, user:default/maximilianopizarro, role:default/platformengineer
+    # maximilianopizarro: full Kuadrant permissions (api-admin + api-owner for API keys, requests, approval)
+    g, user:default/maximilianopizarro, role:default/api-admin
+    g, user:default/maximilianopizarro, role:default/api-owner
     g, user:default/user5-infra, role:default/platformengineer
     g, user:default/user6-infra, role:default/platformengineer
     g, user:default/user7-platform, role:default/platformengineer
@@ -164,6 +169,7 @@ data:
     p, role:default/api-admin, kuadrant.apiproduct.delete.all, delete, allow
     p, role:default/api-admin, kuadrant.apiproduct.list, read, allow
     p, role:default/api-admin, kuadrant.apikey.create, create, allow, apiproduct:*/*
+    p, role:default/api-admin, kuadrant.apikey.read.own, read, allow
     p, role:default/api-admin, kuadrant.apikey.read.all, read, allow
     p, role:default/api-admin, kuadrant.apikey.update.all, update, allow
     p, role:default/api-admin, kuadrant.apikey.delete.all, delete, allow
