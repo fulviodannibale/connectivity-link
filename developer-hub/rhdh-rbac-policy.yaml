@@ -28,9 +28,8 @@ data:
     p, role:default/authenticated, kuadrant.apikey.update.own, update, allow
     p, role:default/authenticated, kuadrant.apikey.delete.own, delete, allow
     p, role:default/authenticated, kuadrant.apikey.list, read, allow
-    # HTTPRoutes: read/list for API publishing dropdown (required by Kuadrant plugin)
-    p, role:default/authenticated, kuadrant.httproutes.read, read, allow
-    p, role:default/authenticated, kuadrant.httproutes.list, read, allow
+    # HTTPRoutes: kuadrant.httproute.list (API publishing dropdown - see permissions.ts)
+    p, role:default/authenticated, kuadrant.httproute.list, read, allow
     # AuthPolicy/RateLimitPolicy: list for reference (API Owners/Admins)
     p, role:default/authenticated, kuadrant.authpolicy.list, read, allow
     p, role:default/authenticated, kuadrant.ratelimitpolicy.list, read, allow
@@ -88,9 +87,8 @@ data:
     p, role:default/platformengineer, kuadrant.apikey.delete.all, delete, allow
     p, role:default/platformengineer, kuadrant.apikey.list, read, allow
     p, role:default/platformengineer, kuadrant.apikey.approve, update, allow
-    # HTTPRoutes: read/list for publishing APIs (required by Kuadrant plugin)
-    p, role:default/platformengineer, kuadrant.httproutes.read, read, allow
-    p, role:default/platformengineer, kuadrant.httproutes.list, read, allow
+    # HTTPRoutes: kuadrant.httproute.list (see permissions.ts)
+    p, role:default/platformengineer, kuadrant.httproute.list, read, allow
     
     # Adoption Insights permissions for Platform Engineers
     p, role:default/platformengineer, adoption-insights.events.read, read, allow
@@ -154,8 +152,7 @@ data:
     p, role:default/api-owner, kuadrant.apikey.delete.own, delete, allow
     p, role:default/api-owner, kuadrant.apikey.list, read, allow
     p, role:default/api-owner, kuadrant.apikey.approve, update, allow
-    p, role:default/api-owner, kuadrant.httproutes.read, read, allow
-    p, role:default/api-owner, kuadrant.httproutes.list, read, allow
+    p, role:default/api-owner, kuadrant.httproute.list, read, allow
     p, role:default/api-owner, catalog.entity.read, read, allow
 
     # api-admin: platform engineers who manage all API products
@@ -172,8 +169,7 @@ data:
     p, role:default/api-admin, kuadrant.apikey.delete.all, delete, allow
     p, role:default/api-admin, kuadrant.apikey.list, read, allow
     p, role:default/api-admin, kuadrant.apikey.approve, update, allow
-    p, role:default/api-admin, kuadrant.httproutes.read, read, allow
-    p, role:default/api-admin, kuadrant.httproutes.list, read, allow
+    p, role:default/api-admin, kuadrant.httproute.list, read, allow
     p, role:default/api-admin, catalog.entity.read, read, allow
 
     # ==========================================================
