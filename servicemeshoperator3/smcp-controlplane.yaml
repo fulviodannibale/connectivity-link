@@ -51,7 +51,6 @@ metadata:
     argocd.argoproj.io/sync-wave: "4"
 spec:
   namespace: ztunnel
-  profile: ambient
   version: v1.27.3
 ---
 apiVersion: rbac.authorization.k8s.io/v1
