@@ -72,6 +72,7 @@ data:
       reading:
         allow:
           - host: gitlab.com
+          - host: raw.gitlabusercontent.com
           - host: nfl-wallet-dev.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
           - host: nfl-wallet-test.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
           - host: nfl-wallet-prod.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
@@ -111,13 +112,13 @@ data:
             repo: connectivity-link
             branch: main
             catalogPath: /developer-hub/catalog/nfl-wallet/catalog-info.yaml
-            token: ${gitlab_INTEGRATION}
+            token: ${GITLAB_INTEGRATION}
             schedule:
               frequency: { minutes: 30 }
               timeout: { minutes: 5 }
               initialDelay: { seconds: 15 }
           connectivity-link-neuralbank-stack:
-            host: .com
+            host: gitlab.com
             owner: maximilianoPizarro
             repo: connectivity-link
             branch: main
@@ -128,7 +129,7 @@ data:
               timeout: { minutes: 5 }
               initialDelay: { seconds: 20 }
           connectivity-link-litemaas:
-            host: GITLAB.com
+            host: gitlab.com
             owner: maximilianoPizarro
             repo: connectivity-link
             branch: main
@@ -139,7 +140,7 @@ data:
               timeout: { minutes: 5 }
               initialDelay: { seconds: 22 }
           connectivity-link-rhbk:
-            host: GITLAB.com
+            host: gitlab.com
             owner: maximilianoPizarro
             repo: connectivity-link
             branch: main
