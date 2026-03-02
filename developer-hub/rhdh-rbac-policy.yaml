@@ -31,6 +31,9 @@ data:
     # HTTPRoutes: read/list for API publishing dropdown (required by Kuadrant plugin)
     p, role:default/authenticated, kuadrant.httproutes.read, read, allow
     p, role:default/authenticated, kuadrant.httproutes.list, read, allow
+    # AuthPolicy/RateLimitPolicy: list for reference (API Owners/Admins)
+    p, role:default/authenticated, kuadrant.authpolicy.list, read, allow
+    p, role:default/authenticated, kuadrant.ratelimitpolicy.list, read, allow
     
     # Catalog permissions for ALL users
     p, role:default/authenticated, catalog-entity, read, allow

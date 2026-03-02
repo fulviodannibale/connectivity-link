@@ -2,6 +2,16 @@
 # Swagger specs from nfl-wallet-dev; servers for dev/test/prod can be selected manually in Swagger UI
 ---
 apiVersion: backstage.io/v1alpha1
+kind: Domain
+metadata:
+  name: nfl-wallet
+  namespace: default
+  description: NFL Stadium Wallet - multi-tenant wallet application domain
+spec:
+  owner: user:default/maximilianopizarro
+
+---
+apiVersion: backstage.io/v1alpha1
 kind: System
 metadata:
   name: nfl-wallet-system
