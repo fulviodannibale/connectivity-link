@@ -9,6 +9,8 @@ namespace: openshift-cluster-observability-operator
 resources:
   - https://github.com/maximilianoPizarro/nfl-wallet-gitops/observability?ref=main
   - prometheus-route.yaml
+  # ServiceMonitors/PodMonitors for connectivity-link-stack Prometheus (service discovery)
+  - servicemonitors-nfl-wallet/
 
 patches:
   - path: dashboard-patch.yaml
