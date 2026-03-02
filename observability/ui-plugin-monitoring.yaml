@@ -13,6 +13,7 @@ spec:
   type: Monitoring
   monitoring:
     acm:
+      enabled: true
       alertmanager:
         url: "http://connectivity-link-stack-alertmanager.openshift-cluster-observability-operator.svc.cluster.local:9093"
       thanosQuerier:
