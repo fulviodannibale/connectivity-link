@@ -27,7 +27,9 @@ The Service Mesh deployment consists of:
   - Istio version (v1.27.3)
   - Control plane components (pilot, citadel, galley, etc.)
   - Istio CNI configuration
+  - Tracing: OTel collector as extension provider (`otel-tracing`)
   - RBAC for ArgoCD management
+- **`telemetry-mesh-default.yaml`**: Telemetry CR enabling tracing with `otel-tracing` provider (10% sampling). Required for spans to reach Jaeger; meshConfig alone does not enable tracing.
 - **`gateway.yaml`**: Kubernetes Gateway API Gateway resource:
   - `neuralbank-gateway` with HTTP (8080) and HTTPS (443) listeners
   - TLS configuration

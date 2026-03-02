@@ -1,0 +1,14 @@
+# Telemetry CR enables tracing with the otel-tracing provider.
+# meshConfig defines the provider; this resource enables it with explicit sampling.
+# Without this, tracing may not send spans (randomSamplingPercentage defaults to 0%).
+# Applies to sidecars (dev) and workloads using default provider.
+apiVersion: telemetry.istio.io/v1
+kind: Telemetry
+metadata:
+  name: mesh-default
+  namespace: istio-system
+spec:
+  tracing:
+    - providers:
+        - name: otel-tracing
+      randomSamplingPercentage: 10
