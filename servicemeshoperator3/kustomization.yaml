@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - gateway.yaml
   - smcp-controlplane.yaml
+  - ztunnel-monitoring/
   - telemetry-mesh-default.yaml
   - kuadrant-ratelimit-service.yaml
   - argocd-annotate-istio-services.yaml

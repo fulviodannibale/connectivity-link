@@ -1,16 +1,13 @@
-# PodMonitor for Istio ztunnel (ambient L4) metrics.
+# PodMonitor for Istio ztunnel (ambient L4) metrics. Deployed in ztunnel namespace.
 apiVersion: monitoring.rhobs/v1
 kind: PodMonitor
 metadata:
   name: ztunnel-monitor
-  namespace: openshift-cluster-observability-operator
+  namespace: ztunnel
   labels:
     connectivity-link.redhat.com/monitor: "true"
     openshift.io/user-monitoring: "true"
 spec:
-  namespaceSelector:
-    matchNames:
-      - ztunnel
   selector:
     matchLabels:
       app: ztunnel

@@ -17,6 +17,5 @@ resources:
   - podmonitor-nfl-wallet-test-gateway.yaml
   - podmonitor-nfl-wallet-prod-gateway.yaml
   - podmonitor-istio-waypoints.yaml
-  - podmonitor-ztunnel.yaml
   - podmonitor-nfl-wallet-test-alt.yaml
   - podmonitor-nfl-wallet-prod-alt.yaml
