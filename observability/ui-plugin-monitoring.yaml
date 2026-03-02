@@ -1,0 +1,18 @@
+# UIPlugin Monitoring - fixes "monitoring configuration can not be empty" error.
+# The nfl-wallet helm chart creates a UIPlugin with only spec.type: Monitoring; COO requires spec.monitoring.
+# This provides the full spec so Observe/Monitoring UI works.
+# Ref: https://docs.redhat.com/en/documentation/openshift_container_platform/4.15/html/cluster_observability_operator/monitoring-ui-plugin
+apiVersion: observability.openshift.io/v1alpha1
+kind: UIPlugin
+metadata:
+  name: monitoring
+  namespace: openshift-cluster-observability-operator
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  type: Monitoring
+  monitoring:
+    thanosQuerier:
+      url: "http://thanos-querier-connectivity-link-querier.openshift-cluster-observability-operator.svc.cluster.local:9090"
+    alertmanager:
+      url: "http://connectivity-link-stack-alertmanager.openshift-cluster-observability-operator.svc.cluster.local:9093"

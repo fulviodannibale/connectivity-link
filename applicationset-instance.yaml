@@ -411,6 +411,9 @@ spec:
               # PodMonitor port: chart uses 15020 but metrics are on 15090 (Envoy stats)
               - name: nfl-wallet.observability.gatewayPodMonitor.port
                 value: "15090"
+              # UIPlugin: chart creates minimal spec (fails COO); connectivity-link observability app provides full spec
+              - name: nfl-wallet.observability.uiPlugin.enabled
+                value: "false"
         - repoURL: https://gitlab.com/maximilianoPizarro/connectivity-link.git
           targetRevision: main
           path: nfl-wallet/overlays/{{overlay}}

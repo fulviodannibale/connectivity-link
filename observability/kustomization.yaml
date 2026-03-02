@@ -5,6 +5,7 @@ resources:
   - monitoring-stack.yaml
   - thanos-querier.yaml
   - thanos-querier-route.yaml
+  - ui-plugin-monitoring.yaml
   - servicemonitor-kuadrant.yaml
   - servicemonitor-litemaas-gateway.yaml
   - servicemonitor-neuralbank-gateway.yaml
