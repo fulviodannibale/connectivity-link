@@ -15,6 +15,6 @@ spec:
     matchNames:
       - nfl-wallet-test
   endpoints:
-    - port: "15021"
+    - port: http-envoy-prom
       path: /stats/prometheus
       interval: 30s
