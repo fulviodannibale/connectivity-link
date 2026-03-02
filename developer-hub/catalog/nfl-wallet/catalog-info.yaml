@@ -97,6 +97,8 @@ kind: API
 metadata:
   name: nfl-wallet-api-customers
   namespace: default
+  annotations:
+    kuadrant.io/namespace: nfl-wallet-prod
   description: NFL Wallet - Customers API. Customer data for NFL Stadium Wallet.
   tags:
     - nfl-wallet
@@ -188,6 +190,8 @@ kind: API
 metadata:
   name: nfl-wallet-api-bills
   namespace: default
+  annotations:
+    kuadrant.io/namespace: nfl-wallet-prod
   description: NFL Wallet - Buffalo Bills API. Wallet balance and transactions for NFL Stadium Wallet.
   tags:
     - nfl-wallet
@@ -362,6 +366,8 @@ kind: API
 metadata:
   name: nfl-wallet-api-raiders
   namespace: default
+  annotations:
+    kuadrant.io/namespace: nfl-wallet-prod
   description: NFL Wallet - Las Vegas Raiders API. Wallet balance and transactions for NFL Stadium Wallet.
   tags:
     - nfl-wallet
