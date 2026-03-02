@@ -1,4 +1,6 @@
-# Route to expose Prometheus for Grafana datasource (Grafana may run in different cluster).
+# Route to expose Prometheus for Grafana datasource.
+# connectivity-link-stack-prometheus scrapes NFL Wallet (ServiceMonitors with connectivity-link.redhat.com/monitor).
+# If service name differs, run: oc get svc -n openshift-cluster-observability-operator | grep prometheus
 apiVersion: route.openshift.io/v1
 kind: Route
 metadata:
@@ -10,7 +12,7 @@ spec:
   host: prometheus-observability.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
   to:
     kind: Service
-    name: prometheus-operated
+    name: connectivity-link-stack-prometheus
     weight: 100
   port:
     targetPort: web
