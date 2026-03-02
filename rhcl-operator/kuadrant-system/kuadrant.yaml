@@ -14,7 +14,7 @@ spec:
     enable: true
     authorino: true
     limitador: true
-  # Developer portal (APIProduct, APIKeyRequest CRDs)
-  # components:
-  #   developerPortal:
-  #     enabled: false
+  # Developer portal (APIProduct, APIKey CRDs) - required for "Request API Access" and Ready status
+  components:
+    developerPortal:
+      enabled: true
