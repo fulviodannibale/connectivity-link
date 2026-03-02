@@ -20,4 +20,4 @@ spec:
   # Discover ServiceMonitors/PodMonitors with this label (kuadrant, litemaas, neuralbank, nfl-wallet gateways)
   resourceSelector:
     matchLabels:
-      connectivity-link.redhat.com/monitor: "true"
+      openshift.io/user-monitoring: "true"

@@ -1,0 +1,20 @@
+# ServiceMonitor for Istio control plane (istiod) metrics.
+apiVersion: monitoring.rhobs/v1
+kind: ServiceMonitor
+metadata:
+  name: istiod-monitor
+  namespace: openshift-cluster-observability-operator
+  labels:
+    connectivity-link.redhat.com/monitor: "true"
+    openshift.io/user-monitoring: "true"
+spec:
+  namespaceSelector:
+    matchNames:
+      - istio-system
+  selector:
+    matchLabels:
+      app: istiod
+  endpoints:
+    - port: http-monitoring
+      interval: 30s
+      path: /metrics

@@ -7,6 +7,7 @@ resources:
   - thanos-querier-route.yaml
   - ui-plugin-monitoring.yaml
   - servicemonitor-kuadrant.yaml
+  - servicemonitor-istiod.yaml
   - servicemonitor-litemaas-gateway.yaml
   - servicemonitor-neuralbank-gateway.yaml
   - servicemonitor-nfl-wallet-test-gateway.yaml
@@ -16,5 +17,6 @@ resources:
   - podmonitor-nfl-wallet-test-gateway.yaml
   - podmonitor-nfl-wallet-prod-gateway.yaml
   - podmonitor-istio-waypoints.yaml
+  - podmonitor-ztunnel.yaml
   - podmonitor-nfl-wallet-test-alt.yaml
   - podmonitor-nfl-wallet-prod-alt.yaml

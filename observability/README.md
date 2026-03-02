@@ -37,7 +37,7 @@ The `MonitoringStack` CR uses API `monitoring.rhobs/v1alpha1`. Ensure the operat
 
 ## Troubleshooting: no request metrics
 
-**ServiceMonitors use `monitoring.rhobs/v1`** (COO). The MonitoringStack `resourceSelector` matches label `connectivity-link.redhat.com/monitor: "true"`.
+**ServiceMonitors use `monitoring.rhobs/v1`** (COO). The MonitoringStack `resourceSelector` matches label `openshift.io/user-monitoring: "true"`.
 
 If you don't see request metrics (e.g. `istio_requests_total`) for the gateways:
 
