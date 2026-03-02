@@ -10,6 +10,7 @@ resources:
   - auth-policy-patch.yaml
   - namespace-mesh.yaml
   - nfl-wallet-espn-route.yaml
+  - plan-policy.yaml
 
 patches:
   - target:

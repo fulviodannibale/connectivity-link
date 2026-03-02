@@ -29,6 +29,29 @@ spec:
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
+  name: nfl-wallet-frontend
+  namespace: default
+  description: NFL Wallet - Web application (React frontend)
+  annotations:
+    backstage.io/view-url: https://nfl-wallet-prod.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+  tags:
+    - nfl-wallet
+    - frontend
+    - webapp
+spec:
+  type: website
+  lifecycle: production
+  owner: user:default/maximilianopizarro
+  system: nfl-wallet-system
+  consumesApis:
+    - nfl-wallet-api-customers
+    - nfl-wallet-api-bills
+    - nfl-wallet-api-raiders
+
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
   name: nfl-wallet-dev
   namespace: default
   description: NFL Wallet - Development environment
@@ -367,7 +390,7 @@ metadata:
   name: nfl-wallet-api-raiders
   namespace: default
   annotations:
-    kuadrant.io/namespace: nfl-wallet-prod
+    kuadrant.io/namespace: nfl-wallet-test
   description: NFL Wallet - Las Vegas Raiders API. Wallet balance and transactions for NFL Stadium Wallet.
   tags:
     - nfl-wallet
