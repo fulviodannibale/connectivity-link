@@ -16,6 +16,7 @@ spec:
     meshConfig:
       enablePrometheusMerge: true
       enableTracing: true
+      trustDomain: cluster.local
       defaultProviders:
         tracing:
           - otel-tracing
