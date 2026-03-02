@@ -22,6 +22,6 @@ spec:
       - nfl-wallet-prod
   endpoints:
     # Service exposes 15021; PodMonitor uses 15090 for direct pod scrape (preferred for Envoy stats)
-    - port: "15021"
+    - port: http-envoy-prom
       path: /stats/prometheus
       interval: 30s

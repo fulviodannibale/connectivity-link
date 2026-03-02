@@ -18,6 +18,6 @@ spec:
     matchNames:
       - nfl-wallet-prod
   podMetricsEndpoints:
-    - port: "15090"
+    - port: http-envoy-prom
       path: /stats/prometheus
       interval: 30s
