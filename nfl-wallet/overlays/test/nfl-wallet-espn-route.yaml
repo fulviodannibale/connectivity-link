@@ -56,22 +56,6 @@ spec:
       mode: SIMPLE
 
 ---
-# 1d. BackendTLSPolicy: Gateway API - TLS al conectar a ESPN (SNI + CA pública)
-# Requiere CRD: kubectl get crd backendtlspolicies.gateway.networking.k8s.io
-apiVersion: gateway.networking.k8s.io/v1
-kind: BackendTLSPolicy
-metadata:
-  name: espn-api-backend-tls
-spec:
-  targetRefs:
-    - group: ""
-      kind: Service
-      name: espn-api-backend
-  validation:
-    hostname: site.api.espn.com
-    wellKnownCACertificates: System
-
----
 # 2. HTTPRoute para el dominio de Red Hat Workshops
 # Configura el ruteo, la modificación de headers y el rewrite de URL
 apiVersion: gateway.networking.k8s.io/v1
