@@ -28,6 +28,22 @@ spec:
   externalName: site.api.espn.com
 
 ---
+# 1b. ServiceEntry: permite tráfico saliente a ESPN cuando Istio usa REGISTRY_ONLY
+apiVersion: networking.istio.io/v1beta1
+kind: ServiceEntry
+metadata:
+  name: espn-api-external
+spec:
+  hosts:
+    - site.api.espn.com
+  ports:
+    - number: 443
+      name: https
+      protocol: HTTPS
+  location: MESH_EXTERNAL
+  resolution: DNS
+
+---
 # 2. HTTPRoute para el dominio de Red Hat Workshops
 # Configura el ruteo, la modificación de headers y el rewrite de URL
 apiVersion: gateway.networking.k8s.io/v1

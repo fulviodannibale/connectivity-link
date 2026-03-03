@@ -3,5 +3,5 @@ kind: Kustomization
 namespace: openshift-opentelemetry
 resources:
   - namespace.yaml
-  - opentelemetry-collector.yaml
+  #- opentelemetry-collector.yaml
   - jaeger.yaml
