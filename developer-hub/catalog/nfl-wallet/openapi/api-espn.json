@@ -1,0 +1,172 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "NFL Wallet - ESPN Scoreboard API",
+    "description": "ESPN NFL scoreboard data proxied through NFL Wallet gateway. Obtén tu API key desde Developer Hub (Kuadrant API Products).",
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "https://nfl-wallet-test-espn.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com",
+      "description": "Test"
+    }
+  ],
+  "paths": {
+    "/auth/nfl": {
+      "get": {
+        "tags": ["Scoreboard"],
+        "summary": "NFL Scoreboard (autenticado)",
+        "description": "Requiere header x-api-key. Solicita acceso desde Developer Hub → Kuadrant → API Products.",
+        "parameters": [
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "API Key obtenida desde Developer Hub"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK - Datos del scoreboard NFL de ESPN",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Scoreboard" }
+              }
+            }
+          },
+          "401": {
+            "description": "No autorizado - API key inválida o faltante"
+          }
+        },
+        "security": [{ "ApiKey": [] }]
+      }
+    },
+    "/public/nfl": {
+      "get": {
+        "tags": ["Scoreboard"],
+        "summary": "NFL Scoreboard (público)",
+        "description": "Acceso público, no requiere API key.",
+        "responses": {
+          "200": {
+            "description": "OK - Datos del scoreboard NFL de ESPN",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Scoreboard" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Scoreboard": {
+        "type": "object",
+        "description": "Respuesta de ESPN API - NFL Scoreboard",
+        "properties": {
+          "leagues": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/League" }
+          },
+          "season": {
+            "type": "object",
+            "properties": {
+              "type": { "type": "integer" },
+              "year": { "type": "integer" }
+            }
+          },
+          "week": {
+            "type": "object",
+            "properties": {
+              "number": { "type": "integer" }
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Event" }
+          }
+        }
+      },
+      "League": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "abbreviation": { "type": "string" },
+          "slug": { "type": "string" },
+          "season": {
+            "type": "object",
+            "properties": {
+              "year": { "type": "integer" },
+              "displayName": { "type": "string" }
+            }
+          }
+        }
+      },
+      "Event": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "shortName": { "type": "string" },
+          "date": { "type": "string", "format": "date-time" },
+          "competitions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "competitors": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "score": { "type": "string" },
+                      "homeAway": { "type": "string" },
+                      "winner": { "type": "boolean" },
+                      "team": {
+                        "type": "object",
+                        "properties": {
+                          "displayName": { "type": "string" },
+                          "abbreviation": { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                },
+                "status": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "object",
+                      "properties": {
+                        "name": { "type": "string" },
+                        "state": { "type": "string" },
+                        "description": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "apiKey",
+        "description": "API Key desde Developer Hub. Solicita acceso en Kuadrant → API Products.",
+        "name": "x-api-key",
+        "in": "header"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Scoreboard",
+      "description": "Endpoints del scoreboard NFL de ESPN"
+    }
+  ]
+}

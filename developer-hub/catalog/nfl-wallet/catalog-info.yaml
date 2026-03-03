@@ -47,6 +47,7 @@ spec:
     - nfl-wallet-api-customers
     - nfl-wallet-api-bills
     - nfl-wallet-api-raiders
+    - nfl-wallet-api-espn
 
 ---
 apiVersion: backstage.io/v1alpha1
@@ -69,6 +70,7 @@ spec:
     - nfl-wallet-api-customers
     - nfl-wallet-api-bills
     - nfl-wallet-api-raiders
+    - nfl-wallet-api-espn
 
 ---
 apiVersion: backstage.io/v1alpha1
@@ -91,6 +93,7 @@ spec:
     - nfl-wallet-api-customers
     - nfl-wallet-api-bills
     - nfl-wallet-api-raiders
+    - nfl-wallet-api-espn
 
 ---
 apiVersion: backstage.io/v1alpha1
@@ -113,6 +116,7 @@ spec:
     - nfl-wallet-api-customers
     - nfl-wallet-api-bills
     - nfl-wallet-api-raiders
+    - nfl-wallet-api-espn
 
 ---
 apiVersion: backstage.io/v1alpha1
@@ -379,6 +383,69 @@ spec:
           type: apiKey
           description: API Key to authorize requests. Set in Swagger to test.
           name: X-API-Key
+          in: header
+    security:
+      - ApiKey: []
+
+---
+# ESPN NFL Scoreboard API - API Product para generar API keys desde Developer Hub
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: nfl-wallet-api-espn
+  namespace: default
+  annotations:
+    kuadrant.io/namespace: nfl-wallet-test
+  description: ESPN NFL Scoreboard API. Scoreboard data from ESPN (site.api.espn.com) via NFL Wallet gateway.
+  tags:
+    - nfl-wallet
+    - espn
+    - scoreboard
+spec:
+  type: openapi
+  lifecycle: production
+  owner: user:default/maximilianopizarro
+  system: nfl-wallet-system
+  definition: |
+    openapi: "3.0.1"
+    info:
+      title: NFL Wallet - ESPN Scoreboard API
+      description: ESPN NFL scoreboard data proxied through NFL Wallet gateway. Request API access to obtain an API key.
+      version: v1
+    servers:
+      - url: https://nfl-wallet-test-espn.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+        description: Test (API key required for /auth/nfl)
+    paths:
+      /auth/nfl:
+        get:
+          tags: [Scoreboard]
+          summary: NFL Scoreboard (authenticated)
+          description: Requires x-api-key header. Request API access from Developer Hub.
+          responses:
+            "200":
+              description: OK - NFL scoreboard data from ESPN
+              content:
+                application/json:
+                  schema:
+                    type: object
+      /public/nfl:
+        get:
+          tags: [Scoreboard]
+          summary: NFL Scoreboard (public)
+          description: Public access, no API key required.
+          responses:
+            "200":
+              description: OK - NFL scoreboard data from ESPN
+              content:
+                application/json:
+                  schema:
+                    type: object
+    components:
+      securitySchemes:
+        ApiKey:
+          type: apiKey
+          description: API Key from Developer Hub. Request access via Kuadrant API Products.
+          name: x-api-key
           in: header
     security:
       - ApiKey: []

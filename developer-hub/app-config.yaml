@@ -75,6 +75,7 @@ data:
           - host: raw.gitlabusercontent.com
           - host: nfl-wallet-dev.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
           - host: nfl-wallet-test.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+          - host: nfl-wallet-test-espn.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
           - host: nfl-wallet-prod.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
     signInPage: oidc
     catalog:

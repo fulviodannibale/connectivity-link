@@ -14,12 +14,24 @@ spec:
   rules:
     authentication:
       "anonymous":
-        priority: 1
+        priority: 2
         when:
-          - predicate: 'request.method == "OPTIONS" || request.path.contains("swagger") || request.path.contains("api-docs") || request.path.endsWith("/swagger") || request.path == "/swagger" || (!request.path.startsWith("/api-bills") && !request.path.startsWith("/api-customers") && !request.path.startsWith("/api-raiders"))'
+          - predicate: 'request.method == "OPTIONS" || request.path.contains("swagger") || request.path.contains("api-docs") || request.path.endsWith("/swagger") || request.path == "/swagger" || (!request.path.startsWith("/api-bills") && !request.path.startsWith("/api-customers") && !request.path.startsWith("/api-raiders") && !request.path.startsWith("/auth/nfl"))'
         anonymous: {}
-      "api-key":
+      "api-key-espn":
         priority: 0
+        when:
+          - predicate: 'request.path.startsWith("/auth/nfl")'
+        apiKey:
+          selector:
+            matchLabels:
+              app: nfl-wallet-api-espn
+          allNamespaces: true
+        credentials:
+          customHeader:
+            name: x-api-key
+      "api-key":
+        priority: 1
         when:
           - predicate: 'request.method != "OPTIONS" && !(request.path.contains("swagger") || request.path.contains("api-docs") || request.path.endsWith("/swagger") || request.path == "/swagger") && (request.path.startsWith("/api-bills") || request.path.startsWith("/api-customers") || request.path.startsWith("/api-raiders"))'
         apiKey:

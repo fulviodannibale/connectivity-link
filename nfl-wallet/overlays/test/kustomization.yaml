@@ -10,8 +10,17 @@ resources:
   - auth-policy-patch.yaml
   - namespace-mesh.yaml
   - nfl-wallet-espn-route.yaml
+  - espn-openapi-spec.yaml
   - plan-policy.yaml
   - telemetry-waypoint.yaml
+
+configMapGenerator:
+  - name: espn-openapi
+    files:
+      - openapi.json=api-espn.json
+      - docs/index.html=espn-openapi-index.html
+    options:
+      disableNameSuffixHash: true
 
 patches:
   - target:
