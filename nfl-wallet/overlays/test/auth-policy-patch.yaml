@@ -24,8 +24,10 @@ spec:
           - predicate: 'request.path.startsWith("/auth/nfl")'
         apiKey:
           selector:
+            # devportal.kuadrant.io/apiproduct: keys del Developer Hub (Kuadrant plugin)
+            # El secret estático también tiene esta label para compatibilidad
             matchLabels:
-              app: nfl-wallet-api-espn
+              devportal.kuadrant.io/apiproduct: nfl-wallet-api-espn
           allNamespaces: true
         credentials:
           customHeader:
