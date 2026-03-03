@@ -26,7 +26,7 @@ spec:
           selector:
             matchLabels:
               api: nfl-wallet-prod
-            allNamespaces: true
+          allNamespaces: true
         credentials:
           customHeader:
             name: X-Api-Key
