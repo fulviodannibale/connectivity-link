@@ -69,22 +69,6 @@ spec:
     - "nfl-wallet-test-espn.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com"
   rules:
 
-    # Swagger/OpenAPI - especificación para consumir la API
-    - matches:
-        - path:
-            type: PathPrefix
-            value: /openapi.json
-      backendRefs:
-        - name: espn-openapi
-          port: 80
-    - matches:
-        - path:
-            type: PathPrefix
-            value: /docs/
-      backendRefs:
-        - name: espn-openapi
-          port: 80
-
     # ESCENARIO 1: Acceso con API KEY (API Product nfl-wallet-api-espn)
     # AuthPolicy requiere x-api-key; las keys se gestionan desde Developer Hub
     - matches:
