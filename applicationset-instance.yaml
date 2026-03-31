@@ -119,6 +119,24 @@ spec:
         - group: k8s.keycloak.org
           kind: KeycloakRealmImport
           jqPathExpressions: [".spec.realm.users[].initialPassword"]
+          jsonPointers: ["/spec/realm/users", "/spec/realm/clients"]
+        # Backstage: RHDH operator mutates the CR after apply
+        - group: rhdh.redhat.com
+          kind: Backstage
+          jsonPointers: ["/spec", "/metadata/annotations"]
+        # Service rhbk-service: Keycloak operator modifies the service
+        - group: ""
+          kind: Service
+          name: rhbk-service
+          jsonPointers: ["/spec/ports", "/spec/selector", "/metadata/annotations"]
+        # UIPlugin: COO operator mutates spec
+        - group: observability.openshift.io
+          kind: UIPlugin
+          jsonPointers: ["/spec"]
+        # Namespace: platform adds labels/annotations
+        - group: ""
+          kind: Namespace
+          jsonPointers: ["/metadata/labels", "/metadata/annotations"]
       syncPolicy:
         automated:
           selfHeal: true
@@ -212,6 +230,10 @@ spec:
       destination:
         server: 'https://kubernetes.default.svc'
         namespace: '{{.namespace}}'
+      ignoreDifferences:
+        - group: ""
+          kind: Namespace
+          jsonPointers: ["/metadata/labels", "/metadata/annotations"]
       syncPolicy:
         automated:
           selfHeal: true
@@ -252,6 +274,10 @@ spec:
       destination:
         server: 'https://kubernetes.default.svc'
         namespace: '{{.namespace}}'
+      ignoreDifferences:
+        - group: ""
+          kind: Namespace
+          jsonPointers: ["/metadata/labels", "/metadata/annotations"]
       syncPolicy:
         automated:
           selfHeal: true
@@ -343,35 +369,45 @@ spec:
         - group: apiextensions.k8s.io
           kind: CustomResourceDefinition
           name: checlusters.org.eclipse.che
+        - group: org.eclipse.che
+          kind: CheCluster
+          jsonPointers: ["/spec"]
+        - group: che.eclipse.org
+          kind: KubernetesImagePuller
+          jsonPointers: ["/spec"]
 ---
 # NFL Wallet - multi-environment (cluster domain: cluster-slwwf.slwwf.sandbox2751.opentlc.com)
+# Chart versions: dev/test → 0.1.3 (RHBK biometric login, NeuroFace)
+#                 prod     → 0.1.1 (sin biometría ni login)
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
   name: nfl-wallet
   namespace: openshift-gitops
 spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=zero"]
   generators:
     - list:
         elements:
           - appName: nfl-wallet
             namespace: nfl-wallet-dev
-            path: nfl-wallet-dev
             overlay: dev
+            chartVersion: "0.1.3"
             clusterDomain: cluster-slwwf.slwwf.sandbox2751.opentlc.com
           - appName: nfl-wallet
             namespace: nfl-wallet-test
-            path: nfl-wallet-test
             overlay: test
+            chartVersion: "0.1.3"
             clusterDomain: cluster-slwwf.slwwf.sandbox2751.opentlc.com
           - appName: nfl-wallet
             namespace: nfl-wallet-prod
-            path: nfl-wallet-prod
             overlay: prod
+            chartVersion: "0.1.1"
             clusterDomain: cluster-slwwf.slwwf.sandbox2751.opentlc.com
   template:
     metadata:
-      name: "{{appName}}-{{namespace}}"
+      name: "{{.appName}}-{{.namespace}}"
       annotations:
         argocd.argoproj.io/sync-wave: "8"
       labels:
@@ -382,57 +418,102 @@ spec:
     spec:
       project: default
       sources:
-        - repoURL: https://github.com/maximilianoPizarro/nfl-wallet-gitops.git
-          targetRevision: helm-approach
-          path: "{{path}}"
+        - repoURL: https://maximilianopizarro.github.io/NFL-Wallet
+          chart: nfl-wallet
+          targetRevision: "{{.chartVersion}}"
           helm:
-            valueFiles:
-              - helm-values.yaml
-            parameters:
-              - name: nfl-wallet.clusterDomain
-                value: "{{clusterDomain}}"
-              - name: nfl-wallet.gateway.route.host
-                value: "{{namespace}}.apps.{{clusterDomain}}"
-              - name: nfl-wallet.webapp.route.host
-                value: "webapp-{{namespace}}.apps.{{clusterDomain}}"
-              - name: nfl-wallet.blueGreen.hostname
-                value: "nfl-wallet-canary.apps.{{clusterDomain}}"
-              - name: nfl-wallet.gateway.route.enabled
-                value: "false"
-              - name: nfl-wallet.webapp.route.enabled
-                value: "false"
-              # Chart creates API key secrets in kuadrant-system; AuthPolicy uses allNamespaces: true to find them
-              # Disable per-API AuthPolicy (bills); use Gateway-level AuthPolicy from connectivity-link overlays
-              - name: nfl-wallet.gateway.authPolicy.bills.enabled
-                value: "false"
-              # Disable chart's Gateway-level AuthPolicy (test/prod); connectivity-link overlays provide AuthPolicy with swagger bypass
-              - name: authPolicy.enabled
-                value: "false"
-              # PodMonitor port: chart uses 15020 but metrics are on 15090 (Envoy stats)
-              - name: nfl-wallet.observability.gatewayPodMonitor.port
-                value: "15090"
-              # UIPlugin: chart creates minimal spec (fails COO); connectivity-link observability app provides full spec
-              - name: nfl-wallet.observability.uiPlugin.enabled
-                value: "false"
+            releaseName: nfl-wallet
+            values: |
+              clusterDomain: {{.clusterDomain}}
+              imageNamespace: maximilianopizarro
+              gateway:
+                enabled: true
+                className: istio
+                route:
+                  enabled: false
+                  host: "{{.namespace}}.apps.{{.clusterDomain}}"
+                hostnames:
+                  - "{{.namespace}}.apps.{{.clusterDomain}}"
+                authPolicy:
+                  bills:
+                    enabled: false
+                {{ if eq .overlay "test" }}
+                oidcPolicy:
+                  enabled: true
+                  issuerUrl: https://nfl-wallet-rhbk-neuroface-nfl-wallet-test.apps.{{.clusterDomain}}/realms/neuroface
+                  clientId: nfl-wallet-app
+                {{ end }}
+              webapp:
+                route:
+                  enabled: false
+                  host: "webapp-{{.namespace}}.apps.{{.clusterDomain}}"
+                {{ if ne .overlay "prod" }}
+                keycloakUrl: https://nfl-wallet-rhbk-neuroface-{{.namespace}}.apps.{{.clusterDomain}}
+                keycloakRealm: neuroface
+                keycloakClientId: nfl-wallet-app
+                {{ end }}
+              blueGreen:
+                hostname: "nfl-wallet-canary.apps.{{.clusterDomain}}"
+              {{ if ne .overlay "prod" }}
+              espn:
+                apiKey: "mi-clave-segura-123"
+              {{ end }}
+              waypoint:
+                enabled: {{ if eq .overlay "dev" }}false{{ else }}true{{ end }}
+              observability:
+                gatewayPodMonitor:
+                  port: "15090"
+                uiPlugin:
+                  enabled: false
+              {{ if ne .overlay "prod" }}
+              rhbk-neuroface:
+                enabled: true
+                biometric:
+                  cameraWidth: 640
+                  cameraHeight: 480
+                  confidenceThreshold: 30.0
+                rhbk:
+                  resources:
+                    requests:
+                      cpu: "1"
+                      memory: 1Gi
+                    limits:
+                      cpu: "4"
+                      memory: 2Gi
+                neuroface:
+                  backend:
+                    resources:
+                      requests:
+                        cpu: "1"
+                        memory: 512Mi
+                      limits:
+                        cpu: "4"
+                        memory: 2Gi
+                route:
+                  enabled: true
+                  host: nfl-wallet-rhbk-neuroface-{{.namespace}}.apps.{{.clusterDomain}}
+              {{ end }}
         - repoURL: https://gitlab.com/hodrigohamalho/connectivity-link.git
           targetRevision: main
-          path: nfl-wallet/overlays/{{overlay}}
+          path: nfl-wallet/overlays/{{.overlay}}
       destination:
         server: https://kubernetes.default.svc
-        namespace: "{{namespace}}"
+        namespace: "{{.namespace}}"
       ignoreDifferences:
         - group: route.openshift.io
           kind: Route
+          jqPathExpressions:
+            - .status
           jsonPointers:
-            - /status
             - /metadata/resourceVersion
         - group: apps
           kind: Deployment
+          jqPathExpressions:
+            - .status
           jsonPointers:
             - /spec/template/metadata/annotations
             - /metadata/annotations
             - /metadata/resourceVersion
-            - /status
         - group: ""
           kind: Service
           jsonPointers:
@@ -450,19 +531,19 @@ spec:
           kind: Gateway
           jsonPointers:
             - /status
+            - /metadata/annotations
         - group: gateway.networking.k8s.io
           kind: HTTPRoute
-          jsonPointers:
-            - /status
+          jqPathExpressions:
+            - .status
         - group: networking.kuadrant.io
           kind: HTTPRoute
-          jsonPointers:
-            - /status
+          jqPathExpressions:
+            - .status
         - group: kuadrant.io
           kind: AuthPolicy
-          jsonPointers:
-            - /status
-        # PodMonitor: chart uses port 15020; metrics are on 15090. Ignore so manual patch persists.
+          jqPathExpressions:
+            - .status
         - group: monitoring.rhobs
           kind: PodMonitor
           jsonPointers:
@@ -504,9 +585,20 @@ spec:
       destination:
         server: https://kubernetes.default.svc
         namespace: "{{namespace}}"
+      ignoreDifferences:
+        - group: monitoring.rhobs
+          kind: PodMonitor
+          jsonPointers: ["/spec/podMetricsEndpoints", "/metadata/labels", "/metadata/annotations"]
+        - group: monitoring.rhobs
+          kind: ServiceMonitor
+          jsonPointers: ["/spec/endpoints", "/metadata/labels", "/metadata/annotations"]
+        - group: ""
+          kind: Namespace
+          jsonPointers: ["/metadata/labels", "/metadata/annotations"]
       syncPolicy:
         automated:
           selfHeal: true
           prune: true
         syncOptions:
           - CreateNamespace=true
+          - RespectIgnoreDifferences=true
