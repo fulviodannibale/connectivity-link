@@ -382,7 +382,7 @@ spec:
     spec:
       project: default
       sources:
-        - repoURL: https://github.com/maximilianoPizarro/nfl-wallet-gitops.git
+        - repoURL: https://github.com/hodrigohamalho/nfl-wallet-gitops.git
           targetRevision: main
           path: "{{path}}"
           helm:
