@@ -242,41 +242,40 @@ data:
       locations:
         # gitlab catalog-info.yaml files - Using /blob/ format for Backstage URL reader compatibility
         - type: url
-          target: https://gitlab.com/maximilianoPizarro/connectivity-link/blob/main/developer-hub/catalog-info.yaml
+          target: https://gitlab.com/hodrigohamalho/connectivity-link/blob/main/developer-hub/catalog-info.yaml
         - type: url
-          target: https://gitlab.com/maximilianoPizarro/connectivity-link/blob/main/neuralbank-stack/catalog-info.yaml
+          target: https://gitlab.com/hodrigohamalho/connectivity-link/blob/main/neuralbank-stack/catalog-info.yaml
         - type: url
-          target: https://gitlab.com/maximilianoPizarro/connectivity-link/blob/main/litemaas/catalog-info.yaml
+          target: https://gitlab.com/hodrigohamalho/connectivity-link/blob/main/litemaas/catalog-info.yaml
         - type: url
-          target: https://gitlab.com/maximilianoPizarro/connectivity-link/blob/main/rhbk/catalog-info.yaml
+          target: https://gitlab.com/hodrigohamalho/connectivity-link/blob/main/rhbk/catalog-info.yaml
         - type: url
-          target: https://gitlab.com/maximilianoPizarro/connectivity-link/blob/main/rhcl-operator/catalog-info.yaml
+          target: https://gitlab.com/hodrigohamalho/connectivity-link/blob/main/rhcl-operator/catalog-info.yaml
         - type: url
-          target: https://gitlab.com/maximilianoPizarro/connectivity-link/blob/main/servicemeshoperator3/catalog-info.yaml
+          target: https://gitlab.com/hodrigohamalho/connectivity-link/blob/main/servicemeshoperator3/catalog-info.yaml
         - type: url
-          target: https://gitlab.com/maximilianoPizarro/connectivity-link/blob/main/devspaces/catalog-info.yaml
+          target: https://gitlab.com/hodrigohamalho/connectivity-link/blob/main/devspaces/catalog-info.yaml
         - type: url
-          target: https://gitlab.com/maximilianoPizarro/connectivity-link/blob/main/operators/catalog-info.yaml
+          target: https://gitlab.com/hodrigohamalho/connectivity-link/blob/main/operators/catalog-info.yaml
         - type: url
-          target: https://gitlab.com/maximilianoPizarro/connectivity-link/blob/main/openshift-gitops/catalog-info.yaml
+          target: https://gitlab.com/hodrigohamalho/connectivity-link/blob/main/openshift-gitops/catalog-info.yaml
         - type: url
-          target: https://gitlab.com/maximilianoPizarro/connectivity-link/blob/main/namespaces/catalog-info.yaml
+          target: https://gitlab.com/hodrigohamalho/connectivity-link/blob/main/namespaces/catalog-info.yaml
         - type: url
-          target: https://gitlab.com/maximilianoPizarro/connectivity-link/blob/main/groups/catalog-info.yaml
+          target: https://gitlab.com/hodrigohamalho/connectivity-link/blob/main/groups/catalog-info.yaml
         - type: url
-          target: https://gitlab.com/maximilianoPizarro/connectivity-link/blob/main/groups/domains.yaml
+          target: https://gitlab.com/hodrigohamalho/connectivity-link/blob/main/groups/domains.yaml
         # User entities are now included in groups/catalog-info.yaml
         # Keeping this location for backward compatibility
         - type: url
-          target: https://gitlab.com/maximilianoPizarro/connectivity-link/blob/main/groups/users.yaml
-        # NFL-Wallet (Connectivity Link sample): https://gitlab.com/maximilianoPizarro/NFL-Wallet
+          target: https://gitlab.com/hodrigohamalho/connectivity-link/blob/main/groups/users.yaml
         - type: url
           target: https://gitlab.com/maximilianoPizarro/NFL-Wallet/blob/main/catalog-info.yaml
         - type: url
           target: https://gitlab.com/maximilianoPizarro/NFL-Wallet/blob/main/catalog/catalog-info.yaml
         # NFL-Wallet catalog (APIs + dev/test/prod components) - connectivity-link
         - type: url
-          target: https://gitlab.com/maximilianoPizarro/connectivity-link/blob/main/developer-hub/catalog/nfl-wallet/catalog-info.yaml
+          target: https://gitlab.com/hodrigohamalho/connectivity-link/blob/main/developer-hub/catalog/nfl-wallet/catalog-info.yaml
         # Red Hat Developer Hub Software Templates Collection
         - type: url
           target: https://raw.gitlabusercontent.com/redhat-developer/red-hat-developer-hub-software-templates/main/templates.yaml
