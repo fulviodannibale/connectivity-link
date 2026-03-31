@@ -228,10 +228,6 @@ data:
               frequency: { minutes: 30 }
               timeout: { minutes: 5 }
               initialDelay: { seconds: 65 }
-            schedule:
-              frequency: { minutes: 30 }
-              timeout: { minutes: 5 }
-              initialDelay: { seconds: 75 }
       locations:
         # gitlab catalog-info.yaml files - Using /blob/ format for Backstage URL reader compatibility
         - type: url
