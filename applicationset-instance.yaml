@@ -115,11 +115,10 @@ spec:
           kind: Gateway
           namespace: neuralbank-stack
           jsonPointers: ["/status", "/metadata/annotations"]
-        # KeycloakRealmImport: operator clears initialPassword after apply (avoid permanent diff)
+        # KeycloakRealmImport: operator clears passwords and mutates realm spec after apply
         - group: k8s.keycloak.org
           kind: KeycloakRealmImport
-          jqPathExpressions: [".spec.realm.users[].initialPassword"]
-          jsonPointers: ["/spec/realm/users", "/spec/realm/clients"]
+          jsonPointers: ["/spec"]
         # Backstage: RHDH operator mutates the CR after apply
         - group: rhdh.redhat.com
           kind: Backstage
