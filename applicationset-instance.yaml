@@ -59,8 +59,8 @@ spec:
             path: rhbk
             sync_wave: "2"
             app_type: kustomize
-            keycloak_host: rhbk.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
-            app_host: neuralbank.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
+            keycloak_host: rhbk.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+            app_host: neuralbank.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
           # DevSpaces (will be handled by separate ApplicationSet)
           # LiteMaaS (cluster domain in litemaas/cluster-config.env; run update-cluster-domain.sh to set)
           - name: litemaas
@@ -275,8 +275,8 @@ spec:
             namespace: neuralbank-stack
             path: neuralbank-stack
             sync_wave: "5"
-            keycloak_host: rhbk.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
-            app_host: neuralbank.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
+            keycloak_host: rhbk.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+            app_host: neuralbank.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
   template:
     metadata:
       name: '{{.name}}'
@@ -344,7 +344,7 @@ spec:
           kind: CustomResourceDefinition
           name: checlusters.org.eclipse.che
 ---
-# NFL Wallet - multi-environment (cluster domain: cluster-slwwf.slwwf.sandbox2751.opentlc.com)
+# NFL Wallet - multi-environment (cluster domain: cluster-6tx4w.6tx4w.sandbox5380.opentlc.com)
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
@@ -358,20 +358,17 @@ spec:
             namespace: nfl-wallet-dev
             path: nfl-wallet-dev
             overlay: dev
-            chartVersion: "0.1.3"
-            clusterDomain: cluster-slwwf.slwwf.sandbox2751.opentlc.com
+            clusterDomain: cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
           - appName: nfl-wallet
             namespace: nfl-wallet-test
             path: nfl-wallet-test
             overlay: test
-            chartVersion: "0.1.3"
-            clusterDomain: cluster-slwwf.slwwf.sandbox2751.opentlc.com
+            clusterDomain: cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
           - appName: nfl-wallet
             namespace: nfl-wallet-prod
             path: nfl-wallet-prod
             overlay: prod
-            chartVersion: "0.1.1"
-            clusterDomain: cluster-slwwf.slwwf.sandbox2751.opentlc.com
+            clusterDomain: cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
   template:
     metadata:
       name: "{{appName}}-{{namespace}}"
@@ -386,7 +383,7 @@ spec:
       project: default
       sources:
         - repoURL: https://github.com/maximilianoPizarro/nfl-wallet-gitops.git
-          targetRevision: "{{chartVersion}}"
+          targetRevision: main
           path: "{{path}}"
           helm:
             valueFiles:
@@ -490,7 +487,7 @@ spec:
         elements:
           - name: nfl-wallet-observability
             namespace: openshift-cluster-observability-operator
-            clusterDomain: cluster-slwwf.slwwf.sandbox2751.opentlc.com
+            clusterDomain: cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
   template:
     metadata:
       name: "{{name}}"

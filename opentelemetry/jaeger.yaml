@@ -70,7 +70,7 @@ metadata:
   name: jaeger
   namespace: openshift-opentelemetry
 spec:
-  host: jaeger.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
+  host: jaeger.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
   to:
     kind: Service
     name: jaeger

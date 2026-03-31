@@ -11,7 +11,7 @@ spec:
     - name: neuralbank-gateway
       namespace: neuralbank-stack
   hostnames:
-    - "neuralbank.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com"
+    - "neuralbank.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com"
   rules:
     - matches:
         - path:
