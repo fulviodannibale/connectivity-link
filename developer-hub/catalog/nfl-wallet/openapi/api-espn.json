@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "https://nfl-wallet-test-espn.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com",
+      "url": "https://nfl-wallet-test-espn.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com",
       "description": "Test"
     }
   ],

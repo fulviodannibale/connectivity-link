@@ -29,7 +29,7 @@ metadata:
     argocd.argoproj.io/sync-wave: "5"  
 spec:
   hostnames:
-    - neuralbank-ext.apps.cluster-gpzvq.gpzvq.sandbox670.opentlc.com
+    - neuralbank-ext.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
   parentRefs:
     - group: gateway.networking.k8s.io
       kind: Gateway

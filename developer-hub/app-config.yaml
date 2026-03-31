@@ -73,10 +73,10 @@ data:
         allow:
           - host: gitlab.com
           - host: raw.gitlabusercontent.com
-          - host: nfl-wallet-dev.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
-          - host: nfl-wallet-test.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
-          - host: nfl-wallet-test-espn.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
-          - host: nfl-wallet-prod.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+          - host: nfl-wallet-dev.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
+          - host: nfl-wallet-test.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
+          - host: nfl-wallet-test-espn.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
+          - host: nfl-wallet-prod.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
     signInPage: oidc
     catalog:
       providers:
@@ -316,12 +316,12 @@ data:
     # Tekton/CI Pipeline Configuration
     # Configure Tekton integration for pipeline visualization
     tekton:
-      dashboardUrl: 'https://tekton-dashboard.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com'
+      dashboardUrl: 'https://tekton-dashboard.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com'
       namespace: openshift-pipelines
     # CI/CD Integration
     ci:
       - name: tekton
-        baseUrl: 'https://tekton-dashboard.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com'
+        baseUrl: 'https://tekton-dashboard.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com'
         # Optional: Configure authentication if needed
         # auth:
         #   token: ${TEKTON_TOKEN}
