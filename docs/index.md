@@ -170,7 +170,7 @@ spec:
     spec:
       project: default
       source:
-        repoURL: 'https://gitlab.com/maximilianoPizarro/connectivity-link.git'
+        repoURL: 'https://gitlab.com/hodrigohamalho/connectivity-link.git'
         targetRevision: main
         path: '{{.path}}'
       destination:
@@ -205,7 +205,7 @@ spec:
     spec:
       project: default
       source:
-        repoURL: 'https://gitlab.com/maximilianoPizarro/connectivity-link.git'
+        repoURL: 'https://gitlab.com/hodrigohamalho/connectivity-link.git'
         targetRevision: main
         path: '{{.path}}'
         kustomize:
@@ -294,7 +294,7 @@ spec:
     spec:
       project: default
       source:
-        repoURL: 'https://gitlab.com/maximilianoPizarro/connectivity-link.git'
+        repoURL: 'https://gitlab.com/hodrigohamalho/connectivity-link.git'
         targetRevision: main
         path: '{{.path}}'
         helm:
