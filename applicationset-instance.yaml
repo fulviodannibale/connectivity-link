@@ -83,10 +83,10 @@ spec:
         server: 'https://kubernetes.default.svc'
         namespace: '{{.namespace}}'
       ignoreDifferences:
-        # OIDCPolicy: Kuadrant reorders tokenSource (authorizationHeader name/prefix, cookie)
+        # OIDCPolicy: Kuadrant reorders tokenSource and mutates spec fields
         - group: extensions.kuadrant.io
           kind: OIDCPolicy
-          jsonPointers: ["/spec/auth"]
+          jsonPointers: ["/spec"]
         # RateLimitPolicy: Kuadrant reorders limits (conditions/counters/rates) and targetRef
         - group: kuadrant.io
           kind: RateLimitPolicy
@@ -129,10 +129,10 @@ spec:
           kind: Service
           name: rhbk-service
           jsonPointers: ["/spec/ports", "/spec/selector", "/metadata/annotations"]
-        # UIPlugin: COO operator mutates spec
+        # UIPlugin: COO operator mutates spec after apply
         - group: observability.openshift.io
           kind: UIPlugin
-          jsonPointers: ["/spec"]
+          jsonPointers: ["/spec", "/metadata/annotations"]
         # Namespace: platform adds labels/annotations
         - group: ""
           kind: Namespace
@@ -426,6 +426,18 @@ spec:
             values: |
               clusterDomain: {{.clusterDomain}}
               imageNamespace: maximilianopizarro
+              apiCustomers:
+                persistence:
+                  enabled: true
+                  size: 10Gi
+              apiBills:
+                persistence:
+                  enabled: true
+                  size: 10Gi
+              apiRaiders:
+                persistence:
+                  enabled: true
+                  size: 10Gi
               gateway:
                 enabled: true
                 className: istio
