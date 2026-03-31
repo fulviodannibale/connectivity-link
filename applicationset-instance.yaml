@@ -497,6 +497,9 @@ spec:
                 route:
                   enabled: true
                   host: nfl-wallet-rhbk-neuroface-{{.namespace}}.apps.{{.clusterDomain}}
+              {{ else }}
+              rhbk-neuroface:
+                enabled: false
               {{ end }}
         - repoURL: https://gitlab.com/hodrigohamalho/connectivity-link.git
           targetRevision: main
