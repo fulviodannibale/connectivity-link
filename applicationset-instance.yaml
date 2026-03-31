@@ -397,7 +397,7 @@ spec:
           - appName: nfl-wallet
             namespace: nfl-wallet-test
             overlay: test
-            chartVersion: "0.1.3"
+            chartVersion: "0.1.1"
             clusterDomain: cluster-slwwf.slwwf.sandbox2751.opentlc.com
           - appName: nfl-wallet
             namespace: nfl-wallet-prod
@@ -448,24 +448,18 @@ spec:
                 authPolicy:
                   bills:
                     enabled: false
-                {{ if eq .overlay "test" }}
-                oidcPolicy:
-                  enabled: true
-                  issuerUrl: https://nfl-wallet-rhbk-neuroface-nfl-wallet-test.apps.{{.clusterDomain}}/realms/neuroface
-                  clientId: nfl-wallet-app
-                {{ end }}
               webapp:
                 route:
                   enabled: false
                   host: "webapp-{{.namespace}}.apps.{{.clusterDomain}}"
-                {{ if ne .overlay "prod" }}
+                {{ if eq .overlay "dev" }}
                 keycloakUrl: https://nfl-wallet-rhbk-neuroface-{{.namespace}}.apps.{{.clusterDomain}}
                 keycloakRealm: neuroface
                 keycloakClientId: nfl-wallet-app
                 {{ end }}
               blueGreen:
                 hostname: "nfl-wallet-canary.apps.{{.clusterDomain}}"
-              {{ if ne .overlay "prod" }}
+              {{ if eq .overlay "dev" }}
               espn:
                 apiKey: "mi-clave-segura-123"
               {{ end }}
@@ -476,7 +470,7 @@ spec:
                   port: "15090"
                 uiPlugin:
                   enabled: false
-              {{ if ne .overlay "prod" }}
+              {{ if eq .overlay "dev" }}
               rhbk-neuroface:
                 enabled: true
                 biometric:
