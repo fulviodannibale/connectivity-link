@@ -4,9 +4,9 @@
 apiVersion: backstage.io/v1alpha1
 kind: Domain
 metadata:
-  name: nfl-wallet
+  name: stadium-wallet
   namespace: default
-  description: NFL Stadium Wallet - multi-tenant wallet application domain
+  description: Stadium Wallet - multi-tenant wallet application domain
 spec:
   owner: user:default/maximilianopizarro
 
@@ -14,16 +14,16 @@ spec:
 apiVersion: backstage.io/v1alpha1
 kind: System
 metadata:
-  name: nfl-wallet-system
+  name: stadium-wallet
   namespace: default
-  description: NFL Stadium Wallet - multi-tenant wallet application (dev/test/prod)
+  description: Stadium Wallet - multi-tenant wallet application (dev/test/prod)
   tags:
-    - nfl-wallet
+    - stadium-wallet
     - wallet
     - stadium
 spec:
   owner: user:default/maximilianopizarro
-  domain: nfl-wallet
+  domain: stadium-wallet
 
 ---
 apiVersion: backstage.io/v1alpha1
@@ -31,7 +31,7 @@ kind: Component
 metadata:
   name: nfl-wallet-frontend
   namespace: default
-  description: NFL Wallet - Web application (React frontend)
+  description: Stadium Wallet - Web application (React frontend)
   annotations:
     backstage.io/view-url: https://nfl-wallet-prod.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
   tags:
@@ -42,7 +42,7 @@ spec:
   type: website
   lifecycle: production
   owner: user:default/maximilianopizarro
-  system: nfl-wallet-system
+  system: stadium-wallet
   consumesApis:
     - nfl-wallet-api-customers
     - nfl-wallet-api-bills
@@ -55,7 +55,7 @@ kind: Component
 metadata:
   name: nfl-wallet-dev
   namespace: default
-  description: NFL Wallet - Development environment
+  description: Stadium Wallet - Development environment
   annotations:
     backstage.io/view-url: https://nfl-wallet-dev.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
   tags:
@@ -65,7 +65,7 @@ spec:
   type: service
   lifecycle: experimental
   owner: user:default/maximilianopizarro
-  system: nfl-wallet-system
+  system: stadium-wallet
   providesApis:
     - nfl-wallet-api-customers
     - nfl-wallet-api-bills
@@ -78,7 +78,7 @@ kind: Component
 metadata:
   name: nfl-wallet-test
   namespace: default
-  description: NFL Wallet - Test environment
+  description: Stadium Wallet - Test environment
   annotations:
     backstage.io/view-url: https://nfl-wallet-test.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
   tags:
@@ -88,7 +88,7 @@ spec:
   type: service
   lifecycle: production
   owner: user:default/maximilianopizarro
-  system: nfl-wallet-system
+  system: stadium-wallet
   providesApis:
     - nfl-wallet-api-customers
     - nfl-wallet-api-bills
@@ -101,7 +101,7 @@ kind: Component
 metadata:
   name: nfl-wallet-prod
   namespace: default
-  description: NFL Wallet - Production environment
+  description: Stadium Wallet - Production environment
   annotations:
     backstage.io/view-url: https://nfl-wallet-prod.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
   tags:
@@ -111,7 +111,7 @@ spec:
   type: service
   lifecycle: production
   owner: user:default/maximilianopizarro
-  system: nfl-wallet-system
+  system: stadium-wallet
   providesApis:
     - nfl-wallet-api-customers
     - nfl-wallet-api-bills
@@ -134,7 +134,7 @@ spec:
   type: openapi
   lifecycle: production
   owner: user:default/maximilianopizarro
-  system: nfl-wallet-system
+  system: stadium-wallet
   definition: |
     openapi: "3.0.1"
     info:
@@ -227,7 +227,7 @@ spec:
   type: openapi
   lifecycle: production
   owner: user:default/maximilianopizarro
-  system: nfl-wallet-system
+  system: stadium-wallet
   definition: |
     openapi: "3.0.1"
     info:
@@ -405,7 +405,7 @@ spec:
   type: openapi
   lifecycle: production
   owner: user:default/maximilianopizarro
-  system: nfl-wallet-system
+  system: stadium-wallet
   definition: |
     openapi: "3.0.1"
     info:
@@ -466,7 +466,7 @@ spec:
   type: openapi
   lifecycle: production
   owner: user:default/maximilianopizarro
-  system: nfl-wallet-system
+  system: stadium-wallet
   definition: |
     openapi: "3.0.1"
     info:
