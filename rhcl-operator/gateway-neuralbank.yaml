@@ -33,7 +33,7 @@ metadata:
     argocd.argoproj.io/sync-wave: "6"
     haproxy.router.openshift.io/timeout: 300s
 spec:
-  host: neuralbank.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+  host: neuralbank.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
   to:
     kind: Service
     name: neuralbank-gateway-istio

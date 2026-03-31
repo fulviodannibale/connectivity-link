@@ -344,7 +344,7 @@ spec:
           kind: CustomResourceDefinition
           name: checlusters.org.eclipse.che
 ---
-# NFL Wallet - multi-environment (cluster domain: cluster-6tx4w.6tx4w.sandbox5380.opentlc.com)
+# NFL Wallet - multi-environment (cluster domain: cluster-slwwf.slwwf.sandbox2751.opentlc.com)
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
@@ -358,17 +358,17 @@ spec:
             namespace: nfl-wallet-dev
             path: nfl-wallet-dev
             overlay: dev
-            clusterDomain: cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+            clusterDomain: cluster-slwwf.slwwf.sandbox2751.opentlc.com
           - appName: nfl-wallet
             namespace: nfl-wallet-test
             path: nfl-wallet-test
             overlay: test
-            clusterDomain: cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+            clusterDomain: cluster-slwwf.slwwf.sandbox2751.opentlc.com
           - appName: nfl-wallet
             namespace: nfl-wallet-prod
             path: nfl-wallet-prod
             overlay: prod
-            clusterDomain: cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+            clusterDomain: cluster-slwwf.slwwf.sandbox2751.opentlc.com
   template:
     metadata:
       name: "{{appName}}-{{namespace}}"
@@ -382,8 +382,8 @@ spec:
     spec:
       project: default
       sources:
-        - repoURL: https://github.com/hodrigohamalho/nfl-wallet-gitops.git
-          targetRevision: main
+        - repoURL: https://github.com/maximilianoPizarro/nfl-wallet-gitops.git
+          targetRevision: helm-approach
           path: "{{path}}"
           helm:
             valueFiles:
@@ -487,7 +487,7 @@ spec:
         elements:
           - name: nfl-wallet-observability
             namespace: openshift-cluster-observability-operator
-            clusterDomain: cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+            clusterDomain: cluster-slwwf.slwwf.sandbox2751.opentlc.com
   template:
     metadata:
       name: "{{name}}"

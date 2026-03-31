@@ -7,15 +7,15 @@
   },
   "servers": [
     {
-      "url": "https://nfl-wallet-dev.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-customers",
+      "url": "https://nfl-wallet-dev.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com/api-customers",
       "description": "Dev"
     },
     {
-      "url": "https://nfl-wallet-test.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-customers",
+      "url": "https://nfl-wallet-test.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com/api-customers",
       "description": "Test"
     },
     {
-      "url": "https://nfl-wallet-prod.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-customers",
+      "url": "https://nfl-wallet-prod.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com/api-customers",
       "description": "Prod"
     }
   ],
