@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kubernetes-mcp-server
+  labels:
+    app.kubernetes.io/component: k8s-mcp
+data:
+  config.toml: |
+    log_level = 3
+    port = "8085"
+    read_only = false
+    disable_destructive = false
+    toolsets = ["core"]
+
+    denied_resources = [
+      {group = "rbac.authorization.k8s.io", version = "v1"}
+    ]
+  repositories.yaml: |
+    apiVersion: ""
+    generated: "0001-01-01T00:00:00Z"
+    repositories:
+      - caFile: ""
+        certFile: ""
+        insecure_skip_tls_verify: false
+        keyFile: ""
+        name: openshift-helm-charts
+        password: ""
+        url: https://charts.openshift.io/
+        username: ""

@@ -5,6 +5,8 @@ kind: OLSConfig
 metadata:
   name: cluster
 spec:
+  featureGates:
+    - MCPServer
   llm:
     providers:
       - name: litellm
@@ -25,5 +27,5 @@ spec:
       url: "http://openshift-mcp-server.openshift-lightspeed.svc.cluster.local:8080/mcp"
       timeout: 30
     - name: kubernetes-mcp-server
-      url: "http://openshift-mcp-server-k8s-mcp.openshift-lightspeed.svc.cluster.local:8085/mcp"
+      url: "http://kubernetes-mcp-server.openshift-lightspeed.svc.cluster.local:8085/mcp"
       timeout: 30

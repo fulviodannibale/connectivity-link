@@ -5,6 +5,9 @@ namespace: openshift-lightspeed
 
 resources:
   - olsconfig.yaml
+  - k8s-mcp-configmap.yaml
+  - k8s-mcp-deployment.yaml
+  - k8s-mcp-service.yaml
   - gateway.yaml
   - litellm-route.yaml
   - litellm-httproute.yaml
