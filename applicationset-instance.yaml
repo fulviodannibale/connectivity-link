@@ -640,7 +640,7 @@ spec:
   generators:
     - list:
         elements:
-          - name: openshift-mcp-server
+          - name: openshift-mcp-server-helm
             namespace: openshift-lightspeed
             chartVersion: "0.1.0-alpha"
             clusterDomain: cluster-slwwf.slwwf.sandbox2751.opentlc.com
