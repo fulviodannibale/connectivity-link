@@ -68,11 +68,11 @@ spec:
             path: litemaas
             sync_wave: "6"
             app_type: plain
-          # OpenShift MCP Server: Gateway + HTTPRoute + RateLimitPolicy for LiteLLM (MaaS)
-          - name: openshift-mcp-server
+          # OpenShift MCP Server gateway infra: Gateway + HTTPRoute + Route + RateLimitPolicy
+          - name: openshift-mcp-server-gateway
             namespace: openshift-lightspeed
             path: openshift-mcp-server
-            sync_wave: "7"
+            sync_wave: "8"
             app_type: kustomize
   template:
     metadata:
