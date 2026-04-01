@@ -679,9 +679,7 @@ spec:
                 route:
                   enabled: true
               kubernetesMcp:
-                enabled: true
-                route:
-                  enabled: true
+                enabled: false
               serviceAccount:
                 create: true
                 scope: cluster
