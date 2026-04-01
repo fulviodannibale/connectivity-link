@@ -9,3 +9,4 @@ resources:
   - litellm-route.yaml
   - litellm-httproute.yaml
   - ratelimit-policy-chat.yaml
+  - token-ratelimit-policy-litellm.yaml
