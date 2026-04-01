@@ -671,7 +671,9 @@ spec:
                 postgres:
                   enabled: true
                 route:
-                  enabled: false
+                  enabled: true
+                  tls:
+                    termination: edge
               inspector:
                 enabled: true
                 route:
