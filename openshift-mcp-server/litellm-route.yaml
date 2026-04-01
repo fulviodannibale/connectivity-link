@@ -1,0 +1,19 @@
+# OpenShift Route: exposes the Istio gateway externally for LiteLLM.
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: litellm-gateway-route
+  annotations:
+    argocd.argoproj.io/sync-wave: "6"
+    haproxy.router.openshift.io/timeout: 300s
+spec:
+  host: litellm.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
+  to:
+    kind: Service
+    name: litellm-gateway-istio
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

@@ -1,0 +1,32 @@
+# RateLimitPolicy for LiteLLM /chat/completions endpoint.
+# Limits each API key to 20 requests per minute on the chat completions endpoint.
+apiVersion: kuadrant.io/v1
+kind: RateLimitPolicy
+metadata:
+  name: litellm-chat-ratelimit
+  annotations:
+    argocd.argoproj.io/sync-wave: "7"
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: litellm-route
+  limits:
+    chat-completions-per-key:
+      conditions:
+        - operator: matches
+          selector: request.path
+          value: /chat/completions
+      counters:
+        - expression: request.headers["authorization"]
+      rates:
+        - limit: 20
+          window: 1m
+    chat-completions-global:
+      conditions:
+        - operator: matches
+          selector: request.path
+          value: /chat/completions
+      rates:
+        - limit: 100
+          window: 1m

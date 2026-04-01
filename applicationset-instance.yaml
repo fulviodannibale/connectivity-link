@@ -68,6 +68,12 @@ spec:
             path: litemaas
             sync_wave: "6"
             app_type: plain
+          # OpenShift MCP Server: Gateway + HTTPRoute + RateLimitPolicy for LiteLLM (MaaS)
+          - name: openshift-mcp-server
+            namespace: openshift-lightspeed
+            path: openshift-mcp-server
+            sync_wave: "7"
+            app_type: kustomize
   template:
     metadata:
       name: '{{.name}}'
@@ -102,6 +108,11 @@ spec:
           namespace: neuralbank-stack
           name: neuralbank-gateway-istio
           jsonPointers: ["/spec", "/status", "/metadata/annotations", "/metadata/labels", "/metadata/ownerReferences", "/metadata/creationTimestamp", "/metadata/resourceVersion", "/metadata/uid"]
+        - group: ""
+          kind: Service
+          namespace: openshift-lightspeed
+          name: litellm-gateway-istio
+          jsonPointers: ["/spec", "/status", "/metadata/annotations", "/metadata/labels", "/metadata/ownerReferences", "/metadata/creationTimestamp", "/metadata/resourceVersion", "/metadata/uid"]
         # Gateway: ignore status and annotations (Istio adds status, etc.)
         - group: gateway.networking.k8s.io
           kind: Gateway
@@ -114,6 +125,10 @@ spec:
         - group: gateway.networking.k8s.io
           kind: Gateway
           namespace: neuralbank-stack
+          jsonPointers: ["/status", "/metadata/annotations"]
+        - group: gateway.networking.k8s.io
+          kind: Gateway
+          namespace: openshift-lightspeed
           jsonPointers: ["/status", "/metadata/annotations"]
         # KeycloakRealmImport: operator clears passwords and mutates realm spec after apply
         - group: k8s.keycloak.org
@@ -610,4 +625,87 @@ spec:
           prune: true
         syncOptions:
           - CreateNamespace=true
+          - RespectIgnoreDifferences=true
+---
+# OpenShift MCP Server: Helm chart from maximilianoPizarro.github.io/openshift-mcp-server
+# LiteLLM configured to proxy MaaS llama-scout-17b endpoint.
+# API key secret applied manually (not in git).
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: openshift-mcp-server
+  namespace: openshift-gitops
+spec:
+  goTemplate: true
+  generators:
+    - list:
+        elements:
+          - name: openshift-mcp-server
+            namespace: openshift-lightspeed
+            chartVersion: "0.1.0-alpha"
+            clusterDomain: cluster-slwwf.slwwf.sandbox2751.opentlc.com
+  template:
+    metadata:
+      name: "{{.name}}"
+      labels:
+        app.kubernetes.io/managed-by: argocd
+        argocd.argoproj.io/application-set-name: openshift-mcp-server
+    spec:
+      project: default
+      sources:
+        - repoURL: https://maximilianopizarro.github.io/openshift-mcp-server
+          chart: openshift-mcp-server
+          targetRevision: "{{.chartVersion}}"
+          helm:
+            releaseName: openshift-mcp-server
+            values: |
+              namespace: {{.namespace}}
+              litellm:
+                enabled: true
+                masterKey: "sk-openshift-mcp-1234"
+                model:
+                  name: llama-scout-17b
+                  modelId: llama-scout-17b
+                  apiBase: "https://litellm-prod.apps.maas.redhatworkshops.io/v1"
+                  apiKey: "from-secret"
+                postgres:
+                  enabled: true
+                route:
+                  enabled: false
+              inspector:
+                enabled: true
+                route:
+                  enabled: true
+              kubernetesMcp:
+                enabled: true
+                route:
+                  enabled: true
+              serviceAccount:
+                create: true
+                scope: cluster
+                clusterRole: cluster-admin
+              olsConfig:
+                enabled: false
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{.namespace}}"
+      ignoreDifferences:
+        - group: ""
+          kind: Namespace
+          jsonPointers: ["/metadata/labels", "/metadata/annotations"]
+        - group: ""
+          kind: Service
+          jsonPointers: ["/spec/clusterIP", "/spec/clusterIPs"]
+        - group: apps
+          kind: Deployment
+          jqPathExpressions:
+            - .spec.template.spec.containers
+          jsonPointers: ["/spec/template/metadata/annotations", "/metadata/annotations"]
+      syncPolicy:
+        automated:
+          selfHeal: true
+          prune: true
+        syncOptions:
+          - CreateNamespace=true
+          - SkipDryRunOnMissingResource=true
           - RespectIgnoreDifferences=true
