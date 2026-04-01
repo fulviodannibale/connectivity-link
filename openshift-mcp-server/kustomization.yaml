@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: openshift-lightspeed
 
 resources:
+  - olsconfig.yaml
   - gateway.yaml
   - litellm-route.yaml
   - litellm-httproute.yaml
