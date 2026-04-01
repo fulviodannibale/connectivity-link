@@ -21,7 +21,6 @@ patches:
   - target:
       kind: Route
       name: grafana-nfl-wallet-service
-      namespace: openshift-cluster-observability-operator
     patch: |-
       - op: replace
         path: /spec/host
