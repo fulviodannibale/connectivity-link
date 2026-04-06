@@ -59,8 +59,8 @@ spec:
             path: rhbk
             sync_wave: "2"
             app_type: kustomize
-            keycloak_host: rhbk.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
-            app_host: neuralbank.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
+            keycloak_host: rhbk.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+            app_host: neuralbank.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
           # DevSpaces (will be handled by separate ApplicationSet)
           # LiteMaaS (cluster domain in litemaas/cluster-config.env; run update-cluster-domain.sh to set)
           - name: litemaas
@@ -82,7 +82,7 @@ spec:
     spec:
       project: default
       source:
-        repoURL: 'https://gitlab.com/hodrigohamalho/connectivity-link.git'
+        repoURL: 'https://gitlab.com/maximilianoPizarro/connectivity-link.git'
         targetRevision: main
         path: '{{.path}}'
       destination:
@@ -183,7 +183,7 @@ spec:
     spec:
       project: default
       source:
-        repoURL: 'https://gitlab.com/hodrigohamalho/connectivity-link.git'
+        repoURL: 'https://gitlab.com/maximilianoPizarro/connectivity-link.git'
         targetRevision: main
         path: '{{.path}}'
       destination:
@@ -236,7 +236,7 @@ spec:
     spec:
       project: default
       source:
-        repoURL: 'https://gitlab.com/hodrigohamalho/connectivity-link.git'
+        repoURL: 'https://gitlab.com/maximilianoPizarro/connectivity-link.git'
         targetRevision: main
         path: '{{.path}}'
         directory:
@@ -279,7 +279,7 @@ spec:
     spec:
       project: default
       source:
-        repoURL: 'https://gitlab.com/hodrigohamalho/connectivity-link.git'
+        repoURL: 'https://gitlab.com/maximilianoPizarro/connectivity-link.git'
         targetRevision: main
         helm:
           valueFiles:
@@ -315,8 +315,8 @@ spec:
             namespace: neuralbank-stack
             path: neuralbank-stack
             sync_wave: "5"
-            keycloak_host: rhbk.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
-            app_host: neuralbank.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
+            keycloak_host: rhbk.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+            app_host: neuralbank.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
   template:
     metadata:
       name: '{{.name}}'
@@ -325,7 +325,7 @@ spec:
     spec:
       project: default
       source:
-        repoURL: 'https://gitlab.com/hodrigohamalho/connectivity-link.git'
+        repoURL: 'https://gitlab.com/maximilianoPizarro/connectivity-link.git'
         targetRevision: main
         helm:
           valueFiles:
@@ -365,7 +365,7 @@ spec:
     spec:
       project: default
       source:
-        repoURL: 'https://gitlab.com/hodrigohamalho/connectivity-link.git'
+        repoURL: 'https://gitlab.com/maximilianoPizarro/connectivity-link.git'
         targetRevision: main
         path: '{{.path}}'
       destination:
@@ -390,7 +390,7 @@ spec:
           kind: KubernetesImagePuller
           jsonPointers: ["/spec"]
 ---
-# NFL Wallet - multi-environment (cluster domain: cluster-slwwf.slwwf.sandbox2751.opentlc.com)
+# NFL Wallet - multi-environment (cluster domain: cluster-6tx4w.6tx4w.sandbox5380.opentlc.com)
 # Chart versions: dev/test → 0.1.3 (RHBK biometric login, NeuroFace)
 #                 prod     → 0.1.1 (sin biometría ni login)
 apiVersion: argoproj.io/v1alpha1
@@ -408,17 +408,17 @@ spec:
             namespace: nfl-wallet-dev
             overlay: dev
             chartVersion: "0.1.3"
-            clusterDomain: cluster-slwwf.slwwf.sandbox2751.opentlc.com
+            clusterDomain: cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
           - appName: nfl-wallet
             namespace: nfl-wallet-test
             overlay: test
             chartVersion: "0.1.1"
-            clusterDomain: cluster-slwwf.slwwf.sandbox2751.opentlc.com
+            clusterDomain: cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
           - appName: nfl-wallet
             namespace: nfl-wallet-prod
             overlay: prod
             chartVersion: "0.1.1"
-            clusterDomain: cluster-slwwf.slwwf.sandbox2751.opentlc.com
+            clusterDomain: cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
   template:
     metadata:
       name: "{{.appName}}-{{.namespace}}"
@@ -516,7 +516,7 @@ spec:
               rhbk-neuroface:
                 enabled: false
               {{ end }}
-        - repoURL: https://gitlab.com/hodrigohamalho/connectivity-link.git
+        - repoURL: https://gitlab.com/maximilianoPizarro/connectivity-link.git
           targetRevision: main
           path: nfl-wallet/overlays/{{.overlay}}
       destination:
@@ -592,7 +592,7 @@ spec:
         elements:
           - name: nfl-wallet-observability
             namespace: openshift-cluster-observability-operator
-            clusterDomain: cluster-slwwf.slwwf.sandbox2751.opentlc.com
+            clusterDomain: cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
   template:
     metadata:
       name: "{{name}}"
@@ -603,7 +603,7 @@ spec:
     spec:
       project: default
       source:
-        repoURL: https://gitlab.com/hodrigohamalho/connectivity-link.git
+        repoURL: https://gitlab.com/maximilianoPizarro/connectivity-link.git
         targetRevision: main
         path: nfl-wallet-observability
       destination:
@@ -643,7 +643,7 @@ spec:
           - name: openshift-mcp-server-helm
             namespace: openshift-lightspeed
             chartVersion: "0.1.0-alpha"
-            clusterDomain: cluster-slwwf.slwwf.sandbox2751.opentlc.com
+            clusterDomain: cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
   template:
     metadata:
       name: "{{.name}}"

@@ -2,7 +2,7 @@
 
 Grafana Operator, dashboard, and datasource for NFL Wallet (dev, test, prod), from [nfl-wallet-gitops/observability](https://github.com/maximilianoPizarro/nfl-wallet-gitops/tree/main/observability).
 
-The Grafana Route host is overridden with the connectivity-link cluster domain (`cluster-slwwf.slwwf.sandbox2751.opentlc.com`).
+The Grafana Route host is overridden with the connectivity-link cluster domain (`cluster-6tx4w.6tx4w.sandbox5380.opentlc.com`).
 
 ## Deployment
 
@@ -28,7 +28,7 @@ To change the cluster domain, edit the patch in `kustomization.yaml` (Route `/sp
    ```
 4. **Generate traffic** – Send requests to the gateways so metrics exist:
    ```bash
-   curl -H "X-Api-Key: nfl-wallet-customers-key" https://nfl-wallet-test.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com/api-customers/Customers
-   curl -H "X-Api-Key: nfl-wallet-customers-key" https://nfl-wallet-prod.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com/api-customers/Customers
+   curl -H "X-Api-Key: nfl-wallet-customers-key" https://nfl-wallet-test.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-customers/Customers
+   curl -H "X-Api-Key: nfl-wallet-customers-key" https://nfl-wallet-prod.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-customers/Customers
    ```
 5. **Check metric names in Grafana Explore** – Run `istio_requests_total` or `istio_requests_total{reporter=~"source|destination"}` to confirm metrics exist and inspect labels (`destination_workload_namespace`, `destination_service_namespace`).
