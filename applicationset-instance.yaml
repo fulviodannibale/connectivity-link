@@ -777,13 +777,13 @@ spec:
                 autoImport:
                   enabled: true
                   urls:
-                    - https://raw.githubusercontent.com/maximilianoPizarro/n8n-helm-chart/main/workflows/workflow-pod-monitor-mcp-agent.json
-                    - https://raw.githubusercontent.com/maximilianoPizarro/n8n-helm-chart/main/workflows/workflow-pod-monitor-mcp-granite.json
-                    - https://raw.githubusercontent.com/maximilianoPizarro/n8n-helm-chart/main/workflows/workflow-deployment-rollout-status.json
-                    - https://raw.githubusercontent.com/maximilianoPizarro/n8n-helm-chart/main/workflows/workflow-resource-quota-monitor.json
-                    - https://raw.githubusercontent.com/maximilianoPizarro/n8n-helm-chart/main/workflows/workflow-security-audit.json
-                    - https://raw.githubusercontent.com/maximilianoPizarro/n8n-helm-chart/main/workflows/workflow-route-tls-expiry.json
-                    - https://raw.githubusercontent.com/maximilianoPizarro/n8n-helm-chart/main/workflows/workflow-event-anomaly-detector.json
+                    - https://gitlab.com/maximilianoPizarro/connectivity-link/-/raw/main/n8n/workflows/workflow-pod-monitor-mcp-agent.json
+                    - https://gitlab.com/maximilianoPizarro/connectivity-link/-/raw/main/n8n/workflows/workflow-pod-monitor-mcp-granite.json
+                    - https://gitlab.com/maximilianoPizarro/connectivity-link/-/raw/main/n8n/workflows/workflow-deployment-rollout-status.json
+                    - https://gitlab.com/maximilianoPizarro/connectivity-link/-/raw/main/n8n/workflows/workflow-resource-quota-monitor.json
+                    - https://gitlab.com/maximilianoPizarro/connectivity-link/-/raw/main/n8n/workflows/workflow-security-audit.json
+                    - https://gitlab.com/maximilianoPizarro/connectivity-link/-/raw/main/n8n/workflows/workflow-route-tls-expiry.json
+                    - https://gitlab.com/maximilianoPizarro/connectivity-link/-/raw/main/n8n/workflows/workflow-event-anomaly-detector.json
       destination:
         server: https://kubernetes.default.svc
         namespace: "{{.namespace}}"
