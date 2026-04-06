@@ -700,7 +700,11 @@ spec:
           kind: Deployment
           jqPathExpressions:
             - .spec.template.spec.containers
-          jsonPointers: ["/spec/template/metadata/annotations", "/metadata/annotations"]
+          jsonPointers:
+            - /spec/template/metadata/annotations
+            - /spec/template/metadata/labels
+            - /metadata/annotations
+            - /metadata/labels
       syncPolicy:
         automated:
           selfHeal: true
@@ -800,10 +804,18 @@ spec:
           jsonPointers: ["/spec/clusterIP", "/spec/clusterIPs"]
         - group: apps
           kind: Deployment
-          jsonPointers: ["/spec/template/metadata/annotations", "/metadata/annotations"]
+          jsonPointers:
+            - /spec/template/metadata/annotations
+            - /spec/template/metadata/labels
+            - /metadata/annotations
+            - /metadata/labels
         - group: apps
           kind: StatefulSet
-          jsonPointers: ["/spec/template/metadata/annotations", "/metadata/annotations"]
+          jsonPointers:
+            - /spec/template/metadata/annotations
+            - /spec/template/metadata/labels
+            - /metadata/annotations
+            - /metadata/labels
         - group: policy
           kind: PodDisruptionBudget
           jsonPointers: ["/spec"]
