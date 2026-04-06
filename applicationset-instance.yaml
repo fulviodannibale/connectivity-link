@@ -686,6 +686,9 @@ spec:
                 clusterRole: cluster-admin
               olsConfig:
                 enabled: false
+        - repoURL: https://gitlab.com/maximilianoPizarro/connectivity-link.git
+          targetRevision: main
+          path: openshift-mcp-server/overlays
       destination:
         server: https://kubernetes.default.svc
         namespace: "{{.namespace}}"

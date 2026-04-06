@@ -11,7 +11,7 @@ spec:
     providers:
       - name: litellm
         type: openai
-        url: "http://openshift-mcp-server-litellm.openshift-lightspeed.svc.cluster.local:4000/v1"
+        url: "http://tool-choice-proxy.openshift-lightspeed.svc.cluster.local:4001/v1"
         credentialsSecretRef:
           name: llm-credentials
         models:

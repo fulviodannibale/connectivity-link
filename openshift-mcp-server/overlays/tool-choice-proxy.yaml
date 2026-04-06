@@ -1,0 +1,192 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tool-choice-proxy
+  namespace: openshift-lightspeed
+  labels:
+    app.kubernetes.io/component: tool-choice-proxy
+    app.kubernetes.io/part-of: openshift-mcp-server
+data:
+  proxy.py: |
+    """Streaming reverse proxy that injects tool_choice='required'.
+
+    DeepSeek-R1-Distill models only produce structured tool_calls when
+    tool_choice is explicitly set to 'required'. OLS (v1.0.10) sends
+    tool_choice=None via LangChain bind_tools(). This proxy sits between
+    OLS and LiteLLM, adding the missing parameter only when tools are
+    present AND tool_choice is not already set (OLS sends tool_choice='none'
+    on final rounds to get text-only responses).
+
+    Uses http.client for streaming support so SSE chunks flow through
+    to the OLS LangChain consumer without buffering.
+    """
+
+    import http.server
+    import http.client
+    import json
+    import os
+    import sys
+    from urllib.parse import urlparse
+
+    UPSTREAM = os.environ.get(
+        "UPSTREAM_URL",
+        "http://openshift-mcp-server-litellm.openshift-lightspeed.svc.cluster.local:4000",
+    )
+    PORT = int(os.environ.get("PROXY_PORT", "4001"))
+    _parsed = urlparse(UPSTREAM)
+    UPSTREAM_HOST = _parsed.hostname
+    UPSTREAM_PORT = _parsed.port or 80
+
+
+    class ProxyHandler(http.server.BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def _proxy(self):
+            content_length = int(self.headers.get("Content-Length", 0))
+            body = self.rfile.read(content_length) if content_length else b""
+
+            if self.path == "/v1/chat/completions" and body:
+                try:
+                    data = json.loads(body)
+                    if data.get("tools") and not data.get("tool_choice"):
+                        data["tool_choice"] = "required"
+                        sys.stderr.write("[proxy] injected tool_choice=required\n")
+                    body = json.dumps(data).encode()
+                except (json.JSONDecodeError, KeyError):
+                    pass
+
+            conn = http.client.HTTPConnection(UPSTREAM_HOST, UPSTREAM_PORT, timeout=120)
+            fwd_headers = {
+                k: v for k, v in self.headers.items()
+                if k.lower() not in ("host",)
+            }
+            fwd_headers["Content-Length"] = str(len(body))
+            fwd_headers["Host"] = f"{UPSTREAM_HOST}:{UPSTREAM_PORT}"
+
+            try:
+                conn.request(self.command, self.path, body=body, headers=fwd_headers)
+                resp = conn.getresponse()
+
+                self.send_response(resp.status)
+                is_chunked = resp.getheader("Transfer-Encoding", "").lower() == "chunked"
+                for hdr, val in resp.getheaders():
+                    hl = hdr.lower()
+                    if hl in ("transfer-encoding",) and is_chunked:
+                        self.send_header("Transfer-Encoding", "chunked")
+                    elif hl not in ("connection", "keep-alive"):
+                        self.send_header(hdr, val)
+                self.end_headers()
+
+                if is_chunked:
+                    while True:
+                        chunk = resp.read(4096)
+                        if not chunk:
+                            break
+                        self.wfile.write(b"%x\r\n%s\r\n" % (len(chunk), chunk))
+                        self.wfile.flush()
+                    self.wfile.write(b"0\r\n\r\n")
+                    self.wfile.flush()
+                else:
+                    data_out = resp.read()
+                    self.wfile.write(data_out)
+                    self.wfile.flush()
+            except Exception as e:
+                sys.stderr.write(f"[proxy] upstream error: {e}\n")
+                self.send_error(502, str(e))
+            finally:
+                conn.close()
+
+        do_GET = _proxy
+        do_POST = _proxy
+        do_PUT = _proxy
+        do_DELETE = _proxy
+        do_PATCH = _proxy
+
+        def log_message(self, fmt, *args):
+            if "/health" not in (args[0] if args else ""):
+                sys.stderr.write(f"[proxy] {args}\n")
+
+
+    if __name__ == "__main__":
+        print(f"tool-choice-proxy listening on :{PORT}, upstream={UPSTREAM}", flush=True)
+        server = http.server.HTTPServer(("0.0.0.0", PORT), ProxyHandler)
+        server.serve_forever()
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tool-choice-proxy
+  namespace: openshift-lightspeed
+  labels:
+    app.kubernetes.io/component: tool-choice-proxy
+    app.kubernetes.io/part-of: openshift-mcp-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tool-choice-proxy
+  template:
+    metadata:
+      labels:
+        app: tool-choice-proxy
+        app.kubernetes.io/component: tool-choice-proxy
+        app.kubernetes.io/part-of: openshift-mcp-server
+    spec:
+      containers:
+        - name: proxy
+          image: registry.access.redhat.com/ubi9/python-311:latest
+          command: ["python3", "/opt/proxy/proxy.py"]
+          ports:
+            - containerPort: 4001
+              protocol: TCP
+          env:
+            - name: UPSTREAM_URL
+              value: "http://openshift-mcp-server-litellm.openshift-lightspeed.svc.cluster.local:4000"
+            - name: PROXY_PORT
+              value: "4001"
+          volumeMounts:
+            - name: proxy-script
+              mountPath: /opt/proxy
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          readinessProbe:
+            tcpSocket:
+              port: 4001
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 4001
+            initialDelaySeconds: 5
+            periodSeconds: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+            runAsNonRoot: true
+      volumes:
+        - name: proxy-script
+          configMap:
+            name: tool-choice-proxy
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tool-choice-proxy
+  namespace: openshift-lightspeed
+  labels:
+    app.kubernetes.io/component: tool-choice-proxy
+    app.kubernetes.io/part-of: openshift-mcp-server
+spec:
+  selector:
+    app: tool-choice-proxy
+  ports:
+    - port: 4001
+      targetPort: 4001
+      protocol: TCP
+  type: ClusterIP
