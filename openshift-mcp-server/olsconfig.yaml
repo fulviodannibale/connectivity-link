@@ -16,9 +16,6 @@ spec:
           name: llm-credentials
         models:
           - name: deepseek-r1-distill-qwen-14b
-            contextWindowSize: 32768
-            parameters:
-              maxTokensForResponse: 2048
   ols:
     defaultProvider: litellm
     defaultModel: deepseek-r1-distill-qwen-14b
@@ -32,8 +29,8 @@ spec:
       from memory or documentation. ALWAYS invoke a tool first, then analyze the result
       and provide a clear, concise summary to the user.
     toolFilteringConfig:
-      topK: 10
-      threshold: 0.2
+      topK: 5
+      threshold: 0.3
     deployment:
       replicas: 1
   mcpServers:
