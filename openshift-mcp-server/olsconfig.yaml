@@ -11,15 +11,15 @@ spec:
     providers:
       - name: litellm
         type: openai
-        url: "http://tool-choice-proxy.openshift-lightspeed.svc.cluster.local:4001/v1"
+        url: "http://openshift-mcp-server-litellm.openshift-lightspeed.svc.cluster.local:4000/v1"
         credentialsSecretRef:
           name: llm-credentials
         models:
-          - name: deepseek-r1-distill-qwen-14b
+          - name: llama-scout-17b
   ols:
     defaultProvider: litellm
-    defaultModel: deepseek-r1-distill-qwen-14b
-    logLevel: INFO
+    defaultModel: llama-scout-17b
+    logLevel: DEBUG
     querySystemPrompt: |
       You are OpenShift Lightspeed. IMPORTANT: You have NO internal knowledge of
       this cluster's live state. You cannot know which pods, deployments, nodes,
@@ -28,9 +28,6 @@ spec:
       When asked about any live resource: call the correct MCP tool, wait for the
       real result, then summarize what the tool returned. Answering from memory
       or describing CLI commands is always wrong - the data would be fabricated.
-    toolFilteringConfig:
-      topK: 5
-      threshold: 0.3
     deployment:
       replicas: 1
   mcpServers:

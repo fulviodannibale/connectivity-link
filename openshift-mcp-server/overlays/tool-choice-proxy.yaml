@@ -25,17 +25,19 @@ data:
     import http.client
     import json
     import os
+    import ssl
     import sys
     from urllib.parse import urlparse
 
     UPSTREAM = os.environ.get(
         "UPSTREAM_URL",
-        "http://openshift-mcp-server-litellm.openshift-lightspeed.svc.cluster.local:4000",
+        "https://litellm-prod.apps.maas.redhatworkshops.io",
     )
     PORT = int(os.environ.get("PROXY_PORT", "4001"))
     _parsed = urlparse(UPSTREAM)
     UPSTREAM_HOST = _parsed.hostname
-    UPSTREAM_PORT = _parsed.port or 80
+    UPSTREAM_PORT = _parsed.port or (443 if _parsed.scheme == "https" else 80)
+    UPSTREAM_TLS = _parsed.scheme == "https"
 
 
     class ProxyHandler(http.server.BaseHTTPRequestHandler):
@@ -55,13 +57,22 @@ data:
                 except (json.JSONDecodeError, KeyError):
                     pass
 
-            conn = http.client.HTTPConnection(UPSTREAM_HOST, UPSTREAM_PORT, timeout=120)
+            if UPSTREAM_TLS:
+                ctx = ssl.create_default_context()
+                conn = http.client.HTTPSConnection(
+                    UPSTREAM_HOST, UPSTREAM_PORT, timeout=120, context=ctx
+                )
+            else:
+                conn = http.client.HTTPConnection(
+                    UPSTREAM_HOST, UPSTREAM_PORT, timeout=120
+                )
+
             fwd_headers = {
                 k: v for k, v in self.headers.items()
                 if k.lower() not in ("host",)
             }
             fwd_headers["Content-Length"] = str(len(body))
-            fwd_headers["Host"] = f"{UPSTREAM_HOST}:{UPSTREAM_PORT}"
+            fwd_headers["Host"] = UPSTREAM_HOST
 
             try:
                 conn.request(self.command, self.path, body=body, headers=fwd_headers)

@@ -628,7 +628,7 @@ spec:
           - RespectIgnoreDifferences=true
 ---
 # OpenShift MCP Server: Helm chart from maximilianoPizarro.github.io/openshift-mcp-server
-# LiteLLM configured to proxy MaaS deepseek-r1-distill-qwen-14b endpoint.
+# LiteLLM configured to proxy MaaS llama-scout-17b endpoint.
 # API key secret applied manually (not in git).
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
@@ -664,8 +664,8 @@ spec:
                 enabled: true
                 masterKey: "sk-openshift-mcp-1234"
                 model:
-                  name: deepseek-r1-distill-qwen-14b
-                  modelId: deepseek-r1-distill-qwen-14b
+                  name: llama-scout-17b
+                  modelId: llama-scout-17b
                   apiBase: "https://litellm-prod.apps.maas.redhatworkshops.io/v1"
                   apiKey: "from-secret"
                 postgres:
