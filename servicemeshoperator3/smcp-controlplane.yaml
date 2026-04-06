@@ -18,6 +18,8 @@ spec:
       enableTracing: true
       trustDomain: cluster.local
       defaultProviders:
+        metrics:
+          - prometheus
         tracing:
           - otel-tracing
       extensionProviders:

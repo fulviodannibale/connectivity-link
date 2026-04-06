@@ -1,13 +1,15 @@
-# Telemetry CR enables tracing with the otel-tracing provider.
-# meshConfig defines the provider; this resource enables it with explicit sampling.
-# Without this, tracing may not send spans (randomSamplingPercentage defaults to 0%).
-# Applies to sidecars (dev) and workloads using default provider.
+# Telemetry CR enables metrics (Prometheus) and tracing (OpenTelemetry).
+# metrics.prometheus enables the istio_requests_total metric needed by Kiali.
+# tracing.otel-tracing sends spans to the OTel collector.
 apiVersion: telemetry.istio.io/v1
 kind: Telemetry
 metadata:
   name: mesh-default
   namespace: istio-system
 spec:
+  metrics:
+    - providers:
+        - name: prometheus
   tracing:
     - providers:
         - name: otel-tracing

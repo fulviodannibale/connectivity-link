@@ -9,7 +9,7 @@ description: Zero Trust Architecture: Automate the installation with OpenShift G
 <img src="https://img.shields.io/badge/openshift-%23121011.svg?style=for-the-badge&logo=redhat&logoColor=dark" alt="OpenSHift" style="margin: 0 0.25rem;">
 <img src="https://img.shields.io/badge/argocd-0077B5?style=for-the-badge&logo=argo" alt="kubernetes" style="margin: 0 0.25rem;">
 <img src="https://img.shields.io/badge/helm-0db7ed?style=for-the-badge&logo=helm&logoColor=white" alt="Helm" style="margin: 0 0.25rem;">
-<a href="https://gitlab.com/maximilianoPizarro/connectivity-link"><img src="https://img.shields.io/badge/gitlab-%23121011.svg?style=for-the-badge&logo=linkedin&logoColor=black" alt="gitlab" style="margin: 0 0.25rem;" /></a>
+<a href="https://gitlab.com/hodrigohamalho/connectivity-link"><img src="https://img.shields.io/badge/gitlab-%23121011.svg?style=for-the-badge&logo=linkedin&logoColor=black" alt="gitlab" style="margin: 0 0.25rem;" /></a>
 <a href="https://www.linkedin.com/in/maximiliano-gregorio-pizarro-consultor-it"><img src="https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" alt="linkedin" style="margin: 0 0.25rem;" /></a>
 </div>
 
@@ -82,12 +82,12 @@ The architecture follows a **consolidated ApplicationSet approach** where all in
 - **OpenShift version**: **4.20+** (this demo and manifests are validated against this version)
 - **Python**: **3.11+** (required for Ansible Core and collection dependencies)
 - **OpenShift CLI (`oc`)**: Installed and logged in to the target cluster (`oc version`, `oc whoami`)
-- **Ansible**: **Ansible Core** plus collections `kubernetes.core` and `community.kubernetes` (see [README-INSTALL.md](https://gitlab.com/maximilianoPizarro/connectivity-link/blob/main/README-INSTALL.md))
+- **Ansible**: **Ansible Core** plus collections `kubernetes.core` and `community.kubernetes` (see [README-INSTALL.md](https://gitlab.com/hodrigohamalho/connectivity-link/blob/main/README-INSTALL.md))
 - **Permissions**: **cluster-admin** privileges are required to install the GitOps operator, create namespaces, and let ArgoCD manage cluster resources
 
 ## 🔧 Configuration: Pre-configure DNS with ApplicationSets
 
-**⚠️ Important**: This repository contains demo cluster domain references (`apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com`) that must be updated to match your OpenShift cluster's base domain before deployment.
+**⚠️ Important**: This repository contains demo cluster domain references (`apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com`) that must be updated to match your OpenShift cluster's base domain before deployment.
 
 Instead of manually updating cluster domain references, you can pre-configure the DNS hostnames directly in the ApplicationSet definitions. This approach uses **Kustomize patches** and **Helm parameters** to dynamically inject your cluster domain values at deployment time.
 
@@ -112,7 +112,7 @@ The script will:
 
 ### Manual Domain Update
 
-If you prefer to update manually, search and replace `apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com` with your cluster's base domain in the following locations:
+If you prefer to update manually, search and replace `apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com` with your cluster's base domain in the following locations:
 
 - `neuralbank-stack/values.yaml` - Keycloak and application URLs
 - `rhcl-operator/` - OIDC policies and route configurations
@@ -170,7 +170,7 @@ spec:
     spec:
       project: default
       source:
-        repoURL: 'https://gitlab.com/maximilianoPizarro/connectivity-link.git'
+        repoURL: 'https://gitlab.com/hodrigohamalho/connectivity-link.git'
         targetRevision: main
         path: '{{.path}}'
       destination:
@@ -205,7 +205,7 @@ spec:
     spec:
       project: default
       source:
-        repoURL: 'https://gitlab.com/maximilianoPizarro/connectivity-link.git'
+        repoURL: 'https://gitlab.com/hodrigohamalho/connectivity-link.git'
         targetRevision: main
         path: '{{.path}}'
         kustomize:
@@ -294,7 +294,7 @@ spec:
     spec:
       project: default
       source:
-        repoURL: 'https://gitlab.com/maximilianoPizarro/connectivity-link.git'
+        repoURL: 'https://gitlab.com/hodrigohamalho/connectivity-link.git'
         targetRevision: main
         path: '{{.path}}'
         helm:
@@ -379,7 +379,7 @@ spec:
 
 Use the **`install.sh`** script: it updates all cluster domain references and then runs the Ansible playbook.
 
-**Prerequisites:** Python 3.11+, OpenShift CLI (`oc`), Ansible Core and collections (see [README-INSTALL.md](https://gitlab.com/maximilianoPizarro/connectivity-link/blob/main/README-INSTALL.md)).
+**Prerequisites:** Python 3.11+, OpenShift CLI (`oc`), Ansible Core and collections (see [README-INSTALL.md](https://gitlab.com/hodrigohamalho/connectivity-link/blob/main/README-INSTALL.md)).
 
 **Run the installation:**
 ```bash
@@ -803,7 +803,7 @@ If you found this guide helpful, please share it with your network! Help others 
   <a href="https://www.linkedin.com/in/maximiliano-gregorio-pizarro-consultor-it" target="_blank" rel="noopener noreferrer" style="display: inline-block; margin: 0 0.5rem; text-decoration: none;">
     <img src="https://img.shields.io/badge/LinkedIn-Maximiliano%20Pizarro-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn Profile" style="margin: 0.25rem;">
   </a>
-  <a href="https://gitlab.com/maximilianoPizarro/connectivity-link" target="_blank" rel="noopener noreferrer" style="display: inline-block; margin: 0 0.5rem; text-decoration: none;">
+  <a href="https://gitlab.com/hodrigohamalho/connectivity-link" target="_blank" rel="noopener noreferrer" style="display: inline-block; margin: 0 0.5rem; text-decoration: none;">
     <img src="https://img.shields.io/badge/gitlab-Repository-181717?style=for-the-badge&logo=gitlab&logoColor=white" alt="gitlab Repository" style="margin: 0.25rem;">
   </a>
 </div>

@@ -59,8 +59,8 @@ spec:
             path: rhbk
             sync_wave: "2"
             app_type: kustomize
-            keycloak_host: rhbk.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
-            app_host: neuralbank.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+            keycloak_host: rhbk.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
+            app_host: neuralbank.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
           # DevSpaces (will be handled by separate ApplicationSet)
           # LiteMaaS (cluster domain in litemaas/cluster-config.env; run update-cluster-domain.sh to set)
           - name: litemaas
@@ -68,6 +68,12 @@ spec:
             path: litemaas
             sync_wave: "6"
             app_type: plain
+          # OpenShift MCP Server gateway infra: Gateway + HTTPRoute + Route + RateLimitPolicy
+          - name: openshift-mcp-server-gateway
+            namespace: openshift-lightspeed
+            path: openshift-mcp-server
+            sync_wave: "8"
+            app_type: kustomize
   template:
     metadata:
       name: '{{.name}}'
@@ -76,17 +82,17 @@ spec:
     spec:
       project: default
       source:
-        repoURL: 'https://gitlab.com/maximilianoPizarro/connectivity-link.git'
+        repoURL: 'https://gitlab.com/hodrigohamalho/connectivity-link.git'
         targetRevision: main
         path: '{{.path}}'
       destination:
         server: 'https://kubernetes.default.svc'
         namespace: '{{.namespace}}'
       ignoreDifferences:
-        # OIDCPolicy: Kuadrant reorders tokenSource (authorizationHeader name/prefix, cookie)
+        # OIDCPolicy: Kuadrant reorders tokenSource and mutates spec fields
         - group: extensions.kuadrant.io
           kind: OIDCPolicy
-          jsonPointers: ["/spec/auth"]
+          jsonPointers: ["/spec"]
         # RateLimitPolicy: Kuadrant reorders limits (conditions/counters/rates) and targetRef
         - group: kuadrant.io
           kind: RateLimitPolicy
@@ -102,6 +108,11 @@ spec:
           namespace: neuralbank-stack
           name: neuralbank-gateway-istio
           jsonPointers: ["/spec", "/status", "/metadata/annotations", "/metadata/labels", "/metadata/ownerReferences", "/metadata/creationTimestamp", "/metadata/resourceVersion", "/metadata/uid"]
+        - group: ""
+          kind: Service
+          namespace: openshift-lightspeed
+          name: litellm-gateway-istio
+          jsonPointers: ["/spec", "/status", "/metadata/annotations", "/metadata/labels", "/metadata/ownerReferences", "/metadata/creationTimestamp", "/metadata/resourceVersion", "/metadata/uid"]
         # Gateway: ignore status and annotations (Istio adds status, etc.)
         - group: gateway.networking.k8s.io
           kind: Gateway
@@ -115,10 +126,31 @@ spec:
           kind: Gateway
           namespace: neuralbank-stack
           jsonPointers: ["/status", "/metadata/annotations"]
-        # KeycloakRealmImport: operator clears initialPassword after apply (avoid permanent diff)
+        - group: gateway.networking.k8s.io
+          kind: Gateway
+          namespace: openshift-lightspeed
+          jsonPointers: ["/status", "/metadata/annotations"]
+        # KeycloakRealmImport: operator clears passwords and mutates realm spec after apply
         - group: k8s.keycloak.org
           kind: KeycloakRealmImport
-          jqPathExpressions: [".spec.realm.users[].initialPassword"]
+          jsonPointers: ["/spec"]
+        # Backstage: RHDH operator mutates the CR after apply
+        - group: rhdh.redhat.com
+          kind: Backstage
+          jsonPointers: ["/spec", "/metadata/annotations"]
+        # Service rhbk-service: Keycloak operator modifies the service
+        - group: ""
+          kind: Service
+          name: rhbk-service
+          jsonPointers: ["/spec/ports", "/spec/selector", "/metadata/annotations"]
+        # UIPlugin: COO operator mutates spec after apply
+        - group: observability.openshift.io
+          kind: UIPlugin
+          jsonPointers: ["/spec", "/metadata/annotations"]
+        # Namespace: platform adds labels/annotations
+        - group: ""
+          kind: Namespace
+          jsonPointers: ["/metadata/labels", "/metadata/annotations"]
       syncPolicy:
         automated:
           selfHeal: true
@@ -151,7 +183,7 @@ spec:
     spec:
       project: default
       source:
-        repoURL: 'https://gitlab.com/maximilianoPizarro/connectivity-link.git'
+        repoURL: 'https://gitlab.com/hodrigohamalho/connectivity-link.git'
         targetRevision: main
         path: '{{.path}}'
       destination:
@@ -204,7 +236,7 @@ spec:
     spec:
       project: default
       source:
-        repoURL: 'https://gitlab.com/maximilianoPizarro/connectivity-link.git'
+        repoURL: 'https://gitlab.com/hodrigohamalho/connectivity-link.git'
         targetRevision: main
         path: '{{.path}}'
         directory:
@@ -212,6 +244,10 @@ spec:
       destination:
         server: 'https://kubernetes.default.svc'
         namespace: '{{.namespace}}'
+      ignoreDifferences:
+        - group: ""
+          kind: Namespace
+          jsonPointers: ["/metadata/labels", "/metadata/annotations"]
       syncPolicy:
         automated:
           selfHeal: true
@@ -243,7 +279,7 @@ spec:
     spec:
       project: default
       source:
-        repoURL: 'https://gitlab.com/maximilianoPizarro/connectivity-link.git'
+        repoURL: 'https://gitlab.com/hodrigohamalho/connectivity-link.git'
         targetRevision: main
         helm:
           valueFiles:
@@ -252,6 +288,10 @@ spec:
       destination:
         server: 'https://kubernetes.default.svc'
         namespace: '{{.namespace}}'
+      ignoreDifferences:
+        - group: ""
+          kind: Namespace
+          jsonPointers: ["/metadata/labels", "/metadata/annotations"]
       syncPolicy:
         automated:
           selfHeal: true
@@ -275,8 +315,8 @@ spec:
             namespace: neuralbank-stack
             path: neuralbank-stack
             sync_wave: "5"
-            keycloak_host: rhbk.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
-            app_host: neuralbank.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+            keycloak_host: rhbk.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
+            app_host: neuralbank.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
   template:
     metadata:
       name: '{{.name}}'
@@ -285,7 +325,7 @@ spec:
     spec:
       project: default
       source:
-        repoURL: 'https://gitlab.com/maximilianoPizarro/connectivity-link.git'
+        repoURL: 'https://gitlab.com/hodrigohamalho/connectivity-link.git'
         targetRevision: main
         helm:
           valueFiles:
@@ -325,7 +365,7 @@ spec:
     spec:
       project: default
       source:
-        repoURL: 'https://gitlab.com/maximilianoPizarro/connectivity-link.git'
+        repoURL: 'https://gitlab.com/hodrigohamalho/connectivity-link.git'
         targetRevision: main
         path: '{{.path}}'
       destination:
@@ -343,35 +383,45 @@ spec:
         - group: apiextensions.k8s.io
           kind: CustomResourceDefinition
           name: checlusters.org.eclipse.che
+        - group: org.eclipse.che
+          kind: CheCluster
+          jsonPointers: ["/spec"]
+        - group: che.eclipse.org
+          kind: KubernetesImagePuller
+          jsonPointers: ["/spec"]
 ---
-# NFL Wallet - multi-environment (cluster domain: cluster-6tx4w.6tx4w.sandbox5380.opentlc.com)
+# NFL Wallet - multi-environment (cluster domain: cluster-slwwf.slwwf.sandbox2751.opentlc.com)
+# Chart versions: dev/test → 0.1.3 (RHBK biometric login, NeuroFace)
+#                 prod     → 0.1.1 (sin biometría ni login)
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
   name: nfl-wallet
   namespace: openshift-gitops
 spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=zero"]
   generators:
     - list:
         elements:
           - appName: nfl-wallet
             namespace: nfl-wallet-dev
-            path: nfl-wallet-dev
             overlay: dev
-            clusterDomain: cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+            chartVersion: "0.1.3"
+            clusterDomain: cluster-slwwf.slwwf.sandbox2751.opentlc.com
           - appName: nfl-wallet
             namespace: nfl-wallet-test
-            path: nfl-wallet-test
             overlay: test
-            clusterDomain: cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+            chartVersion: "0.1.1"
+            clusterDomain: cluster-slwwf.slwwf.sandbox2751.opentlc.com
           - appName: nfl-wallet
             namespace: nfl-wallet-prod
-            path: nfl-wallet-prod
             overlay: prod
-            clusterDomain: cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+            chartVersion: "0.1.1"
+            clusterDomain: cluster-slwwf.slwwf.sandbox2751.opentlc.com
   template:
     metadata:
-      name: "{{appName}}-{{namespace}}"
+      name: "{{.appName}}-{{.namespace}}"
       annotations:
         argocd.argoproj.io/sync-wave: "8"
       labels:
@@ -382,57 +432,112 @@ spec:
     spec:
       project: default
       sources:
-        - repoURL: https://github.com/maximilianoPizarro/nfl-wallet-gitops.git
-          targetRevision: main
-          path: "{{path}}"
+        - repoURL: https://maximilianopizarro.github.io/NFL-Wallet
+          chart: nfl-wallet
+          targetRevision: "{{.chartVersion}}"
           helm:
-            valueFiles:
-              - helm-values.yaml
-            parameters:
-              - name: nfl-wallet.clusterDomain
-                value: "{{clusterDomain}}"
-              - name: nfl-wallet.gateway.route.host
-                value: "{{namespace}}.apps.{{clusterDomain}}"
-              - name: nfl-wallet.webapp.route.host
-                value: "webapp-{{namespace}}.apps.{{clusterDomain}}"
-              - name: nfl-wallet.blueGreen.hostname
-                value: "nfl-wallet-canary.apps.{{clusterDomain}}"
-              - name: nfl-wallet.gateway.route.enabled
-                value: "false"
-              - name: nfl-wallet.webapp.route.enabled
-                value: "false"
-              # Chart creates API key secrets in kuadrant-system; AuthPolicy uses allNamespaces: true to find them
-              # Disable per-API AuthPolicy (bills); use Gateway-level AuthPolicy from connectivity-link overlays
-              - name: nfl-wallet.gateway.authPolicy.bills.enabled
-                value: "false"
-              # Disable chart's Gateway-level AuthPolicy (test/prod); connectivity-link overlays provide AuthPolicy with swagger bypass
-              - name: authPolicy.enabled
-                value: "false"
-              # PodMonitor port: chart uses 15020 but metrics are on 15090 (Envoy stats)
-              - name: nfl-wallet.observability.gatewayPodMonitor.port
-                value: "15090"
-              # UIPlugin: chart creates minimal spec (fails COO); connectivity-link observability app provides full spec
-              - name: nfl-wallet.observability.uiPlugin.enabled
-                value: "false"
-        - repoURL: https://gitlab.com/maximilianoPizarro/connectivity-link.git
+            releaseName: nfl-wallet
+            values: |
+              clusterDomain: {{.clusterDomain}}
+              imageNamespace: maximilianopizarro
+              apiCustomers:
+                persistence:
+                  enabled: true
+                  size: 10Gi
+              apiBills:
+                persistence:
+                  enabled: true
+                  size: 10Gi
+              apiRaiders:
+                persistence:
+                  enabled: true
+                  size: 10Gi
+              gateway:
+                enabled: true
+                className: istio
+                route:
+                  enabled: false
+                  host: "{{.namespace}}.apps.{{.clusterDomain}}"
+                hostnames:
+                  - "{{.namespace}}.apps.{{.clusterDomain}}"
+                authPolicy:
+                  bills:
+                    enabled: false
+              webapp:
+                route:
+                  enabled: false
+                  host: "webapp-{{.namespace}}.apps.{{.clusterDomain}}"
+                {{ if eq .overlay "dev" }}
+                keycloakUrl: https://nfl-wallet-rhbk-neuroface-{{.namespace}}.apps.{{.clusterDomain}}
+                keycloakRealm: neuroface
+                keycloakClientId: nfl-wallet-app
+                {{ end }}
+              blueGreen:
+                hostname: "nfl-wallet-canary.apps.{{.clusterDomain}}"
+              {{ if eq .overlay "dev" }}
+              espn:
+                apiKey: "mi-clave-segura-123"
+              {{ end }}
+              waypoint:
+                enabled: {{ if eq .overlay "dev" }}false{{ else }}true{{ end }}
+              observability:
+                gatewayPodMonitor:
+                  port: "15090"
+                uiPlugin:
+                  enabled: false
+              {{ if eq .overlay "dev" }}
+              rhbk-neuroface:
+                enabled: true
+                biometric:
+                  cameraWidth: 640
+                  cameraHeight: 480
+                  confidenceThreshold: 30.0
+                rhbk:
+                  resources:
+                    requests:
+                      cpu: "1"
+                      memory: 1Gi
+                    limits:
+                      cpu: "4"
+                      memory: 2Gi
+                neuroface:
+                  backend:
+                    resources:
+                      requests:
+                        cpu: "1"
+                        memory: 512Mi
+                      limits:
+                        cpu: "4"
+                        memory: 2Gi
+                route:
+                  enabled: true
+                  host: nfl-wallet-rhbk-neuroface-{{.namespace}}.apps.{{.clusterDomain}}
+              {{ else }}
+              rhbk-neuroface:
+                enabled: false
+              {{ end }}
+        - repoURL: https://gitlab.com/hodrigohamalho/connectivity-link.git
           targetRevision: main
-          path: nfl-wallet/overlays/{{overlay}}
+          path: nfl-wallet/overlays/{{.overlay}}
       destination:
         server: https://kubernetes.default.svc
-        namespace: "{{namespace}}"
+        namespace: "{{.namespace}}"
       ignoreDifferences:
         - group: route.openshift.io
           kind: Route
+          jqPathExpressions:
+            - .status
           jsonPointers:
-            - /status
             - /metadata/resourceVersion
         - group: apps
           kind: Deployment
+          jqPathExpressions:
+            - .status
           jsonPointers:
             - /spec/template/metadata/annotations
+            - /spec/template/spec/containers
             - /metadata/annotations
             - /metadata/resourceVersion
-            - /status
         - group: ""
           kind: Service
           jsonPointers:
@@ -450,19 +555,19 @@ spec:
           kind: Gateway
           jsonPointers:
             - /status
+            - /metadata/annotations
         - group: gateway.networking.k8s.io
           kind: HTTPRoute
-          jsonPointers:
-            - /status
+          jqPathExpressions:
+            - .status
         - group: networking.kuadrant.io
           kind: HTTPRoute
-          jsonPointers:
-            - /status
+          jqPathExpressions:
+            - .status
         - group: kuadrant.io
           kind: AuthPolicy
-          jsonPointers:
-            - /status
-        # PodMonitor: chart uses port 15020; metrics are on 15090. Ignore so manual patch persists.
+          jqPathExpressions:
+            - .status
         - group: monitoring.rhobs
           kind: PodMonitor
           jsonPointers:
@@ -487,7 +592,7 @@ spec:
         elements:
           - name: nfl-wallet-observability
             namespace: openshift-cluster-observability-operator
-            clusterDomain: cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+            clusterDomain: cluster-slwwf.slwwf.sandbox2751.opentlc.com
   template:
     metadata:
       name: "{{name}}"
@@ -498,15 +603,109 @@ spec:
     spec:
       project: default
       source:
-        repoURL: https://gitlab.com/maximilianoPizarro/connectivity-link.git
+        repoURL: https://gitlab.com/hodrigohamalho/connectivity-link.git
         targetRevision: main
         path: nfl-wallet-observability
       destination:
         server: https://kubernetes.default.svc
         namespace: "{{namespace}}"
+      ignoreDifferences:
+        - group: monitoring.rhobs
+          kind: PodMonitor
+          jsonPointers: ["/spec/podMetricsEndpoints", "/metadata/labels", "/metadata/annotations"]
+        - group: monitoring.rhobs
+          kind: ServiceMonitor
+          jsonPointers: ["/spec/endpoints", "/metadata/labels", "/metadata/annotations"]
+        - group: ""
+          kind: Namespace
+          jsonPointers: ["/metadata/labels", "/metadata/annotations"]
       syncPolicy:
         automated:
           selfHeal: true
           prune: true
         syncOptions:
           - CreateNamespace=true
+          - RespectIgnoreDifferences=true
+---
+# OpenShift MCP Server: Helm chart from maximilianoPizarro.github.io/openshift-mcp-server
+# LiteLLM configured to proxy MaaS llama-scout-17b endpoint.
+# API key secret applied manually (not in git).
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: openshift-mcp-server
+  namespace: openshift-gitops
+spec:
+  goTemplate: true
+  generators:
+    - list:
+        elements:
+          - name: openshift-mcp-server-helm
+            namespace: openshift-lightspeed
+            chartVersion: "0.1.0-alpha"
+            clusterDomain: cluster-slwwf.slwwf.sandbox2751.opentlc.com
+  template:
+    metadata:
+      name: "{{.name}}"
+      labels:
+        app.kubernetes.io/managed-by: argocd
+        argocd.argoproj.io/application-set-name: openshift-mcp-server
+    spec:
+      project: default
+      sources:
+        - repoURL: https://maximilianopizarro.github.io/openshift-mcp-server
+          chart: openshift-mcp-server
+          targetRevision: "{{.chartVersion}}"
+          helm:
+            releaseName: openshift-mcp-server
+            values: |
+              namespace: {{.namespace}}
+              litellm:
+                enabled: true
+                masterKey: "sk-openshift-mcp-1234"
+                model:
+                  name: llama-scout-17b
+                  modelId: llama-scout-17b
+                  apiBase: "https://litellm-prod.apps.maas.redhatworkshops.io/v1"
+                  apiKey: "from-secret"
+                postgres:
+                  enabled: true
+                route:
+                  enabled: true
+                  tls:
+                    termination: edge
+              inspector:
+                enabled: true
+                route:
+                  enabled: true
+              kubernetesMcp:
+                enabled: false
+              serviceAccount:
+                create: true
+                scope: cluster
+                clusterRole: cluster-admin
+              olsConfig:
+                enabled: false
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{.namespace}}"
+      ignoreDifferences:
+        - group: ""
+          kind: Namespace
+          jsonPointers: ["/metadata/labels", "/metadata/annotations"]
+        - group: ""
+          kind: Service
+          jsonPointers: ["/spec/clusterIP", "/spec/clusterIPs"]
+        - group: apps
+          kind: Deployment
+          jqPathExpressions:
+            - .spec.template.spec.containers
+          jsonPointers: ["/spec/template/metadata/annotations", "/metadata/annotations"]
+      syncPolicy:
+        automated:
+          selfHeal: true
+          prune: true
+        syncOptions:
+          - CreateNamespace=true
+          - SkipDryRunOnMissingResource=true
+          - RespectIgnoreDifferences=true

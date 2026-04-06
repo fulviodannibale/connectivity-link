@@ -4,9 +4,9 @@
 apiVersion: backstage.io/v1alpha1
 kind: Domain
 metadata:
-  name: nfl-wallet
+  name: stadium-wallet
   namespace: default
-  description: NFL Stadium Wallet - multi-tenant wallet application domain
+  description: Stadium Wallet - multi-tenant wallet application domain
 spec:
   owner: user:default/maximilianopizarro
 
@@ -14,16 +14,16 @@ spec:
 apiVersion: backstage.io/v1alpha1
 kind: System
 metadata:
-  name: nfl-wallet-system
+  name: stadium-wallet
   namespace: default
-  description: NFL Stadium Wallet - multi-tenant wallet application (dev/test/prod)
+  description: Stadium Wallet - multi-tenant wallet application (dev/test/prod)
   tags:
-    - nfl-wallet
+    - stadium-wallet
     - wallet
     - stadium
 spec:
   owner: user:default/maximilianopizarro
-  domain: nfl-wallet
+  domain: stadium-wallet
 
 ---
 apiVersion: backstage.io/v1alpha1
@@ -31,9 +31,9 @@ kind: Component
 metadata:
   name: nfl-wallet-frontend
   namespace: default
-  description: NFL Wallet - Web application (React frontend)
+  description: Stadium Wallet - Web application (React frontend)
   annotations:
-    backstage.io/view-url: https://nfl-wallet-prod.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+    backstage.io/view-url: https://nfl-wallet-prod.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
   tags:
     - nfl-wallet
     - frontend
@@ -42,7 +42,7 @@ spec:
   type: website
   lifecycle: production
   owner: user:default/maximilianopizarro
-  system: nfl-wallet-system
+  system: stadium-wallet
   consumesApis:
     - nfl-wallet-api-customers
     - nfl-wallet-api-bills
@@ -55,9 +55,9 @@ kind: Component
 metadata:
   name: nfl-wallet-dev
   namespace: default
-  description: NFL Wallet - Development environment
+  description: Stadium Wallet - Development environment
   annotations:
-    backstage.io/view-url: https://nfl-wallet-dev.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+    backstage.io/view-url: https://nfl-wallet-dev.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
   tags:
     - nfl-wallet
     - dev
@@ -65,7 +65,7 @@ spec:
   type: service
   lifecycle: experimental
   owner: user:default/maximilianopizarro
-  system: nfl-wallet-system
+  system: stadium-wallet
   providesApis:
     - nfl-wallet-api-customers
     - nfl-wallet-api-bills
@@ -78,9 +78,9 @@ kind: Component
 metadata:
   name: nfl-wallet-test
   namespace: default
-  description: NFL Wallet - Test environment
+  description: Stadium Wallet - Test environment
   annotations:
-    backstage.io/view-url: https://nfl-wallet-test.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+    backstage.io/view-url: https://nfl-wallet-test.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
   tags:
     - nfl-wallet
     - test
@@ -88,7 +88,7 @@ spec:
   type: service
   lifecycle: production
   owner: user:default/maximilianopizarro
-  system: nfl-wallet-system
+  system: stadium-wallet
   providesApis:
     - nfl-wallet-api-customers
     - nfl-wallet-api-bills
@@ -101,9 +101,9 @@ kind: Component
 metadata:
   name: nfl-wallet-prod
   namespace: default
-  description: NFL Wallet - Production environment
+  description: Stadium Wallet - Production environment
   annotations:
-    backstage.io/view-url: https://nfl-wallet-prod.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+    backstage.io/view-url: https://nfl-wallet-prod.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
   tags:
     - nfl-wallet
     - prod
@@ -111,7 +111,7 @@ spec:
   type: service
   lifecycle: production
   owner: user:default/maximilianopizarro
-  system: nfl-wallet-system
+  system: stadium-wallet
   providesApis:
     - nfl-wallet-api-customers
     - nfl-wallet-api-bills
@@ -134,7 +134,7 @@ spec:
   type: openapi
   lifecycle: production
   owner: user:default/maximilianopizarro
-  system: nfl-wallet-system
+  system: stadium-wallet
   definition: |
     openapi: "3.0.1"
     info:
@@ -142,11 +142,11 @@ spec:
       description: Customer data for NFL Stadium Wallet.
       version: v1
     servers:
-      - url: https://nfl-wallet-dev.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-customers
+      - url: https://nfl-wallet-dev.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com/api-customers
         description: Dev
-      - url: https://nfl-wallet-test.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-customers
+      - url: https://nfl-wallet-test.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com/api-customers
         description: Test
-      - url: https://nfl-wallet-prod.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-customers
+      - url: https://nfl-wallet-prod.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com/api-customers
         description: Prod
     paths:
       /Customers:
@@ -227,7 +227,7 @@ spec:
   type: openapi
   lifecycle: production
   owner: user:default/maximilianopizarro
-  system: nfl-wallet-system
+  system: stadium-wallet
   definition: |
     openapi: "3.0.1"
     info:
@@ -235,11 +235,11 @@ spec:
       description: Buffalo Bills wallet balance and transactions for NFL Stadium Wallet.
       version: v1
     servers:
-      - url: https://nfl-wallet-dev.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-bills
+      - url: https://nfl-wallet-dev.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com/api-bills
         description: Dev
-      - url: https://nfl-wallet-test.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-bills
+      - url: https://nfl-wallet-test.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com/api-bills
         description: Test
-      - url: https://nfl-wallet-prod.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-bills
+      - url: https://nfl-wallet-prod.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com/api-bills
         description: Prod
     paths:
       /Wallet/balance/{customerId}:
@@ -405,7 +405,7 @@ spec:
   type: openapi
   lifecycle: production
   owner: user:default/maximilianopizarro
-  system: nfl-wallet-system
+  system: stadium-wallet
   definition: |
     openapi: "3.0.1"
     info:
@@ -413,7 +413,7 @@ spec:
       description: ESPN NFL scoreboard data proxied through NFL Wallet gateway. Request API access to obtain an API key.
       version: v1
     servers:
-      - url: https://nfl-wallet-test-espn.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+      - url: https://nfl-wallet-test-espn.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com
         description: Test (API key required for /auth/nfl)
     paths:
       /auth/nfl:
@@ -466,7 +466,7 @@ spec:
   type: openapi
   lifecycle: production
   owner: user:default/maximilianopizarro
-  system: nfl-wallet-system
+  system: stadium-wallet
   definition: |
     openapi: "3.0.1"
     info:
@@ -474,11 +474,11 @@ spec:
       description: Las Vegas Raiders wallet balance and transactions for NFL Stadium Wallet.
       version: v1
     servers:
-      - url: https://nfl-wallet-dev.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-raiders
+      - url: https://nfl-wallet-dev.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com/api-raiders
         description: Dev
-      - url: https://nfl-wallet-test.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-raiders
+      - url: https://nfl-wallet-test.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com/api-raiders
         description: Test
-      - url: https://nfl-wallet-prod.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api-raiders
+      - url: https://nfl-wallet-prod.apps.cluster-slwwf.slwwf.sandbox2751.opentlc.com/api-raiders
         description: Prod
     paths:
       /Wallet/balance/{customerId}:

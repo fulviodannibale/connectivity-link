@@ -18,3 +18,4 @@ resources:
   - podmonitor-istio-waypoints.yaml
   - podmonitor-nfl-wallet-test-alt.yaml
   - podmonitor-nfl-wallet-prod-alt.yaml
+  - prometheus-rbac.yaml

@@ -1,0 +1,31 @@
+# OpenShift Lightspeed instance connecting to LiteLLM proxy and MCP servers.
+# LLM credentials secret (llm-credentials) must be applied manually.
+apiVersion: ols.openshift.io/v1alpha1
+kind: OLSConfig
+metadata:
+  name: cluster
+spec:
+  featureGates:
+    - MCPServer
+  llm:
+    providers:
+      - name: litellm
+        type: openai
+        url: "http://openshift-mcp-server-litellm.openshift-lightspeed.svc.cluster.local:4000/v1"
+        credentialsSecretRef:
+          name: llm-credentials
+        models:
+          - name: llama-scout-17b
+  ols:
+    defaultProvider: litellm
+    defaultModel: llama-scout-17b
+    logLevel: INFO
+    deployment:
+      replicas: 1
+  mcpServers:
+    - name: openshift-mcp-server
+      url: "http://openshift-mcp-server.openshift-lightspeed.svc.cluster.local:8080/mcp"
+      timeout: 30
+    - name: kubernetes-mcp-server
+      url: "http://kubernetes-mcp-server.openshift-lightspeed.svc.cluster.local:8085/mcp"
+      timeout: 30

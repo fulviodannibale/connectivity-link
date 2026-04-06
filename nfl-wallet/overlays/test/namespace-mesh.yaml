@@ -1,9 +1,8 @@
-# Namespace labels for Istio mesh. Merges with namespace from Helm chart.
-# Ambient mode only (no sidecar - avoids KIA1311/KIA1315/KIA1316).
+# Namespace labels for Istio mesh. Sidecar injection mode (same as dev).
+# Ambient mode caused HBONE connect failures; sidecar injection works reliably.
 apiVersion: v1
 kind: Namespace
 metadata:
   name: nfl-wallet-test
   labels:
-    istio.io/dataplane-mode: ambient
-    istio.io/use-waypoint: nfl-wallet-waypoint
+    istio-injection: enabled
