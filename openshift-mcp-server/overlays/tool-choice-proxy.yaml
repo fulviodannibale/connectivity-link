@@ -107,9 +107,12 @@ data:
                 sys.stderr.write(f"[proxy] {args}\n")
 
 
+    class ThreadedHTTPServer(http.server.ThreadingHTTPServer):
+        daemon_threads = True
+
     if __name__ == "__main__":
         print(f"tool-choice-proxy listening on :{PORT}, upstream={UPSTREAM}", flush=True)
-        server = http.server.HTTPServer(("0.0.0.0", PORT), ProxyHandler)
+        server = ThreadedHTTPServer(("0.0.0.0", PORT), ProxyHandler)
         server.serve_forever()
 ---
 apiVersion: apps/v1
