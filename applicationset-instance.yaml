@@ -785,6 +785,9 @@ spec:
                     - https://gitlab.com/maximilianoPizarro/connectivity-link/-/raw/main/n8n/workflows/workflow-route-tls-expiry.json
                     - https://gitlab.com/maximilianoPizarro/connectivity-link/-/raw/main/n8n/workflows/workflow-event-anomaly-detector.json
                     - https://gitlab.com/maximilianoPizarro/connectivity-link/-/raw/main/n8n/workflows/workflow-cluster-test-suite.json
+                    - https://gitlab.com/maximilianoPizarro/connectivity-link/-/raw/main/n8n/workflows/workflow-cluster-revert.json
+                    - https://gitlab.com/maximilianoPizarro/connectivity-link/-/raw/main/n8n/workflows/workflow-openshift-health-dashboard.json
+                    - https://gitlab.com/maximilianoPizarro/connectivity-link/-/raw/main/n8n/workflows/workflow-resource-provisioner.json
       destination:
         server: https://kubernetes.default.svc
         namespace: "{{.namespace}}"
