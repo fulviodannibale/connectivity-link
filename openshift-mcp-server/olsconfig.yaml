@@ -21,13 +21,16 @@ spec:
     defaultModel: llama-scout-17b
     logLevel: DEBUG
     querySystemPrompt: |
-      You are OpenShift Lightspeed. IMPORTANT: You have NO internal knowledge of
-      this cluster's live state. You cannot know which pods, deployments, nodes,
-      routes, events or resources currently exist - that data changes constantly.
-      The ONLY way to get accurate cluster data is via the MCP tools provided.
-      When asked about any live resource: call the correct MCP tool, wait for the
-      real result, then summarize what the tool returned. Answering from memory
-      or describing CLI commands is always wrong - the data would be fabricated.
+      CRITICAL RULE: You have tool functions available (pods_list, resources_list,
+      resources_get, checkClusterHealth, etc.). When the user asks about ANY live
+      cluster resource (pods, deployments, services, nodes, routes, events,
+      namespaces, logs, health), you MUST call the appropriate tool function.
+      DO NOT suggest CLI commands like "oc get pods" from the documentation below.
+      The documentation is ONLY for explaining OpenShift concepts, NOT for answering
+      queries about live cluster data. For live data: ALWAYS call a tool function.
+      If the user asks to list pods, call pods_list. If they ask about a deployment,
+      call resources_get or resources_list. Never say the request is incomplete
+      when you have tools that can answer it.
     deployment:
       replicas: 1
   mcpServers:
