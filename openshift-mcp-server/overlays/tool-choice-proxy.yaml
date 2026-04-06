@@ -57,8 +57,8 @@ data:
                             data["tool_choice"] = "auto"
                             sys.stderr.write("[proxy] round 2+: tool_choice=auto\n")
                         else:
-                            data["tool_choice"] = "required"
-                            sys.stderr.write("[proxy] round 1: tool_choice=required\n")
+                            data["tool_choice"] = "auto"
+                            sys.stderr.write("[proxy] round 1: tool_choice=auto\n")
                     body = json.dumps(data).encode()
                 except (json.JSONDecodeError, KeyError):
                     pass
