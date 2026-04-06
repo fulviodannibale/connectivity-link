@@ -51,8 +51,8 @@ data:
                 try:
                     data = json.loads(body)
                     if data.get("tools") and not data.get("tool_choice"):
-                        data["tool_choice"] = "required"
-                        sys.stderr.write("[proxy] injected tool_choice=required\n")
+                        data["tool_choice"] = "auto"
+                        sys.stderr.write("[proxy] injected tool_choice=auto\n")
                     body = json.dumps(data).encode()
                 except (json.JSONDecodeError, KeyError):
                     pass
