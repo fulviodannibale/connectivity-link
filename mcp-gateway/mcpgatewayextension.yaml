@@ -1,0 +1,17 @@
+apiVersion: mcp.kuadrant.io/v1alpha1
+kind: MCPGatewayExtension
+metadata:
+  name: mcp-gateway-extension
+  namespace: mcp-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "4"
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
+    name: mcp-gateway
+    namespace: mcp-system
+    sectionName: mcp
+  publicHost: mcp-gateway.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+  trustedHeadersKey:
+    secretName: trusted-headers-public-key

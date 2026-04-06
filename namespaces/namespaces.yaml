@@ -75,6 +75,15 @@ metadata:
 apiVersion: v1
 kind: Namespace
 metadata:
+  name: mcp-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+  labels:
+    purpose: mcp-gateway
+---
+apiVersion: v1
+kind: Namespace
+metadata:
   name: n8n-test
   annotations:
     argocd.argoproj.io/sync-wave: "1"

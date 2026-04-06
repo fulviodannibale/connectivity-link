@@ -74,6 +74,12 @@ spec:
             path: openshift-mcp-server
             sync_wave: "8"
             app_type: kustomize
+          # MCP Gateway (Kuadrant): aggregates MCP servers behind a single Envoy gateway
+          - name: mcp-gateway
+            namespace: mcp-system
+            path: mcp-gateway
+            sync_wave: "9"
+            app_type: kustomize
   template:
     metadata:
       name: '{{.name}}'
@@ -795,6 +801,12 @@ spec:
                     - https://gitlab.com/maximilianoPizarro/connectivity-link/-/raw/main/n8n/workflows/workflow-cluster-revert.json
                     - https://gitlab.com/maximilianoPizarro/connectivity-link/-/raw/main/n8n/workflows/workflow-openshift-health-dashboard.json
                     - https://gitlab.com/maximilianoPizarro/connectivity-link/-/raw/main/n8n/workflows/workflow-resource-provisioner.json
+                    - https://gitlab.com/maximilianoPizarro/connectivity-link/-/raw/main/n8n/workflows/workflow-node-capacity-monitor.json
+                    - https://gitlab.com/maximilianoPizarro/connectivity-link/-/raw/main/n8n/workflows/workflow-pod-top-monitor.json
+                    - https://gitlab.com/maximilianoPizarro/connectivity-link/-/raw/main/n8n/workflows/workflow-namespace-inventory.json
+                    - https://gitlab.com/maximilianoPizarro/connectivity-link/-/raw/main/n8n/workflows/workflow-pvc-storage-monitor.json
+                    - https://gitlab.com/maximilianoPizarro/connectivity-link/-/raw/main/n8n/workflows/workflow-operator-health-check.json
+                    - https://gitlab.com/maximilianoPizarro/connectivity-link/-/raw/main/n8n/workflows/workflow-mcp-gateway-status.json
       destination:
         server: https://kubernetes.default.svc
         namespace: "{{.namespace}}"

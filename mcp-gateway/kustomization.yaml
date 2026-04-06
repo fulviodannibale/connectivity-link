@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - crds.yaml
+  - rbac.yaml
+  - deployment-controller.yaml
+  - trusted-header-public-key.yaml
+  - gateway.yaml
+  - mcpgatewayextension.yaml
+  - httproute.yaml
+  - httproute-openshift-mcp.yaml
+  - httproute-kubernetes-mcp.yaml
+  - mcpserverregistration-openshift-mcp.yaml
+  - mcpserverregistration-kubernetes-mcp.yaml
+  - route.yaml

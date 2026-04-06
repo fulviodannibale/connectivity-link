@@ -1,0 +1,18 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mcp-gateway
+  namespace: mcp-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "4"
+spec:
+  host: mcp-gateway.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+  to:
+    kind: Service
+    name: mcp-gateway
+    weight: 100
+  port:
+    targetPort: 8080
+  tls:
+    termination: edge
+  wildcardPolicy: None
