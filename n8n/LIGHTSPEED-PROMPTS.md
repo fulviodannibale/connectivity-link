@@ -10,10 +10,17 @@ OpenShift Lightspeed v1.0.10 descubre las tools de los MCP Servers, las envía c
 3. OLS envía los resultados de vuelta al modelo
 4. El modelo genera la respuesta final con datos reales
 
-**Problema resuelto**: DeepSeek-R1-Distill ignora las tools cuando `tool_choice` no
-está explícitamente seteado a `"required"`. OLS envía `tool_choice=None` por defecto.
-Se desplegó un **tool-choice-proxy** entre OLS y LiteLLM que inyecta `tool_choice=required`
-solo cuando hay tools en el request (los health checks pasan sin modificación).
+**Problema resuelto**: OLS envía `tool_choice=None` por defecto, lo que causa que
+algunos modelos ignoren las tools. Se desplegó un **tool-choice-proxy** entre OLS
+y LiteLLM que inyecta `tool_choice=auto` cuando hay tools en el request (los health
+checks sin tools pasan sin modificación). El `querySystemPrompt` en OLSConfig instruye
+explícitamente al modelo a llamar tools para consultas sobre recursos live del clúster,
+priorizándolas sobre la documentación RAG.
+
+**Nota**: Para mejores resultados, usar prompts que pidan **recursos específicos**
+(pods, deployments, services, nodes, etc.) con un namespace explícito. Ejemplo:
+"list all pods in openshift-lightspeed" invoca `pods_list` correctamente.
+Queries vagos como "cluster health" pueden caer en RAG en vez de tools.
 
 | Capa | Tool calling real | Cómo usarlo |
 |------|:-----------------:|-------------|
@@ -21,7 +28,7 @@ solo cuando hay tools en el request (los health checks pasan sin modificación).
 | API `/v1/streaming_query` (vía proxy) | ✅ Sí | `curl` con `media_type: application/json` |
 | n8n workflows (LiteLLM directo) | ✅ Sí | Ejecutar workflows en n8n |
 
-**Modelo activo**: `deepseek-r1-distill-qwen-14b` vía `https://litellm-prod.apps.maas.redhatworkshops.io/v1`
+**Modelo activo**: `llama-scout-17b` vía `https://litellm-prod.apps.maas.redhatworkshops.io/v1`
 
 **Arquitectura**: `OLS → tool-choice-proxy:4001 → LiteLLM:4000 → MaaS`
 

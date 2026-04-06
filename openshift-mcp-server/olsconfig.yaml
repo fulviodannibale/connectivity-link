@@ -19,7 +19,7 @@ spec:
   ols:
     defaultProvider: litellm
     defaultModel: llama-scout-17b
-    logLevel: DEBUG
+    logLevel: INFO
     querySystemPrompt: |
       CRITICAL RULE: You have tool functions available (pods_list, resources_list,
       resources_get, checkClusterHealth, etc.). When the user asks about ANY live
