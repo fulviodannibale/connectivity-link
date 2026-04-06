@@ -31,7 +31,7 @@ data:
 
     UPSTREAM = os.environ.get(
         "UPSTREAM_URL",
-        "https://litellm-prod.apps.maas.redhatworkshops.io",
+        "http://openshift-mcp-server-litellm.openshift-lightspeed.svc.cluster.local:4000",
     )
     PORT = int(os.environ.get("PROXY_PORT", "4001"))
     _parsed = urlparse(UPSTREAM)
