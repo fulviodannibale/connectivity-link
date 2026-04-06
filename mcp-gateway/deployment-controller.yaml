@@ -7,8 +7,10 @@ metadata:
     app: mcp-controller
     component: controller
     app.kubernetes.io/part-of: mcp-gateway
+    app.openshift.io/runtime: golang
   annotations:
     argocd.argoproj.io/sync-wave: "2"
+    app.openshift.io/connects-to: '["mcp-gateway"]'
 spec:
   replicas: 1
   selector:

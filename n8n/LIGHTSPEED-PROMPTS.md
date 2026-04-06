@@ -1,274 +1,573 @@
 # OpenShift Lightspeed + MCP Server — Prompts de Prueba
 
-## Contexto: ¿Cómo funcionan las tools?
+## Arquitectura
 
-OpenShift Lightspeed v1.0.10 descubre las tools de los MCP Servers, las envía como
-`tools=[]` en la API OpenAI, y ejecuta un **loop agéntico** (máx. 10 rounds) donde:
+```
+                                    ┌─────────────────────┐
+                                    │  OpenShift Console   │
+                                    │  Lightspeed Plugin   │
+                                    └──────────┬──────────┘
+                                               │
+                                    ┌──────────▼──────────┐
+                                    │  lightspeed-app-svr  │
+                                    │   (OLS v1.0.10)      │
+                                    └──┬──────────────┬───┘
+                                       │              │
+                              ┌────────▼────────┐     │  MCP Protocol
+                              │ tool-choice-proxy│     │
+                              │   :4001 (Python) │     │
+                              └────────┬────────┘     │
+                                       │              │
+                              ┌────────▼────────┐     │
+                              │   LiteLLM :4000  │     │
+                              │ → MaaS endpoint  │     │
+                              └─────────────────┘     │
+                                                      │
+              ┌───────────────────────────────────────┼───────────────────┐
+              │                                       │                   │
+   ┌──────────▼──────────┐              ┌─────────────▼────────┐   ┌─────▼──────────┐
+   │ openshift-mcp-server │              │ kubernetes-mcp-server │   │  MCP Gateway   │
+   │  Quarkus :8080       │              │     Go :8085          │   │ (Kuadrant)     │
+   │  19 tools (ocp_*)    │              │  19 tools (k8s_*)     │   │ 38 tools       │
+   └──────────────────────┘              └──────────────────────┘   └────────────────┘
+```
 
-1. El modelo retorna `tool_calls` estructurados
-2. OLS ejecuta las tools vía MCP
-3. OLS envía los resultados de vuelta al modelo
-4. El modelo genera la respuesta final con datos reales
+**Modelo activo**: `llama-scout-17b` via `https://litellm-prod.apps.maas.redhatworkshops.io/v1`
 
-**Problema resuelto**: OLS envía `tool_choice=None` por defecto, lo que causa que
-algunos modelos ignoren las tools. Se desplegó un **tool-choice-proxy** entre OLS
-y LiteLLM que inyecta `tool_choice=auto` cuando hay tools en el request (los health
-checks sin tools pasan sin modificación). El `querySystemPrompt` en OLSConfig instruye
-explícitamente al modelo a llamar tools para consultas sobre recursos live del clúster,
-priorizándolas sobre la documentación RAG.
+**tool-choice-proxy**: Inyecta `tool_choice=auto` cuando OLS envía tools en el request.
+El `querySystemPrompt` instruye al modelo a priorizar tools sobre documentación RAG.
 
-**Nota**: Para mejores resultados, usar prompts que pidan **recursos específicos**
-(pods, deployments, services, nodes, etc.) con un namespace explícito. Ejemplo:
-"list all pods in openshift-lightspeed" invoca `pods_list` correctamente.
-Queries vagos como "cluster health" pueden caer en RAG en vez de tools.
-
-| Capa | Tool calling real | Cómo usarlo |
-|------|:-----------------:|-------------|
-| OpenShift Console → Lightspeed plugin | ✅ Sí | Chat en el ícono `?` del Console |
-| API `/v1/streaming_query` (vía proxy) | ✅ Sí | `curl` con `media_type: application/json` |
-| n8n workflows (LiteLLM directo) | ✅ Sí | Ejecutar workflows en n8n |
-
-**Modelo activo**: `llama-scout-17b` vía `https://litellm-prod.apps.maas.redhatworkshops.io/v1`
-
-**Arquitectura**: `OLS → tool-choice-proxy:4001 → LiteLLM:4000 → MaaS`
+| Canal | Tool calling | URL |
+|-------|:-----------:|-----|
+| Console Lightspeed plugin | ✅ | `https://console-openshift-console.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com` |
+| n8n workflows (LiteLLM) | ✅ | `https://n8n.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com` |
+| MCP Gateway (agregado) | ✅ | `https://mcp-gateway.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/mcp` |
 
 ---
 
-## MCP Servers disponibles
+## MCP Servers
 
-### openshift-mcp-server (Quarkus · puerto 8080)
-URL interna: `http://openshift-mcp-server.openshift-lightspeed.svc.cluster.local:8080/mcp`
+### openshift-mcp-server (Quarkus · 19 tools · prefix `ocp_`)
+- URL interna: `http://openshift-mcp-server.openshift-lightspeed.svc.cluster.local:8080/mcp`
+- Permisos: `cluster-admin`
 
-### kubernetes-mcp-server (K8s MCP · puerto 8085)
-URL interna: `http://kubernetes-mcp-server.openshift-lightspeed.svc.cluster.local:8085/mcp`
+### kubernetes-mcp-server (Go · 19 tools · prefix `k8s_`)
+- URL interna: `http://kubernetes-mcp-server.openshift-lightspeed.svc.cluster.local:8085/mcp`
+- Permisos: `cluster-admin`
+
+### MCP Gateway (Kuadrant · 38 tools federados)
+- URL interna: `http://mcp-gateway.mcp-system.svc.cluster.local:8080/mcp`
+- URL externa: `https://mcp-gateway.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/mcp`
+- Agrega ambos servidores con prefijos `ocp_` y `k8s_`
 
 ---
 
-## 20+ Prompts por tool
+## Referencia completa de tools (38)
 
-### 🔍 Observabilidad y Salud del Clúster
+### kubernetes-mcp-server — Lectura
 
-#### 1. `checkClusterHealth` — Estado general del clúster
+| Tool | Descripción |
+|------|-------------|
+| `pods_list` | Lista todos los pods del clúster (todas las namespaces) |
+| `pods_list_in_namespace` | Lista pods en un namespace específico |
+| `pods_get` | Obtiene detalle de un pod por nombre |
+| `pods_log` | Obtiene logs de un pod (con tail y container) |
+| `pods_top` | Uso de CPU/memoria de pods (metrics-server) |
+| `nodes_top` | Uso de CPU/memoria de nodos |
+| `nodes_log` | Logs de un nodo (kubelet, kube-proxy, journals) |
+| `nodes_stats_summary` | Estadísticas detalladas de un nodo vía kubelet Summary API |
+| `events_list` | Eventos K8s (warnings, errores, cambios de estado) |
+| `namespaces_list` | Lista todos los namespaces |
+| `projects_list` | Lista todos los Projects de OpenShift |
+| `resources_list` | Lista recursos por tipo (deployments, services, PVCs, CRDs, etc.) |
+| `resources_get` | Obtiene un recurso específico por apiVersion/kind/name |
+
+### kubernetes-mcp-server — Escritura
+
+| Tool | Descripción |
+|------|-------------|
+| `resources_create_or_update` | Crea o actualiza un recurso con YAML |
+| `resources_delete` | Elimina un recurso por apiVersion/kind/name |
+| `resources_scale` | Escala replicas de un Deployment/StatefulSet/ReplicaSet |
+| `pods_delete` | Elimina un pod (force restart) |
+| `pods_exec` | Ejecuta un comando dentro de un pod |
+| `pods_run` | Crea un pod efímero con una imagen |
+
+### openshift-mcp-server — Observabilidad
+
+| Tool | Descripción |
+|------|-------------|
+| `checkClusterHealth` | Estado general del clúster (nodos, pods, control plane) |
+| `checkNodeConditions` | Condiciones de nodos (disk/memory/PID pressure, NotReady) |
+| `detectResourceIssues` | Detecta pods/nodos con CPU/memoria alta o restarts excesivos |
+| `getPerformanceMetrics` | Métricas de rendimiento por namespace (kubectl top) |
+| `monitorDeployments` | Estado de rollout y réplicas de deployments |
+| `analyzePodDisruptions` | Analiza disrupciones: evictions, OOM kills, restarts |
+| `checkKubeletStatus` | Estado del kubelet y logs de error en nodos |
+| `checkCrioStatus` | Estado del runtime CRI-O y logs recientes |
+| `analyzeJournalctlPodErrors` | Analiza logs de journalctl por errores de pods y sistema |
+
+### openshift-mcp-server — Provisionamiento
+
+| Tool | Descripción |
+|------|-------------|
+| `createDeployment` | Crea un Deployment con imagen, réplicas, resources, ports |
+| `createService` | Crea un Service (ClusterIP/NodePort/LoadBalancer) |
+| `createHpa` | Crea HorizontalPodAutoscaler con targets de CPU/memoria |
+| `createNetworkPolicy` | Crea NetworkPolicy (deny-all, allow-same-namespace, custom) |
+| `deployDatabase` | Despliega DB efímera (postgresql, mysql, mongodb, redis) |
+
+### openshift-mcp-server — Benchmarks (requieren kubectl en el pod)
+
+| Tool | Descripción |
+|------|-------------|
+| `runCpuStressTest` | Stress test de CPU/memoria con stress-ng |
+| `runStorageBenchmark` | Benchmark de storage con FIO |
+| `runNetworkTest` | Test de red con iperf3 (throughput, latencia, packet loss) |
+| `runDatabaseBenchmark` | Benchmark de DB con pgbench/sysbench |
+| `runKubeBurner` | Test de densidad de clúster con kube-burner |
+
+---
+
+## Prompts por categoría
+
+### Observabilidad del clúster
+
+#### 1. `checkClusterHealth`
 ```
-Check the overall health of the cluster and show me detailed information about any issues found.
+Check the overall health of the cluster with detailed information. Show node status, pod health, and any issues found.
 ```
 
-#### 2. `checkNodeConditions` — Condiciones de los nodos
+#### 2. `checkNodeConditions`
 ```
-Check all node conditions in the cluster. Are there any nodes with memory pressure, disk pressure, or not ready?
-```
-
-#### 3. `detectResourceIssues` — Detección de recursos al límite
-```
-Detect resource issues in the cluster using CPU threshold 80%, memory threshold 85%, and restart threshold 5. Report any pods that are problematic.
+Check all node conditions in the cluster. Are there any nodes with memory pressure, disk pressure, PID pressure, or not ready?
 ```
 
-#### 4. `getPerformanceMetrics` — Métricas de rendimiento por namespace
+#### 3. `detectResourceIssues`
 ```
-Get performance metrics for the openshift-lightspeed namespace. Show me CPU and memory usage.
-```
-
-#### 5. `analyzePodDisruptions` — Análisis de disrupciones de pods
-```
-Analyze pod disruptions in namespace openshift-lightspeed for the last 24 hours. Were there any unexpected restarts?
+Detect resource issues in the cluster using CPU threshold 80%, memory threshold 85%, and restart threshold 5. Report any problematic pods.
 ```
 
-#### 6. `nodes_top` — Top de uso de recursos en nodos (K8s MCP)
+#### 4. `getPerformanceMetrics`
+```
+Get performance metrics for the openshift-lightspeed namespace. Show me CPU and memory usage for all pods.
+```
+
+#### 5. `analyzePodDisruptions`
+```
+Analyze pod disruptions in namespace openshift-lightspeed for the last 24 hours. Were there any unexpected restarts, evictions, or OOM kills?
+```
+
+#### 6. `checkKubeletStatus`
+```
+Check kubelet status on all cluster nodes. Look back 24 hours and include system errors. Show me any nodes where kubelet is unhealthy.
+```
+
+#### 7. `checkCrioStatus`
+```
+Check CRI-O container runtime status on all nodes. Show recent logs and report any runtime failures.
+```
+
+#### 8. `analyzeJournalctlPodErrors`
+```
+Analyze journalctl logs for pod-related errors across the cluster. Look for OOM kills, CrashLoopBackOff, and image pull failures.
+```
+
+#### 9. `monitorDeployments`
+```
+Monitor all deployments in the openshift-lightspeed namespace. Show their rollout status, ready replicas, and any unavailable pods.
+```
+
+#### 10. `monitorDeployments` (otro namespace)
+```
+Check deployment status in the n8n-test namespace. Are all deployments healthy with all replicas ready?
+```
+
+---
+
+### Nodos y métricas
+
+#### 11. `nodes_top`
 ```
 Show me the current CPU and memory usage for all nodes in the cluster. Which node is under the most load?
 ```
 
----
-
-### 📦 Deployments y Workloads
-
-#### 7. `monitorDeployments` — Monitor de deployments
+#### 12. `nodes_log`
 ```
-Monitor all deployments in the openshift-lightspeed namespace. Show their rollout status and how many pods are ready.
+Get the last 50 lines of kubelet logs from node ip-10-0-1-100. Are there any error messages?
 ```
 
-#### 8. `monitorDeployments` — Deploy específico fuera de namespace
+#### 13. `nodes_stats_summary`
 ```
-Check the deployment status of all pods in the n8n-test namespace. Are all deployments healthy?
-```
-
-#### 9. `pods_list_in_namespace` — Listar pods (K8s MCP)
-```
-List all pods in the openshift-lightspeed namespace. Show their status and which node they are running on.
-```
-
-#### 10. `pods_list_in_namespace` — Pods con problemas
-```
-List all pods in namespace n8n-test. Identify any pods that are not in Running or Completed state.
+Get detailed resource usage statistics for node ip-10-0-1-100 including CPU, memory, filesystem, network, and PSI metrics.
 ```
 
 ---
 
-### 🌐 Networking y Rutas
+### Pods
 
-#### 11. `getOpenShiftRoutes` — Rutas OpenShift
+#### 14. `pods_list_in_namespace`
 ```
-List all OpenShift routes in the openshift-lightspeed namespace. Show their hostnames, TLS configuration, and which service they point to.
-```
-
-#### 12. `getNetworkPolicies` — Políticas de red
-```
-Get all network policies in the openshift-lightspeed namespace. Explain what traffic is allowed or blocked.
+List all pods in the openshift-lightspeed namespace. Show their status, node, and restart count.
 ```
 
-#### 13. `getOpenShiftRoutes` — Verificar TLS
+#### 15. `pods_list`
 ```
-Show me all routes in openshift-lightspeed. Which ones have TLS edge termination configured and which ones are plain HTTP?
-```
-
----
-
-### 📊 Recursos y Cuotas
-
-#### 14. `getResourceQuotas` — Cuotas de recursos
-```
-Get the resource quotas for the openshift-lightspeed namespace. How close are we to reaching the CPU and memory limits?
+List all pods across the entire cluster. Filter by status to show only pods that are NOT in Running or Succeeded state.
 ```
 
-#### 15. `getHelmReleases` — Releases de Helm
+#### 16. `pods_get`
 ```
-List all Helm releases deployed in the cluster. Show their version, status, and namespace.
-```
-
-#### 16. `namespaces_list` — Listado de namespaces (K8s MCP)
-```
-List all namespaces in the cluster. Which ones were created by ArgoCD and which ones are system namespaces?
+Get the full details of the pod openshift-mcp-server in namespace openshift-lightspeed. Show me its container images, resource limits, and environment variables.
 ```
 
----
-
-### ⚡ Eventos y Diagnóstico
-
-#### 17. `events_list` — Eventos del namespace (K8s MCP)
+#### 17. `pods_log`
 ```
-List all events in the openshift-lightspeed namespace. Are there any Warning events related to image pull failures or OOM kills?
+Get the last 100 lines of logs from the lightspeed-app-server pod in openshift-lightspeed namespace. Look for any errors or warnings.
 ```
 
-#### 18. `events_list` — Eventos de error recientes
+#### 18. `pods_top`
 ```
-Show me Warning and Error events in namespace n8n-test from the last few minutes. What went wrong?
+Show me the CPU and memory consumption of all pods in openshift-lightspeed namespace. Which pods are consuming the most resources?
+```
+
+#### 19. `pods_exec`
+```
+Execute the command ["cat", "/etc/os-release"] in the openshift-mcp-server pod in namespace openshift-lightspeed. What OS is the container running?
+```
+
+#### 20. `pods_run`
+```
+Run a temporary pod using the image busybox in namespace n8n-test. Name it debug-pod.
 ```
 
 ---
 
-### 🏗️ Provisionamiento de Recursos
+### Namespaces y Projects
 
-#### 19. `createDeployment` — Crear deployment de prueba
+#### 21. `namespaces_list`
+```
+List all namespaces in the cluster. Which ones were created by ArgoCD and which are system namespaces?
+```
+
+#### 22. `projects_list`
+```
+List all OpenShift projects in the cluster. How many user projects vs system projects exist?
+```
+
+---
+
+### Recursos genéricos (resources_*)
+
+#### 23. `resources_list` — Deployments
+```
+List all deployments in the openshift-lightspeed namespace. Show their replicas and available counts.
+```
+
+#### 24. `resources_list` — Services
+```
+List all services in namespace openshift-lightspeed. Show their types and cluster IPs.
+```
+
+#### 25. `resources_list` — Routes
+```
+List all routes in namespace openshift-lightspeed. Show hostnames and TLS configuration.
+```
+
+#### 26. `resources_list` — PVCs
+```
+List all PersistentVolumeClaims in namespace openshift-lightspeed. Show their status, capacity, and storage class.
+```
+
+#### 27. `resources_list` — NetworkPolicies
+```
+List all NetworkPolicies in namespace openshift-lightspeed. Explain what traffic is allowed or blocked.
+```
+
+#### 28. `resources_list` — ResourceQuotas
+```
+List all ResourceQuotas in namespace openshift-lightspeed. How close are we to reaching the CPU and memory limits?
+```
+
+#### 29. `resources_list` — ConfigMaps
+```
+List all ConfigMaps in namespace openshift-lightspeed. How many are there and what are their names?
+```
+
+#### 30. `resources_list` — Secrets
+```
+List all Secrets in namespace openshift-lightspeed. Show their types (Opaque, kubernetes.io/tls, etc).
+```
+
+#### 31. `resources_list` — HPA
+```
+List all HorizontalPodAutoscalers in namespace openshift-lightspeed. Show current vs desired replicas and scaling metrics.
+```
+
+#### 32. `resources_list` — Operator Subscriptions
+```
+List all Subscriptions in namespace openshift-operators with API group operators.coreos.com. Show installed CSV versions and update channels.
+```
+
+#### 33. `resources_list` — MCPServerRegistrations
+```
+List all MCPServerRegistrations with API group mcp.kuadrant.io in namespace openshift-lightspeed. Show their Ready status and discovered tools count.
+```
+
+#### 34. `resources_get` — Recurso específico
+```
+Get the OLSConfig resource named "cluster" with apiVersion ols.openshift.io/v1alpha1. Show the configured MCP servers and LLM provider.
+```
+
+#### 35. `resources_scale` — Escalar
+```
+Scale the deployment n8n in namespace openshift-lightspeed to 2 replicas.
+```
+
+---
+
+### Eventos
+
+#### 36. `events_list`
+```
+List all events in the openshift-lightspeed namespace. Are there any Warning events related to image pull failures, OOM kills, or CrashLoopBackOff?
+```
+
+#### 37. `events_list` (cluster-wide)
+```
+List all Warning events across all namespaces from the last few minutes. Summarize what went wrong.
+```
+
+---
+
+### Provisionamiento de recursos
+
+#### 38. `createDeployment`
 ```
 Create a new deployment called httpd-test in namespace n8n-test using image image-registry.openshift-image-registry.svc:5000/openshift/httpd:latest with 2 replicas.
 ```
 
-#### 20. `createService` — Crear servicio
+#### 39. `createService`
 ```
-Create a ClusterIP service called httpd-test-svc in namespace n8n-test that exposes port 80 targeting port 8080.
-```
-
-#### 21. `createHpa` — Crear autoscaler
-```
-Create a HorizontalPodAutoscaler for deployment httpd-test in namespace n8n-test. Set minimum replicas to 1, maximum to 5, and scale when CPU exceeds 70%.
+Create a ClusterIP service called httpd-test-svc in namespace n8n-test that targets pods with label app=httpd-test, exposing port 8080 to target port 8080.
 ```
 
-#### 22. `createNetworkPolicy` — Crear política de red
+#### 40. `createHpa`
 ```
-Create a NetworkPolicy in namespace n8n-test that only allows ingress traffic from pods with the label app=n8n.
+Create a HorizontalPodAutoscaler for deployment httpd-test in namespace n8n-test. Min 1 replica, max 5, scale at 70% CPU and 80% memory.
 ```
 
-#### 23. `deployDatabase` — Deploy de base de datos
+#### 41. `createNetworkPolicy`
+```
+Create a deny-all NetworkPolicy in namespace n8n-test for pods with label app=httpd-test. Then create another allowing ingress only from pods with label app=n8n.
+```
+
+#### 42. `deployDatabase`
 ```
 Deploy a PostgreSQL database called test-db in namespace n8n-test for testing purposes.
 ```
 
----
-
-### 🧹 Limpieza de Recursos
-
-#### 24. `resources_delete` — Eliminar recursos (K8s MCP)
+#### 43. `resources_create_or_update` — YAML directo
 ```
-Delete the deployment called httpd-test in namespace n8n-test. Then verify no pods from that deployment remain running.
-```
-
-#### 25. `pods_delete` — Forzar restart de pod (K8s MCP)
-```
-Delete the pod with name starting with n8n- in the openshift-lightspeed namespace to force a restart. Then check the new pod comes up healthy.
-```
-
----
-
-### 🔬 Benchmarks de Rendimiento (requieren kubectl en el pod MCP)
-
-> **Nota**: Las herramientas de stress test requieren `kubectl` en el pod MCP.
-> Actualmente no disponible en el entorno Developer Sandbox.
-
-#### 26. `runCpuStressTest` *(referencia)*
-```
-Run a CPU stress test of type load for 30 seconds using 2 cores and 256MB of memory. Show the results.
-```
-
-#### 27. `runStorageBenchmark` *(referencia)*
-```
-Run a sequential storage benchmark with block size 4k for 30 seconds on a 1Gi volume.
+Create a ConfigMap in namespace n8n-test with the following YAML:
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: test-config
+  namespace: n8n-test
+data:
+  APP_MODE: "production"
+  LOG_LEVEL: "info"
 ```
 
 ---
 
-### 🔗 Prompts multi-tool (combinan varias tools)
+### Limpieza
 
-#### 28. Análisis completo de namespace
+#### 44. `resources_delete`
+```
+Delete the deployment called httpd-test in namespace n8n-test. Then verify no pods remain.
+```
+
+#### 45. `pods_delete`
+```
+Delete the pod openshift-mcp-server-0 in namespace openshift-lightspeed to force a restart. Verify the new pod comes up healthy.
+```
+
+---
+
+### Benchmarks (requieren kubectl en el pod MCP)
+
+> **Nota**: Estas herramientas requieren `kubectl` en el pod MCP.
+> No disponibles en Developer Sandbox.
+
+#### 46. `runCpuStressTest`
+```
+Run a CPU stress test of type load for 30 seconds using 2 cores and 256MB of memory. Show results.
+```
+
+#### 47. `runStorageBenchmark`
+```
+Run a sequential-read storage benchmark with block size 4k for 30 seconds on a 1Gi volume using the default storage class.
+```
+
+#### 48. `runNetworkTest`
+```
+Run a network bandwidth test using TCP protocol for 30 seconds with 2 parallel streams. Measure throughput.
+```
+
+#### 49. `runDatabaseBenchmark`
+```
+Run a PostgreSQL oltp_read_write benchmark with 4 threads for 60 seconds on a table with 100000 rows.
+```
+
+#### 50. `runKubeBurner`
+```
+Run a cluster-density-v2 kube-burner test with 5 iterations in namespace kube-burner-test. Create resources and then clean up.
+```
+
+---
+
+### Prompts multi-tool
+
+#### 51. Análisis completo de namespace
 ```
 Give me a complete health report for the openshift-lightspeed namespace:
-1. List all running pods
+1. List all running pods and their resource usage
 2. Check for any Warning events
-3. Show resource quota usage
-4. List all routes and their TLS status
+3. Monitor deployment rollout status
+4. List all routes and services
 ```
 
-#### 29. Diagnóstico de problema
+#### 52. Diagnóstico de problemas
 ```
-Something seems wrong in namespace openshift-lightspeed. Check node conditions, detect resource issues with default thresholds, and list recent Warning events. Summarize what you find.
+Something seems wrong in the cluster. Check node conditions, detect resource issues with default thresholds, list recent Warning events across all namespaces, and analyze pod disruptions. Summarize findings.
 ```
 
-#### 30. Inventario del clúster
+#### 53. Inventario del clúster
 ```
-Give me a full inventory of the cluster:
-1. How many namespaces exist?
-2. What Helm releases are deployed?
-3. What is the current CPU/memory usage per node?
-4. Is the cluster overall healthy?
+Give me a full cluster inventory:
+1. How many namespaces/projects exist?
+2. List all nodes with their CPU/memory usage
+3. Check overall cluster health
+4. List all Operator Subscriptions and their status
+```
+
+#### 54. Auditoría de seguridad
+```
+Perform a security audit of namespace openshift-lightspeed:
+1. List all NetworkPolicies
+2. List all Secrets and their types
+3. Check if any pods are running as root
+4. List all ServiceAccounts
+```
+
+#### 55. Provisioning completo de app
+```
+In namespace n8n-test:
+1. Create a deployment called myapp using image nginx:latest with 2 replicas
+2. Create a ClusterIP service for it on port 80
+3. Create a HPA with min 1 max 5 replicas at 70% CPU
+4. Verify everything is running
+```
+
+#### 56. MCP Gateway status
+```
+Check the MCP Gateway infrastructure:
+1. List MCPServerRegistrations in openshift-lightspeed namespace (group mcp.kuadrant.io)
+2. List MCPGatewayExtensions in mcp-system namespace (group mcp.kuadrant.io)
+3. List pods in mcp-system namespace
+4. Are all components healthy?
 ```
 
 ---
 
-## Cómo ejecutar en el OpenShift Console
+## Workflows n8n (17)
 
-1. Abrir la URL del Console:
-   `https://console-openshift-console.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com`
-2. Hacer clic en el ícono `?` (Lightspeed) en la esquina superior derecha
-3. Pegar cualquiera de los prompts anteriores
-4. El plugin del Console gestiona el loop agéntico: llama la tool, procesa el resultado y responde
+| # | Workflow | MCP Tool | Servidor |
+|---|----------|----------|----------|
+| 1 | Pod Status (Agent) | `pods_list_in_namespace` | kubernetes-mcp |
+| 2 | Pod Status (Granite) | `pods_list_in_namespace` | kubernetes-mcp |
+| 3 | Deployment Rollout Status | `monitorDeployments` | openshift-mcp |
+| 4 | Resource Quota Monitor | `resources_list` | kubernetes-mcp |
+| 5 | Helm Releases Audit | `helm_list` | kubernetes-mcp |
+| 6 | Route TLS Expiry | `resources_list` (routes) | kubernetes-mcp |
+| 7 | Event Anomaly Detector | `events_list` | kubernetes-mcp |
+| 8 | Cluster Test Suite | Multi-tool (7 tools) | ambos |
+| 9 | Cluster Revert | `resources_delete` | kubernetes-mcp |
+| 10 | Health Dashboard | Multi-tool (4 tools) | ambos |
+| 11 | Resource Provisioner | `createDeployment` + `deployDatabase` | openshift-mcp |
+| 12 | Node Capacity Monitor | `nodes_top` | kubernetes-mcp |
+| 13 | Pod Resource Usage (Top) | `pods_top` | kubernetes-mcp |
+| 14 | Namespace Inventory | `projects_list` | kubernetes-mcp |
+| 15 | PVC Storage Monitor | `resources_list` (PVCs) | kubernetes-mcp |
+| 16 | Operator Health Check | `resources_list` (Subscriptions) | kubernetes-mcp |
+| 17 | MCP Gateway Status | Multi-tool (3 tools) | kubernetes-mcp |
 
-## Cómo ejecutar con n8n (tool calling garantizado)
+Todos siguen: **Manual Trigger → Set Parameters → MCP Call → AI Analysis (LiteLLM) → Email Report (Mailpit)**
 
-1. Abrir n8n: `https://n8n.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com`
-2. Ir al workflow correspondiente (ej: `OpenShift Health Dashboard`)
-3. Hacer clic en **Execute Workflow**
-4. Ver el reporte por email en Mailpit: `https://n8n-mailpit.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com`
+---
 
-## Verificar la conexión directa con LiteLLM
+## URLs del entorno
+
+| Servicio | URL |
+|----------|-----|
+| OpenShift Console | `https://console-openshift-console.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com` |
+| n8n | `https://n8n.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com` |
+| Mailpit | `https://n8n-mailpit.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com` |
+| MCP Gateway | `https://mcp-gateway.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/mcp` |
+| MCP Inspector | `https://openshift-mcp-server-inspector-openshift-lightspeed.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com` |
+| LiteLLM UI | `https://openshift-mcp-server-litellm-openshift-lightspeed.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/ui` |
+
+---
+
+## Test con MCP Gateway (curl)
+
+```bash
+# 1. Initialize session
+SESSION=$(curl -sk -X POST \
+  https://mcp-gateway.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/mcp \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"test","version":"1.0"}}}' \
+  -D - 2>/dev/null | grep -i mcp-session-id | tr -d '\r' | awk -F': ' '{print $2}')
+
+# 2. Send initialized notification
+curl -sk -X POST \
+  https://mcp-gateway.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/mcp \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -H "Mcp-Session-Id: $SESSION" \
+  -d '{"jsonrpc":"2.0","method":"notifications/initialized"}'
+
+# 3. List all 38 federated tools
+curl -sk -X POST \
+  https://mcp-gateway.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/mcp \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -H "Mcp-Session-Id: $SESSION" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
+
+# 4. Call a tool (e.g. list pods in openshift-lightspeed)
+curl -sk -X POST \
+  https://mcp-gateway.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/mcp \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -H "Mcp-Session-Id: $SESSION" \
+  -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"k8s_pods_list_in_namespace","arguments":{"namespace":"openshift-lightspeed"}}}'
+```
+
+## Test con LiteLLM directo (curl)
 
 ```bash
 curl -sk https://openshift-mcp-server-litellm-openshift-lightspeed.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/v1/chat/completions \
   -H "Authorization: Bearer sk-openshift-mcp-1234" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "deepseek-r1-distill-qwen-14b",
+    "model": "llama-scout-17b",
     "messages": [{"role": "user", "content": "List all pods in openshift-lightspeed"}],
-    "tools": [{"type":"function","function":{"name":"pods_list_in_namespace","description":"List pods","parameters":{"type":"object","properties":{"namespace":{"type":"string"}},"required":["namespace"]}}}],
+    "tools": [{"type":"function","function":{"name":"pods_list_in_namespace","description":"List pods in namespace","parameters":{"type":"object","properties":{"namespace":{"type":"string"}},"required":["namespace"]}}}],
     "tool_choice": "auto",
     "max_tokens": 200
-  }' | python3 -m json.tool
+  }'
 ```
