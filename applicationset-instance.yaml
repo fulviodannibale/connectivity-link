@@ -709,3 +709,80 @@ spec:
           - CreateNamespace=true
           - SkipDryRunOnMissingResource=true
           - RespectIgnoreDifferences=true
+---
+# n8n: Helm chart from maximilianopizarro.github.io/n8n-helm-chart
+# Workflow automation platform deployed in openshift-lightspeed namespace.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: n8n
+  namespace: openshift-gitops
+spec:
+  goTemplate: true
+  generators:
+    - list:
+        elements:
+          - name: n8n
+            namespace: openshift-lightspeed
+            chartVersion: "1.16.0"
+            clusterDomain: cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+  template:
+    metadata:
+      name: "{{.name}}"
+      labels:
+        app.kubernetes.io/managed-by: argocd
+        argocd.argoproj.io/application-set-name: n8n
+    spec:
+      project: default
+      sources:
+        - repoURL: https://maximilianopizarro.github.io/n8n-helm-chart
+          chart: n8n
+          targetRevision: "{{.chartVersion}}"
+          helm:
+            releaseName: n8n
+            values: |
+              enableServiceLinks: false
+              podSecurityContext: {}
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+                readOnlyRootFilesystem: false
+                runAsNonRoot: true
+              route:
+                enabled: true
+                host: n8n.apps.{{.clusterDomain}}
+                tls:
+                  termination: edge
+              main:
+                persistence:
+                  enabled: true
+                  size: 5Gi
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{.namespace}}"
+      ignoreDifferences:
+        - group: ""
+          kind: Namespace
+          jsonPointers: ["/metadata/labels", "/metadata/annotations"]
+        - group: ""
+          kind: Service
+          jsonPointers: ["/spec/clusterIP", "/spec/clusterIPs"]
+        - group: apps
+          kind: Deployment
+          jsonPointers: ["/spec/template/metadata/annotations", "/metadata/annotations"]
+        - group: apps
+          kind: StatefulSet
+          jsonPointers: ["/spec/template/metadata/annotations", "/metadata/annotations"]
+        - group: policy
+          kind: PodDisruptionBudget
+          jsonPointers: ["/spec"]
+      syncPolicy:
+        automated:
+          selfHeal: true
+          prune: true
+        syncOptions:
+          - CreateNamespace=true
+          - SkipDryRunOnMissingResource=true
+          - RespectIgnoreDifferences=true
