@@ -784,6 +784,7 @@ spec:
                     - https://gitlab.com/maximilianoPizarro/connectivity-link/-/raw/main/n8n/workflows/workflow-security-audit.json
                     - https://gitlab.com/maximilianoPizarro/connectivity-link/-/raw/main/n8n/workflows/workflow-route-tls-expiry.json
                     - https://gitlab.com/maximilianoPizarro/connectivity-link/-/raw/main/n8n/workflows/workflow-event-anomaly-detector.json
+                    - https://gitlab.com/maximilianoPizarro/connectivity-link/-/raw/main/n8n/workflows/workflow-cluster-test-suite.json
       destination:
         server: https://kubernetes.default.svc
         namespace: "{{.namespace}}"

@@ -75,6 +75,16 @@ metadata:
 apiVersion: v1
 kind: Namespace
 metadata:
+  name: n8n-test
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+  labels:
+    managed-by: n8n-workflow
+    purpose: test-databases
+---
+apiVersion: v1
+kind: Namespace
+metadata:
   name: neuralbank-stack
   annotations:
     argocd.argoproj.io/sync-wave: "1"
