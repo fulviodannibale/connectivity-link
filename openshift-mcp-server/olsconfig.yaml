@@ -15,10 +15,10 @@ spec:
         credentialsSecretRef:
           name: llm-credentials
         models:
-          - name: llama-scout-17b
+          - name: deepseek-r1-distill-qwen-14b
   ols:
     defaultProvider: litellm
-    defaultModel: llama-scout-17b
+    defaultModel: deepseek-r1-distill-qwen-14b
     logLevel: INFO
     deployment:
       replicas: 1
