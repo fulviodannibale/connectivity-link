@@ -2,16 +2,28 @@
 
 ## Contexto: ¿Cómo funcionan las tools?
 
-OpenShift Lightspeed v1.0.10 descubre las tools de los MCP Servers configurados pero
-**la invocación real ocurre en el plugin del OpenShift Console** (no en la API `/v1/query`).
+OpenShift Lightspeed v1.0.10 descubre las tools de los MCP Servers, las envía como
+`tools=[]` en la API OpenAI, y ejecuta un **loop agéntico** (máx. 10 rounds) donde:
+
+1. El modelo retorna `tool_calls` estructurados
+2. OLS ejecuta las tools vía MCP
+3. OLS envía los resultados de vuelta al modelo
+4. El modelo genera la respuesta final con datos reales
+
+**Problema resuelto**: DeepSeek-R1-Distill ignora las tools cuando `tool_choice` no
+está explícitamente seteado a `"required"`. OLS envía `tool_choice=None` por defecto.
+Se desplegó un **tool-choice-proxy** entre OLS y LiteLLM que inyecta `tool_choice=required`
+solo cuando hay tools en el request (los health checks pasan sin modificación).
 
 | Capa | Tool calling real | Cómo usarlo |
 |------|:-----------------:|-------------|
 | OpenShift Console → Lightspeed plugin | ✅ Sí | Chat en el ícono `?` del Console |
+| API `/v1/streaming_query` (vía proxy) | ✅ Sí | `curl` con `media_type: application/json` |
 | n8n workflows (LiteLLM directo) | ✅ Sí | Ejecutar workflows en n8n |
-| `curl /v1/query` (API REST) | ❌ No (v1.0.10) | Solo texto, sin ejecución de tools |
 
 **Modelo activo**: `deepseek-r1-distill-qwen-14b` vía `https://litellm-prod.apps.maas.redhatworkshops.io/v1`
+
+**Arquitectura**: `OLS → tool-choice-proxy:4001 → LiteLLM:4000 → MaaS`
 
 ---
 
