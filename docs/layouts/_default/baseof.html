@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ if .Title }}{{ .Title }} | {{ end }}{{ .Site.Title }}</title>
+    <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ .Site.Params.description }}{{ end }}">
+
+    <link rel="icon" type="image/x-icon" href="{{ "favicon.ico" | relURL }}">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ .Permalink }}">
+    <meta property="og:title" content="{{ if .Title }}{{ .Title }}{{ else }}{{ .Site.Title }}{{ end }}">
+    <meta property="og:description" content="{{ with .Description }}{{ . }}{{ else }}{{ .Site.Params.description }}{{ end }}">
+    <meta property="og:image" content="{{ "images/connectivity_link.png" | absURL }}">
+
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:title" content="{{ if .Title }}{{ .Title }}{{ else }}{{ .Site.Title }}{{ end }}">
+    <meta property="twitter:image" content="{{ "images/connectivity_link.png" | absURL }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ "css/main.css" | relURL }}">
+</head>
+<body>
+    <header class="rh-site-header">
+        <div class="rh-site-header__container">
+            <div class="rh-site-header__brand">
+                <a href="{{ "/" | relURL }}" class="rh-site-header__logo">
+                    <img src="{{ "images/cnlink-transparent.png" | relURL }}" alt="Connectivity Link" width="48" height="48">
+                </a>
+                <div>
+                    <a href="{{ "/" | relURL }}" class="rh-site-header__title-link">
+                        <h1 class="rh-site-header__title">{{ .Site.Title }}</h1>
+                    </a>
+                    <p class="rh-site-header__subtitle">{{ .Site.Params.description }}</p>
+                </div>
+            </div>
+            <button class="nav-toggle" aria-label="Toggle navigation" onclick="document.querySelector('.rh-nav').classList.toggle('open')">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+        <nav class="rh-nav">
+            <div class="rh-nav__container">
+                {{ range .Site.Menus.main }}
+                <a href="{{ .URL | relURL }}" class="rh-nav__link{{ if eq $.RelPermalink .URL }} rh-nav__link--active{{ end }}">{{ .Name }}</a>
+                {{ end }}
+                <a href="{{ .Site.Params.gitlabRepo }}" class="rh-nav__link" target="_blank" rel="noopener">GitLab</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="rh-main">
+        <div class="rh-content">
+            {{ block "main" . }}{{ end }}
+        </div>
+    </main>
+
+    <footer class="rh-footer">
+        <div class="rh-footer__links">
+            <a href="{{ .Site.Params.gitlabRepo }}">GitLab Repository</a>
+            <a href="{{ .Site.Params.linkedin }}">LinkedIn</a>
+        </div>
+        <p>Content written by <strong>{{ .Site.Params.author }}</strong> - {{ .Site.Params.role }}</p>
+        <p>&copy; {{ now.Year }} Red Hat, Inc. | Built with Hugo</p>
+    </footer>
+
+    <script src="{{ "js/main.js" | relURL }}"></script>
+</body>
+</html>

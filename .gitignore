@@ -81,10 +81,10 @@ kubeconfig
 local/
 .local/
 
-# Documentation build
-docs/_site/
-docs/.jekyll-cache/
-docs/.sass-cache/
+# Documentation build (Hugo)
+docs/.hugo_build.lock
+docs/public/
+docs/resources/
 
 # Node modules (if any)
 node_modules/

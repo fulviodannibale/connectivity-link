@@ -1,0 +1,411 @@
+:root {
+    --rh-red: #CC0000;
+    --rh-red-light: #EE0000;
+    --rh-dark-bg: #1a1a1a;
+    --rh-darker-bg: #151515;
+    --rh-card-bg: #2d2d2d;
+    --rh-text: #e0e0e0;
+    --rh-text-muted: #a0a0a0;
+    --rh-border: #404040;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: 'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    color: var(--rh-text);
+    background-color: var(--rh-dark-bg);
+    font-size: 18px;
+}
+
+/* Header */
+.rh-site-header {
+    background-color: var(--rh-darker-bg);
+    border-bottom: 3px solid var(--rh-red);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.rh-site-header__container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.rh-site-header__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.rh-site-header__logo {
+    flex-shrink: 0;
+    line-height: 0;
+}
+
+.rh-site-header__title-link {
+    text-decoration: none;
+    color: #fff;
+}
+
+.rh-site-header__title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+    line-height: 1.2;
+    color: #fff;
+}
+
+.rh-site-header__subtitle {
+    font-size: 0.85rem;
+    font-weight: 400;
+    margin: 0.25rem 0 0;
+    opacity: 0.8;
+    line-height: 1.4;
+    color: var(--rh-text);
+    max-width: 700px;
+    display: none;
+}
+
+/* Navigation */
+.rh-nav {
+    background-color: var(--rh-card-bg);
+    border-bottom: 1px solid var(--rh-border);
+}
+
+.rh-nav__container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    display: flex;
+    gap: 0;
+}
+
+.rh-nav__link {
+    color: var(--rh-text);
+    text-decoration: none;
+    padding: 0.75rem 1.25rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.rh-nav__link:hover {
+    color: #fff;
+    background-color: rgba(255,255,255,0.05);
+    border-bottom-color: var(--rh-red);
+}
+
+.rh-nav__link--active {
+    color: #fff;
+    border-bottom-color: var(--rh-red);
+    background-color: rgba(255,255,255,0.03);
+}
+
+.nav-toggle {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.5rem;
+}
+
+.nav-toggle span {
+    display: block;
+    width: 24px;
+    height: 2px;
+    background-color: var(--rh-text);
+    transition: 0.3s;
+}
+
+/* Main content */
+.rh-main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+    min-height: calc(100vh - 200px);
+}
+
+.rh-content h1 {
+    color: var(--rh-red);
+    font-size: 2.25rem;
+    font-weight: 700;
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+    border-bottom: 3px solid var(--rh-red);
+    padding-bottom: 0.5rem;
+}
+
+.rh-content h1:first-child {
+    margin-top: 0;
+}
+
+.rh-content h2 {
+    color: #fff;
+    font-size: 1.75rem;
+    font-weight: 600;
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+.rh-content h3 {
+    color: #fff;
+    font-size: 1.375rem;
+    font-weight: 600;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+}
+
+.rh-content h4, .rh-content h5, .rh-content h6 {
+    color: #fff;
+    font-weight: 600;
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.rh-content p {
+    margin-bottom: 1rem;
+    line-height: 1.8;
+}
+
+.rh-content a {
+    color: var(--rh-red-light);
+    text-decoration: none;
+}
+
+.rh-content a:hover {
+    color: var(--rh-red);
+    text-decoration: underline;
+}
+
+.rh-content ul, .rh-content ol {
+    margin: 1rem 0;
+    padding-left: 2rem;
+}
+
+.rh-content li {
+    margin: 0.5rem 0;
+}
+
+.rh-content code {
+    background-color: var(--rh-card-bg);
+    color: #f0f0f0;
+    padding: 0.15em 0.4em;
+    border-radius: 3px;
+    font-family: 'Red Hat Mono', 'Courier New', monospace;
+    font-size: 0.9em;
+}
+
+.rh-content pre {
+    background-color: var(--rh-darker-bg);
+    color: #fff;
+    padding: 1.25rem;
+    border-radius: 4px;
+    overflow-x: auto;
+    border-left: 4px solid var(--rh-red);
+    margin: 1.5rem 0;
+    font-size: 0.875rem;
+    position: relative;
+}
+
+.rh-content pre code {
+    background-color: transparent;
+    color: #fff;
+    padding: 0;
+    font-size: 0.95em;
+}
+
+.copy-button {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background-color: var(--rh-card-bg);
+    color: var(--rh-text);
+    border: 1px solid var(--rh-border);
+    border-radius: 4px;
+    padding: 0.4rem 0.8rem;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-family: 'Red Hat Text', sans-serif;
+    transition: all 0.2s ease;
+}
+
+.copy-button:hover {
+    background-color: var(--rh-red);
+    color: #fff;
+    border-color: var(--rh-red);
+}
+
+.copy-button.copied {
+    background-color: #28a745;
+    border-color: #28a745;
+    color: #fff;
+}
+
+.rh-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    margin: 1.5rem auto;
+    border: 1px solid var(--rh-border);
+    display: block;
+}
+
+.rh-content img[alt*="badge"],
+.rh-content p[align="left"] img,
+.rh-content div[align="center"] img[src*="shields.io"] {
+    box-shadow: none;
+    border: none;
+    margin: 0.25rem;
+    display: inline-block;
+}
+
+.rh-content blockquote {
+    border-left: 4px solid var(--rh-red);
+    padding-left: 1.25rem;
+    margin: 1.5rem 0;
+    color: var(--rh-text-muted);
+    font-style: italic;
+}
+
+.rh-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+    font-size: 0.95em;
+}
+
+.rh-content table th, .rh-content table td {
+    padding: 0.75rem;
+    border: 1px solid var(--rh-border);
+}
+
+.rh-content table th {
+    background-color: var(--rh-card-bg);
+    color: var(--rh-red);
+    font-weight: 600;
+}
+
+.rh-content table tr:nth-child(even) {
+    background-color: #222;
+}
+
+.rh-content hr {
+    border: none;
+    border-top: 2px solid var(--rh-border);
+    margin: 2rem 0;
+}
+
+.rh-content div[align="center"] {
+    text-align: center;
+    margin: 1.5rem 0;
+}
+
+.rh-content div[align="center"] img {
+    margin: 1rem auto;
+    display: block;
+}
+
+/* Footer */
+.rh-footer {
+    background-color: var(--rh-darker-bg);
+    color: #fff;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    border-top: 1px solid var(--rh-border);
+}
+
+.rh-footer__links {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+}
+
+.rh-footer__links a {
+    color: #fff;
+    text-decoration: none;
+}
+
+.rh-footer__links a:hover {
+    color: var(--rh-red);
+}
+
+.rh-footer p {
+    margin: 0.25rem 0;
+    font-size: 0.9rem;
+    color: var(--rh-text-muted);
+}
+
+.rh-footer strong {
+    color: #fff;
+}
+
+/* Responsive */
+@media (min-width: 1024px) {
+    .rh-site-header__subtitle {
+        display: block;
+    }
+}
+
+@media (max-width: 768px) {
+    .rh-site-header__title {
+        font-size: 1.1rem;
+    }
+
+    .nav-toggle {
+        display: flex;
+    }
+
+    .rh-nav {
+        display: none;
+    }
+
+    .rh-nav.open {
+        display: block;
+    }
+
+    .rh-nav__container {
+        flex-direction: column;
+        padding: 0;
+    }
+
+    .rh-nav__link {
+        border-bottom: 1px solid var(--rh-border);
+        border-left: 3px solid transparent;
+    }
+
+    .rh-nav__link--active {
+        border-left-color: var(--rh-red);
+        border-bottom-color: var(--rh-border);
+    }
+
+    .rh-main {
+        padding: 1rem;
+    }
+
+    .rh-content h1 {
+        font-size: 1.75rem;
+    }
+
+    .rh-content h2 {
+        font-size: 1.375rem;
+    }
+
+    body {
+        font-size: 16px;
+    }
+}

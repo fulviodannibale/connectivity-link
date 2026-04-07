@@ -1,45 +1,38 @@
 # Connectivity Link Documentation Site
 
-Este sitio web está construido con Jekyll y utiliza el tema dark de Red Hat.
+This site is built with [Hugo](https://gohugo.io/) and uses a custom Red Hat dark theme.
 
-## Requisitos
+## Requirements
 
-- Ruby 2.7 o superior
-- Bundler gem
+- Hugo Extended (latest)
 
-## Instalación
-
-1. Instala las dependencias:
+## Run locally
 
 ```bash
-bundle install
+cd docs
+hugo server
 ```
 
-## Ejecutar el sitio localmente
+The site will be available at `http://localhost:1313/connectivity-link/`
 
-Para ejecutar el servidor de desarrollo de Jekyll:
+## Build for production
 
 ```bash
-bundle exec jekyll serve
+hugo --source docs --minify -d public
 ```
 
-El sitio estará disponible en `http://localhost:4000`
+Static files will be generated in the `public/` directory.
 
-## Construir para producción
+## Structure
 
-Para generar el sitio estático:
+- `hugo.toml` — Hugo configuration
+- `content/` — Markdown pages
+- `layouts/` — HTML templates
+- `static/` — CSS, JS, images, favicon
+- `diagrams/` — Mermaid source files (.mmd)
 
-```bash
-bundle exec jekyll build
-```
+## Deployment
 
-Los archivos generados estarán en el directorio `_site/`.
+The site deploys automatically to GitLab Pages via `.gitlab-ci.yml` on every push to `main`.
 
-## Estructura
-
-- `_config.yml` - Configuración de Jekyll
-- `_layouts/` - Plantillas HTML
-- `assets/css/` - Estilos CSS
-- `index.md` - Página principal
-- Todos los recursos (imágenes, favicon) están en la raíz de `docs/` y son servidos públicamente
-
+URL: `https://maximilianopizarro.gitlab.io/connectivity-link/`

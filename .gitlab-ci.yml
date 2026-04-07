@@ -1,0 +1,10 @@
+image: registry.gitlab.com/pages/hugo/hugo_extended:latest
+
+pages:
+  script:
+    - hugo --source docs --minify -d $CI_PROJECT_DIR/public
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"

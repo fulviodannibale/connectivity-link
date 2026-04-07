@@ -1,0 +1,6 @@
+<div align="center" style="margin: 1.875rem 0;">
+  <img src="{{ (.Get "src") | relURL }}"
+       {{ with .Get "width" }}width="{{ . }}"{{ end }}
+       {{ with .Get "alt" }}alt="{{ . }}"{{ end }}
+       style="max-width: 100%; height: auto;">
+</div>

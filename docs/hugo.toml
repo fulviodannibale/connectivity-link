@@ -1,0 +1,32 @@
+baseURL = "https://maximilianopizarro.gitlab.io/connectivity-link/"
+languageCode = "en"
+title = "Connectivity Link"
+[params]
+  description = "Zero Trust Architecture: Automate the installation with OpenShift GitOps of Connectivity Link, Service Mesh 3, Red Hat Build of Keycloak, and a full-stack application secured with Authorino (OIDC) and rate limiting on OpenShift 4.20+"
+  author = "Maximiliano Pizarro"
+  role = "Specialist Solution Architect at Red Hat LATAM"
+  gitlabRepo = "https://gitlab.com/maximilianoPizarro/connectivity-link"
+  linkedin = "https://www.linkedin.com/in/maximiliano-gregorio-pizarro-consultor-it"
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
+  [markup.highlight]
+    style = "monokai"
+    noClasses = false
+
+[[menus.main]]
+  name = "Home"
+  url = "/"
+  weight = 1
+
+[[menus.main]]
+  name = "Architecture AI/MCP"
+  url = "/architecture/"
+  weight = 2
+
+[[menus.main]]
+  name = "Lightspeed Prompts"
+  url = "/lightspeed-prompts/"
+  weight = 3
