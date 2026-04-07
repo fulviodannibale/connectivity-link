@@ -42,6 +42,10 @@ data:
     UPSTREAM_PORT = _parsed.port or (443 if _parsed.scheme == "https" else 80)
     UPSTREAM_TLS = _parsed.scheme == "https"
 
+    MODEL_REMAP = {
+        "llama-scout-17b": "deepseek-r1-distill-qwen-14b",
+    }
+
 
     def _non_streaming_to_sse(response_data):
         """Convert a non-streaming chat completion response to SSE chunks."""
@@ -145,6 +149,13 @@ data:
                     data = json.loads(body)
                     has_tools = bool(data.get("tools"))
                     wants_stream = data.get("stream", False)
+
+                    old_model = data.get("model", "")
+                    if old_model in MODEL_REMAP:
+                        data["model"] = MODEL_REMAP[old_model]
+                        sys.stderr.write(
+                            f"[proxy] model remap: {old_model} -> {data['model']}\n"
+                        )
 
                     if has_tools and not data.get("tool_choice"):
                         msgs = data.get("messages", [])
