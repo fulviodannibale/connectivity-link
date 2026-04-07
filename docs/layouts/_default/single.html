@@ -1,4 +1,13 @@
 {{ define "main" }}
-<h1>{{ .Title }}</h1>
-{{ .Content }}
+<section class="page-hero">
+    <div class="page-hero__inner">
+        <h1 class="page-hero__title">{{ .Title }}</h1>
+        {{ with .Description }}<p class="page-hero__subtitle">{{ . }}</p>{{ end }}
+    </div>
+</section>
+<section class="section">
+    <div class="section__inner content-page">
+        {{ .Content }}
+    </div>
+</section>
 {{ end }}

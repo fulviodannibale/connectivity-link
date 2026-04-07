@@ -20,50 +20,61 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700;900&family=Red+Hat+Text:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ "css/main.css" | relURL }}">
 </head>
 <body>
-    <header class="rh-site-header">
-        <div class="rh-site-header__container">
-            <div class="rh-site-header__brand">
-                <a href="{{ "/" | relURL }}" class="rh-site-header__logo">
-                    <img src="{{ "images/cnlink-transparent.png" | relURL }}" alt="Connectivity Link" width="48" height="48">
-                </a>
-                <div>
-                    <a href="{{ "/" | relURL }}" class="rh-site-header__title-link">
-                        <h1 class="rh-site-header__title">{{ .Site.Title }}</h1>
-                    </a>
-                    <p class="rh-site-header__subtitle">{{ .Site.Params.description }}</p>
-                </div>
-            </div>
-            <button class="nav-toggle" aria-label="Toggle navigation" onclick="document.querySelector('.rh-nav').classList.toggle('open')">
-                <span></span><span></span><span></span>
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a href="{{ "/" | relURL }}" class="site-header__brand">
+                <img src="{{ "images/cnlink-transparent.png" | relURL }}" alt="" width="36" height="36">
+                <span class="site-header__title">{{ .Site.Title }}</span>
+            </a>
+            <button class="site-header__toggle" aria-label="Toggle navigation" onclick="document.querySelector('.site-nav').classList.toggle('open')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
             </button>
-        </div>
-        <nav class="rh-nav">
-            <div class="rh-nav__container">
+            <nav class="site-nav">
                 {{ range .Site.Menus.main }}
-                <a href="{{ .URL | relURL }}" class="rh-nav__link{{ if eq $.RelPermalink .URL }} rh-nav__link--active{{ end }}">{{ .Name }}</a>
+                <a href="{{ .URL | relURL }}" class="site-nav__link{{ if eq $.RelPermalink .URL }} site-nav__link--active{{ end }}">{{ .Name }}</a>
                 {{ end }}
-                <a href="{{ .Site.Params.gitlabRepo }}" class="rh-nav__link" target="_blank" rel="noopener">GitLab</a>
-            </div>
-        </nav>
+                <a href="{{ .Site.Params.gitlabRepo }}" class="site-nav__link" target="_blank" rel="noopener">GitLab</a>
+            </nav>
+        </div>
     </header>
 
-    <main class="rh-main">
-        <div class="rh-content">
-            {{ block "main" . }}{{ end }}
-        </div>
-    </main>
+    {{ block "main" . }}{{ end }}
 
-    <footer class="rh-footer">
-        <div class="rh-footer__links">
-            <a href="{{ .Site.Params.gitlabRepo }}">GitLab Repository</a>
-            <a href="{{ .Site.Params.linkedin }}">LinkedIn</a>
+    <footer class="site-footer">
+        <div class="site-footer__inner">
+            <div class="site-footer__grid">
+                <div class="site-footer__col">
+                    <div class="site-footer__brand">
+                        <img src="{{ "images/cnlink-transparent.png" | relURL }}" alt="" width="32" height="32">
+                        <strong>Connectivity Link</strong>
+                    </div>
+                    <p class="site-footer__desc">{{ .Site.Params.description }}</p>
+                </div>
+                <div class="site-footer__col">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="{{ "/" | relURL }}">Home</a></li>
+                        <li><a href="{{ "/architecture/" | relURL }}">Architecture AI/MCP</a></li>
+                        <li><a href="{{ "/lightspeed-prompts/" | relURL }}">Lightspeed Prompts</a></li>
+                    </ul>
+                </div>
+                <div class="site-footer__col">
+                    <h4>Resources</h4>
+                    <ul>
+                        <li><a href="{{ .Site.Params.gitlabRepo }}" target="_blank" rel="noopener">GitLab Repository</a></li>
+                        <li><a href="{{ .Site.Params.linkedin }}" target="_blank" rel="noopener">LinkedIn</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="site-footer__bottom">
+                <p>Created by <strong>{{ .Site.Params.author }}</strong> &mdash; {{ .Site.Params.role }}</p>
+                <p>&copy; {{ now.Year }} Red Hat, Inc. | Built with Hugo</p>
+            </div>
         </div>
-        <p>Content written by <strong>{{ .Site.Params.author }}</strong> - {{ .Site.Params.role }}</p>
-        <p>&copy; {{ now.Year }} Red Hat, Inc. | Built with Hugo</p>
     </footer>
 
     <script src="{{ "js/main.js" | relURL }}"></script>
@@ -73,33 +84,33 @@
             startOnLoad: true,
             theme: 'dark',
             themeVariables: {
-                primaryColor: '#CC0000',
+                primaryColor: '#1a73e8',
                 primaryTextColor: '#e0e0e0',
-                primaryBorderColor: '#CC0000',
-                lineColor: '#888',
-                secondaryColor: '#2d2d2d',
-                tertiaryColor: '#1a1a1a',
+                primaryBorderColor: '#1a73e8',
+                lineColor: '#5f6368',
+                secondaryColor: '#1e293b',
+                tertiaryColor: '#0f172a',
                 nodeTextColor: '#e0e0e0',
-                mainBkg: '#2d2d2d',
-                nodeBorder: '#CC0000',
-                clusterBkg: '#1e1e1e',
-                clusterBorder: '#555',
+                mainBkg: '#1e293b',
+                nodeBorder: '#1a73e8',
+                clusterBkg: '#0f172a',
+                clusterBorder: '#334155',
                 titleColor: '#e0e0e0',
-                edgeLabelBackground: '#1a1a1a',
-                actorBkg: '#2d2d2d',
-                actorBorder: '#CC0000',
+                edgeLabelBackground: '#0f172a',
+                actorBkg: '#1e293b',
+                actorBorder: '#1a73e8',
                 actorTextColor: '#e0e0e0',
                 signalColor: '#e0e0e0',
                 signalTextColor: '#e0e0e0',
-                labelBoxBkgColor: '#2d2d2d',
-                labelBoxBorderColor: '#CC0000',
+                labelBoxBkgColor: '#1e293b',
+                labelBoxBorderColor: '#1a73e8',
                 labelTextColor: '#e0e0e0',
                 loopTextColor: '#e0e0e0',
-                noteBkgColor: '#2d2d2d',
+                noteBkgColor: '#1e293b',
                 noteTextColor: '#e0e0e0',
-                noteBorderColor: '#CC0000',
-                activationBkgColor: '#2d2d2d',
-                activationBorderColor: '#CC0000',
+                noteBorderColor: '#1a73e8',
+                activationBkgColor: '#1e293b',
+                activationBorderColor: '#1a73e8',
                 sequenceNumberColor: '#fff'
             },
             flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis' },
