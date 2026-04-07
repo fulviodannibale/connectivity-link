@@ -2,7 +2,7 @@ image: registry.gitlab.com/pages/hugo/hugo_extended:latest
 
 pages:
   script:
-    - hugo --source docs --minify -d $CI_PROJECT_DIR/public
+    - hugo --source docs --minify --baseURL "$CI_PAGES_URL/" -d $CI_PROJECT_DIR/public
   artifacts:
     paths:
       - public
