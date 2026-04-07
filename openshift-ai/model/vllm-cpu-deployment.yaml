@@ -1,0 +1,141 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: openshift-ai-models
+  labels:
+    app.openshift.io/runtime: ai
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: vllm-model-cache
+  namespace: openshift-ai-models
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 20Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm-cpu
+  namespace: openshift-ai-models
+  labels:
+    app: vllm-cpu
+    app.kubernetes.io/name: vllm-cpu
+    app.kubernetes.io/part-of: openshift-ai
+    app.openshift.io/runtime: python
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: vllm-cpu
+  template:
+    metadata:
+      labels:
+        app: vllm-cpu
+        app.kubernetes.io/name: vllm-cpu
+    spec:
+      containers:
+        - name: vllm
+          image: quay.io/rh-aiservices-bu/vllm-openai-ubi9:0.6.2
+          command:
+            - python
+            - -m
+            - vllm.entrypoints.openai.api_server
+          args:
+            - --port=8080
+            - --model=Qwen/Qwen2.5-7B-Instruct
+            - --served-model-name=qwen-2.5-7b-cpu
+            - --dtype=bfloat16
+            - --device=cpu
+            - --max-model-len=4096
+            - --enforce-eager
+            - --download-dir=/models
+            - --cpu-offload-gb=0
+          env:
+            - name: HOME
+              value: /tmp
+            - name: VLLM_CPU_KVCACHE_SPACE
+              value: "4"
+            - name: HF_HOME
+              value: /models
+            - name: HUGGING_FACE_HUB_TOKEN
+              value: ""
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+              name: http
+          resources:
+            requests:
+              cpu: "8"
+              memory: 24Gi
+            limits:
+              cpu: "16"
+              memory: 32Gi
+          volumeMounts:
+            - name: model-cache
+              mountPath: /models
+            - name: shm
+              mountPath: /dev/shm
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 120
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 20
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 180
+            periodSeconds: 60
+            timeoutSeconds: 10
+            failureThreshold: 5
+      volumes:
+        - name: model-cache
+          persistentVolumeClaim:
+            claimName: vllm-model-cache
+        - name: shm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 2Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vllm-cpu
+  namespace: openshift-ai-models
+  labels:
+    app: vllm-cpu
+spec:
+  selector:
+    app: vllm-cpu
+  ports:
+    - port: 8080
+      targetPort: 8080
+      protocol: TCP
+      name: http
+  type: ClusterIP
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: vllm-cpu
+  namespace: openshift-ai-models
+  labels:
+    app: vllm-cpu
+spec:
+  to:
+    kind: Service
+    name: vllm-cpu
+  port:
+    targetPort: http
+  tls:
+    termination: edge

@@ -80,6 +80,18 @@ spec:
             path: mcp-gateway
             sync_wave: "9"
             app_type: kustomize
+          # OpenShift AI: operators + DataScienceCluster
+          - name: openshift-ai-base
+            namespace: redhat-ods-operator
+            path: openshift-ai/base
+            sync_wave: "2"
+            app_type: kustomize
+          # OpenShift AI: vLLM CPU model deployment (fallback)
+          - name: openshift-ai-model
+            namespace: openshift-ai-models
+            path: openshift-ai/model
+            sync_wave: "10"
+            app_type: kustomize
   template:
     metadata:
       name: '{{.name}}'
