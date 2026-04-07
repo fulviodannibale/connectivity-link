@@ -1,47 +1,131 @@
 # OpenShift Lightspeed + MCP Server — Prompts de Prueba
 
-## Arquitectura
+## Arquitectura completa
 
 ```
-                                    ┌─────────────────────┐
-                                    │  OpenShift Console   │
-                                    │  Lightspeed Plugin   │
-                                    └──────────┬──────────┘
-                                               │
-                                    ┌──────────▼──────────┐
-                                    │  lightspeed-app-svr  │
-                                    │   (OLS v1.0.10)      │
-                                    └──┬──────────────┬───┘
-                                       │              │
-                              ┌────────▼────────┐     │  MCP Protocol
-                              │ tool-choice-proxy│     │
-                              │   :4001 (Python) │     │
-                              └────────┬────────┘     │
-                                       │              │
-                              ┌────────▼────────┐     │
-                              │   LiteLLM :4000  │     │
-                              │ → MaaS endpoint  │     │
-                              └─────────────────┘     │
-                                                      │
-              ┌───────────────────────────────────────┼───────────────────┐
-              │                                       │                   │
-   ┌──────────▼──────────┐              ┌─────────────▼────────┐   ┌─────▼──────────┐
-   │ openshift-mcp-server │              │ kubernetes-mcp-server │   │  MCP Gateway   │
-   │  Quarkus :8080       │              │     Go :8085          │   │ (Kuadrant)     │
-   │  19 tools (ocp_*)    │              │  19 tools (k8s_*)     │   │ 38 tools       │
-   └──────────────────────┘              └──────────────────────┘   └────────────────┘
+ ┌──────────────────────────────────────────────────────────────────────────────────────┐
+ │                              CLIENTES EXTERNOS                                       │
+ │                                                                                      │
+ │  ┌──────────────────┐   ┌──────────────┐   ┌──────────────────┐   ┌──────────────┐  │
+ │  │ OpenShift Console │   │   n8n :443    │   │  MCP Inspector   │   │  curl / SDK  │  │
+ │  │ Lightspeed Plugin │   │  Workflows   │   │                  │   │              │  │
+ │  └────────┬─────────┘   └──────┬───────┘   └───────┬──────────┘   └──────┬───────┘  │
+ └───────────┼────────────────────┼────────────────────┼─────────────────────┼──────────┘
+             │                    │                    │                     │
+ ════════════╪════════════════════╪════════════════════╪═════════════════════╪══════════
+             │                    │                    │                     │
+ ┌───────────┼────────────────────┼────────────────────┼─────────────────────┼──────────┐
+ │ NAMESPACE │ openshift-lightsp. │                    │                     │          │
+ │           ▼                    │                    │                     │          │
+ │ ┌─────────────────────┐       │                    │                     │          │
+ │ │ lightspeed-app-svr  │       │                    │                     │          │
+ │ │  (OLS v1.0.10)      │       │                    │                     │          │
+ │ │  featureGate: MCP   │       │                    │                     │          │
+ │ └──┬──────────────┬───┘       │                    │                     │          │
+ │    │ OpenAI API   │ MCP Proto │                    │                     │          │
+ │    │              │ (direct)  │                    │                     │          │
+ │    ▼              │           │                    │                     │          │
+ │ ┌──────────────┐  │           │                    │                     │          │
+ │ │tool-choice-  │  │           │                    │                     │          │
+ │ │proxy :4001   │  │           │                    │                     │          │
+ │ │┄┄┄┄┄┄┄┄┄┄┄┄┄┄│  │           │                    │                     │          │
+ │ │• model remap │  │           │                    │                     │          │
+ │ │  llama→deep- │  │           │                    │                     │          │
+ │ │  seek-r1     │  │           │                    │                     │          │
+ │ │• tool_choice │  │           │                    │                     │          │
+ │ │  injection   │  │           │                    │                     │          │
+ │ │• SSE bridge  │  │           │                    │                     │          │
+ │ │• budget fail │  │           │                    │                     │          │
+ │ │  → fallback  │  │           │                    │                     │          │
+ │ │  qwen-cpu    │  │           │                    │                     │          │
+ │ └──────┬───────┘  │           │                    │                     │          │
+ │        │          │           │                    │                     │          │
+ │        ▼          │           │                    │                     │          │
+ │ ┌──────────────┐  │           ▼                    │                     │          │
+ │ │ LiteLLM :4000│  │    ┌──────────────┐            │                     │          │
+ │ │ ┄┄┄┄┄┄┄┄┄┄┄┄ │◄─┼───│  n8n :5678   │            │                     │          │
+ │ │ models DB:   │  │    │ 17 workflows │            │                     │          │
+ │ │ • deepseek   │  │    │ + Mailpit    │            │                     │          │
+ │ │ • llama-scout│  │    └──────────────┘            │                     │          │
+ │ │ • qwen-cpu   │  │                                │                     │          │
+ │ │ PostgreSQL   │  │           ┌─────────────────────────────────┐        │          │
+ │ └──────┬───────┘  │           │                                 │        │          │
+ │        │          │           │                                 │        │          │
+ │   ┌────┴────┐     │    ┌──────▼──────────┐     ┌───────────────▼──┐     │          │
+ │   │ budget  │     ├───▶│ openshift-mcp   │     │ kubernetes-mcp   │     │          │
+ │   │ ok?     │     │    │ server :8080    │     │ server :8085     │     │          │
+ │   └──┬──┬──┘     │    │ Quarkus (19 t.) │     │ Go (19 tools)    │     │          │
+ │   yes│  │no      │    │ ocp_* prefix    │     │ k8s_* prefix     │     │          │
+ │      │  │        │    └────────┬─────────┘     └────────┬─────────┘     │          │
+ │      ▼  ▼        │            │                         │               │          │
+ │ ┌────────────┐   │            │    cluster-admin        │               │          │
+ │ │            │   │            ▼                         ▼               │          │
+ └─┤────────────┼───┘     ┌──────────────────────────────────────┐        │          │
+   │            │         │         Kubernetes API Server        │        │          │
+   │            │         └──────────────────────────────────────┘        │          │
+   │            │                                                         │          │
+ ┌─┤────────────┼─────────────────────────────────────────────────────────┼──────────┘
+ │ │            │  NAMESPACE: mcp-system                                  │
+ │ │            │                                                         │
+ │ │            │  ┌───────────────────────────────────────────┐          │
+ │ │            │  │         MCP Gateway (Kuadrant/Envoy)      │◄─────────┘
+ │ │            │  │  mcp-controller + mcp-gateway + istio     │
+ │ │            │  │  ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄ │
+ │ │            │  │  Agrega MCP servers con prefijos:         │
+ │ │            │  │  • ocp_* → openshift-mcp-server           │
+ │ │            │  │  • k8s_* → kubernetes-mcp-server          │
+ │ │            │  │  38 tools federados en /mcp               │
+ │ │            │  └───────────────────────────────────────────┘
+ │ │            │
+ └─┤────────────┼──────────────────────────────────────────────────────────────────────┐
+   │            │  NAMESPACE: openshift-ai-models                                      │
+   │            │                                                                      │
+   │  ┌────────▼────────┐                                                              │
+   │  │  MaaS LiteLLM   │    ┌─────────────────────────────────────┐                   │
+   │  │ deepseek-r1 /   │    │  vLLM CPU (KServe InferenceService) │                   │
+   │  │ llama-scout     │    │  Qwen2.5-7B-Instruct :8080          │                   │
+   │  │ (EXTERNO)       │    │  served-model: qwen-2.5-7b-cpu      │                   │
+   │  └─────────────────┘    │  RHOAI + Serverless operators       │                   │
+   │                         │  ~170s/respuesta en CPU              │                   │
+   │                         └─────────────────────────────────────┘                   │
+   └───────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Modelo activo**: `llama-scout-17b` via `https://litellm-prod.apps.maas.redhatworkshops.io/v1`
+### Flujo de datos (OLS → Tool Call → Respuesta)
 
-**tool-choice-proxy**: Inyecta `tool_choice=auto` cuando OLS envía tools en el request.
-El `querySystemPrompt` instruye al modelo a priorizar tools sobre documentación RAG.
+```
+1. Usuario pregunta en Lightspeed Console
+2. OLS recibe la pregunta + descubre tools via MCP (directo a los MCP servers)
+3. OLS envía chat/completions al proxy :4001
+4. Proxy: remap modelo (llama→deepseek), inyecta tool_choice, stream=false
+5. LiteLLM envía a MaaS (deepseek-r1-distill-qwen-14b)
+   └─ Si budget error → proxy reintenta con qwen-2.5-7b-cpu (local)
+6. Modelo responde con tool_call (ej: checkClusterHealth)
+7. Proxy convierte respuesta a SSE stream para OLS
+8. OLS ejecuta la tool via MCP server directo
+9. OLS envía resultado al modelo para generar respuesta final
+```
+
+### Por qué existe cada componente
+
+| Componente | Propósito | Necesario? |
+|-----------|-----------|:----------:|
+| **tool-choice-proxy** | Arregla bugs de OLS: streaming, tool_choice, model remap, fallback CPU | ✅ Sí (bug OLS v1.0.10) |
+| **MCP Gateway** | Endpoint unificado para clientes externos (n8n, curl, SDK) | ✅ Para externos |
+| **LiteLLM** | Proxy multi-modelo con PostgreSQL, API keys, rate limiting | ✅ Gestión modelos |
+| **vLLM CPU** | Modelo local fallback cuando MaaS no disponible | ✅ Resiliencia |
+| **openshift-mcp-server** | Tools Quarkus para OpenShift (ocp_*) | ✅ Core |
+| **kubernetes-mcp-server** | Tools Go para Kubernetes (k8s_*) | ✅ Core |
+
+**Modelo activo**: `deepseek-r1-distill-qwen-14b` via MaaS (remapeado por proxy desde `llama-scout-17b`)
+**Modelo fallback**: `qwen-2.5-7b-cpu` local via OpenShift AI (vLLM CPU, ~170s/respuesta)
 
 | Canal | Tool calling | URL |
 |-------|:-----------:|-----|
 | Console Lightspeed plugin | ✅ | `https://console-openshift-console.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com` |
 | n8n workflows (LiteLLM) | ✅ | `https://n8n.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com` |
-| MCP Gateway (agregado) | ✅ | `https://mcp-gateway.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/mcp` |
+| MCP Gateway (38 tools) | ✅ | `https://mcp-gateway.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/mcp` |
+| RHOAI Dashboard | ✅ | `https://rhods-dashboard-redhat-ods-applications.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com` |
 
 ---
 
