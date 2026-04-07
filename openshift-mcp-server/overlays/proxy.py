@@ -36,6 +36,10 @@ MODEL_REMAP = {
     "llama-scout-17b": "deepseek-r1-distill-qwen-14b",
 }
 
+FALLBACK_MODEL = os.environ.get("FALLBACK_MODEL", "qwen-2.5-7b-cpu")
+
+FALLBACK_ERRORS = {"budget_exceeded", "ExceededBudget"}
+
 
 def _non_streaming_to_sse(response_data):
     """Convert a non-streaming chat completion response to SSE chunks."""
@@ -189,6 +193,51 @@ class ProxyHandler(http.server.BaseHTTPRequestHandler):
         try:
             conn.request(self.command, self.path, body=body, headers=fwd_headers)
             resp = conn.getresponse()
+
+            if (self.path == "/v1/chat/completions"
+                    and resp.status == 400 and FALLBACK_MODEL):
+                peek = resp.read()
+                conn.close()
+                try:
+                    err_data = json.loads(peek)
+                    err_msg = err_data.get("error", {}).get("message", "")
+                    err_type = err_data.get("error", {}).get("type", "")
+                except (json.JSONDecodeError, KeyError):
+                    err_msg = peek.decode("utf-8", errors="replace")
+                    err_type = ""
+
+                if any(kw in err_msg or kw in err_type for kw in FALLBACK_ERRORS):
+                    sys.stderr.write(
+                        f"[proxy] budget error detected, falling back to {FALLBACK_MODEL}\n"
+                    )
+                    fb_data = json.loads(body)
+                    fb_data["model"] = FALLBACK_MODEL
+                    if fb_data.get("tool_choice") == "required":
+                        fb_data["tool_choice"] = "auto"
+                    body = json.dumps(fb_data).encode()
+                    fwd_headers["Content-Length"] = str(len(body))
+
+                    if UPSTREAM_TLS:
+                        conn = http.client.HTTPSConnection(
+                            UPSTREAM_HOST, UPSTREAM_PORT, timeout=600,
+                            context=ssl.create_default_context(),
+                        )
+                    else:
+                        conn = http.client.HTTPConnection(
+                            UPSTREAM_HOST, UPSTREAM_PORT, timeout=600,
+                        )
+                    conn.request(self.command, self.path, body=body, headers=fwd_headers)
+                    resp = conn.getresponse()
+                    sys.stderr.write(
+                        f"[proxy] fallback response status: {resp.status}\n"
+                    )
+                else:
+                    self.send_response(400)
+                    self.send_header("Content-Length", str(len(peek)))
+                    self.end_headers()
+                    self.wfile.write(peek)
+                    self.wfile.flush()
+                    return
 
             if (self.path == "/v1/chat/completions"
                     and has_tools and wants_stream):
