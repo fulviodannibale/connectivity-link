@@ -42,26 +42,25 @@ spec:
     spec:
       containers:
         - name: vllm
-          image: quay.io/rh-aiservices-bu/vllm-openai-ubi9:0.6.2
+          image: quay.io/rh-aiservices-bu/vllm-cpu-openai-ubi9:0.3
           command:
             - python
             - -m
             - vllm.entrypoints.openai.api_server
           args:
             - --port=8080
-            - --model=Qwen/Qwen2.5-7B-Instruct
-            - --served-model-name=qwen-2.5-7b-cpu
+            - --model=TinyLlama/TinyLlama-1.1B-Chat-v1.0
+            - --served-model-name=tinyllama-cpu
             - --dtype=bfloat16
             - --device=cpu
-            - --max-model-len=4096
+            - --max-model-len=2048
             - --enforce-eager
             - --download-dir=/models
-            - --cpu-offload-gb=0
           env:
             - name: HOME
               value: /tmp
             - name: VLLM_CPU_KVCACHE_SPACE
-              value: "4"
+              value: "2"
             - name: HF_HOME
               value: /models
             - name: HUGGING_FACE_HUB_TOKEN
@@ -72,11 +71,11 @@ spec:
               name: http
           resources:
             requests:
-              cpu: "8"
-              memory: 24Gi
+              cpu: "4"
+              memory: 8Gi
             limits:
-              cpu: "16"
-              memory: 32Gi
+              cpu: "8"
+              memory: 12Gi
           volumeMounts:
             - name: model-cache
               mountPath: /models
