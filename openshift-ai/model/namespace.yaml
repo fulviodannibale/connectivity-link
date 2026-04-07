@@ -5,3 +5,4 @@ metadata:
   labels:
     opendatahub.io/dashboard: "true"
     modelmesh-enabled: "false"
+    app.openshift.io/runtime: ai
