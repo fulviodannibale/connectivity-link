@@ -5,111 +5,145 @@ description: "Complete architecture diagram of the AI and MCP integration with O
 
 ## Complete Architecture
 
-```
- ┌──────────────────────────────────────────────────────────────────────────────────────┐
- │                              EXTERNAL CLIENTS                                       │
- │                                                                                      │
- │  ┌──────────────────┐   ┌──────────────┐   ┌──────────────────┐   ┌──────────────┐  │
- │  │ OpenShift Console │   │   n8n :443    │   │  MCP Inspector   │   │  curl / SDK  │  │
- │  │ Lightspeed Plugin │   │  Workflows   │   │                  │   │              │  │
- │  └────────┬─────────┘   └──────┬───────┘   └───────┬──────────┘   └──────┬───────┘  │
- └───────────┼────────────────────┼────────────────────┼─────────────────────┼──────────┘
-             │                    │                    │                     │
- ════════════╪════════════════════╪════════════════════╪═════════════════════╪══════════
-             │                    │                    │                     │
- ┌───────────┼────────────────────┼────────────────────┼─────────────────────┼──────────┐
- │ NAMESPACE │ openshift-lightsp. │                    │                     │          │
- │           ▼                    │                    │                     │          │
- │ ┌─────────────────────┐       │                    │                     │          │
- │ │ lightspeed-app-svr  │       │                    │                     │          │
- │ │  (OLS v1.0.10)      │       │                    │                     │          │
- │ │  featureGate: MCP   │       │                    │                     │          │
- │ └──┬──────────────┬───┘       │                    │                     │          │
- │    │ OpenAI API   │ MCP Proto │                    │                     │          │
- │    │              │ (direct)  │                    │                     │          │
- │    ▼              │           │                    │                     │          │
- │ ┌──────────────┐  │           │                    │                     │          │
- │ │tool-choice-  │  │           │                    │                     │          │
- │ │proxy :4001   │  │           │                    │                     │          │
- │ │┄┄┄┄┄┄┄┄┄┄┄┄┄┄│  │           │                    │                     │          │
- │ │• model remap │  │           │                    │                     │          │
- │ │  llama→deep- │  │           │                    │                     │          │
- │ │  seek-r1     │  │           │                    │                     │          │
- │ │• tool_choice │  │           │                    │                     │          │
- │ │  injection   │  │           │                    │                     │          │
- │ │• SSE bridge  │  │           │                    │                     │          │
- │ │• budget fail │  │           │                    │                     │          │
- │ │  → fallback  │  │           │                    │                     │          │
- │ │  qwen-cpu    │  │           │                    │                     │          │
- │ └──────┬───────┘  │           │                    │                     │          │
- │        │          │           │                    │                     │          │
- │        ▼          │           │                    │                     │          │
- │ ┌──────────────┐  │           ▼                    │                     │          │
- │ │ LiteLLM :4000│  │    ┌──────────────┐            │                     │          │
- │ │ ┄┄┄┄┄┄┄┄┄┄┄┄ │◄─┼───│  n8n :5678   │            │                     │          │
- │ │ models DB:   │  │    │ 17 workflows │            │                     │          │
- │ │ • deepseek   │  │    │ + Mailpit    │            │                     │          │
- │ │ • llama-scout│  │    └──────────────┘            │                     │          │
- │ │ • qwen-cpu   │  │                                │                     │          │
- │ │ PostgreSQL   │  │           ┌─────────────────────────────────┐        │          │
- │ └──────┬───────┘  │           │                                 │        │          │
- │        │          │           │                                 │        │          │
- │   ┌────┴────┐     │    ┌──────▼──────────┐     ┌───────────────▼──┐     │          │
- │   │ budget  │     ├───▶│ openshift-mcp   │     │ kubernetes-mcp   │     │          │
- │   │ ok?     │     │    │ server :8080    │     │ server :8085     │     │          │
- │   └──┬──┬──┘     │    │ Quarkus (19 t.) │     │ Go (19 tools)    │     │          │
- │   yes│  │no      │    │ ocp_* prefix    │     │ k8s_* prefix     │     │          │
- │      │  │        │    └────────┬─────────┘     └────────┬─────────┘     │          │
- │      ▼  ▼        │            │                         │               │          │
- │ ┌────────────┐   │            │    cluster-admin        │               │          │
- │ │            │   │            ▼                         ▼               │          │
- └─┤────────────┼───┘     ┌──────────────────────────────────────┐        │          │
-   │            │         │         Kubernetes API Server        │        │          │
-   │            │         └──────────────────────────────────────┘        │          │
-   │            │                                                         │          │
- ┌─┤────────────┼─────────────────────────────────────────────────────────┼──────────┘
- │ │            │  NAMESPACE: mcp-system                                  │
- │ │            │                                                         │
- │ │            │  ┌───────────────────────────────────────────┐          │
- │ │            │  │         MCP Gateway (Kuadrant/Envoy)      │◄─────────┘
- │ │            │  │  mcp-controller + mcp-gateway + istio     │
- │ │            │  │  ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄ │
- │ │            │  │  Aggregates MCP servers with prefixes:    │
- │ │            │  │  • ocp_* → openshift-mcp-server           │
- │ │            │  │  • k8s_* → kubernetes-mcp-server          │
- │ │            │  │  38 federated tools on /mcp               │
- │ │            │  └───────────────────────────────────────────┘
- │ │            │
- └─┤────────────┼──────────────────────────────────────────────────────────────────────┐
-   │            │  NAMESPACE: openshift-ai-models                                      │
-   │            │                                                                      │
-   │  ┌────────▼────────┐                                                              │
-   │  │  MaaS LiteLLM   │    ┌─────────────────────────────────────┐                   │
-   │  │ deepseek-r1 /   │    │  vLLM CPU (KServe InferenceService) │                   │
-   │  │ llama-scout     │    │  Qwen2.5-7B-Instruct :8080          │                   │
-   │  │ (EXTERNAL)      │    │  served-model: qwen-2.5-7b-cpu      │                   │
-   │  └─────────────────┘    │  RHOAI + Serverless operators       │                   │
-   │                         │  ~170s/response on CPU               │                   │
-   │                         └─────────────────────────────────────┘                   │
-   └───────────────────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph CLIENTS["External Clients"]
+        direction LR
+        OC["🖥️ OpenShift Console\nLightspeed Plugin"]
+        N8N_EXT["⚙️ n8n :443\nWorkflows"]
+        MCPI["🔍 MCP Inspector"]
+        CURL["📡 curl / SDK"]
+    end
+
+    subgraph OLS_NS["Namespace: openshift-lightspeed"]
+        OLS["🤖 lightspeed-app-server\nOLS v1.0.10\nfeatureGate: MCP"]
+
+        PROXY["🔄 tool-choice-proxy :4001\n─────────────────\n• model remap llama→deepseek\n• tool_choice injection\n• SSE bridge\n• budget fail → fallback qwen-cpu"]
+
+        LITELLM["📊 LiteLLM :4000\n─────────────────\nmodels: deepseek, llama-scout,\nqwen-cpu │ PostgreSQL"]
+
+        N8N_INT["📋 n8n :5678\n17 workflows + Mailpit"]
+
+        subgraph MCP_SERVERS["MCP Servers"]
+            direction LR
+            OCP_MCP["🔧 openshift-mcp-server :8080\nQuarkus · 19 tools\nocp_* prefix"]
+            K8S_MCP["🔧 kubernetes-mcp-server :8085\nGo · 19 tools\nk8s_* prefix"]
+        end
+    end
+
+    subgraph MCP_NS["Namespace: mcp-system"]
+        GW["🌐 MCP Gateway\nKuadrant / Envoy\n─────────────────\n38 federated tools on /mcp\nocp_* → openshift-mcp-server\nk8s_* → kubernetes-mcp-server"]
+    end
+
+    subgraph MODELS["LLM Models"]
+        direction LR
+        MAAS["☁️ MaaS LiteLLM\ndeepseek-r1-distill-qwen-14b\nEXTERNAL"]
+        VLLM["🖥️ vLLM CPU · KServe\nQwen2.5-7B-Instruct :8080\nRHOAI + Serverless\n~170s/response"]
+    end
+
+    K8S_API["⚡ Kubernetes API Server"]
+
+    OC -->|"question"| OLS
+    OLS -->|"OpenAI API"| PROXY
+    OLS -->|"MCP Protocol\n(direct)"| OCP_MCP
+    OLS -->|"MCP Protocol\n(direct)"| K8S_MCP
+    PROXY --> LITELLM
+    N8N_EXT --> N8N_INT
+    N8N_INT --> LITELLM
+    LITELLM -->|"budget ✅"| MAAS
+    LITELLM -->|"budget ❌\nfallback"| VLLM
+    MCPI --> GW
+    CURL --> GW
+    GW --> OCP_MCP
+    GW --> K8S_MCP
+    OCP_MCP -->|"cluster-admin"| K8S_API
+    K8S_MCP -->|"cluster-admin"| K8S_API
 ```
 
 ## Data Flow (OLS → Tool Call → Response)
 
-```
-1. User asks a question in Lightspeed Console
-2. OLS receives the question + discovers tools via MCP (direct to MCP servers)
-3. OLS sends chat/completions to proxy :4001
-4. Proxy: remap model (llama→deepseek), inject tool_choice, stream=false
-5. LiteLLM sends to MaaS (deepseek-r1-distill-qwen-14b)
-   └─ If budget error → proxy retries with qwen-2.5-7b-cpu (local)
-6. Model responds with tool_call (e.g.: checkClusterHealth)
-7. Proxy converts response to SSE stream for OLS
-8. OLS executes the tool via direct MCP server
-9. OLS sends result to model to generate final response
+```mermaid
+sequenceDiagram
+    actor User as 👤 User
+    participant Console as OpenShift Console<br/>Lightspeed Plugin
+    participant OLS as OLS v1.0.10<br/>lightspeed-app-server
+    participant Proxy as tool-choice-proxy<br/>:4001
+    participant LiteLLM as LiteLLM<br/>:4000
+    participant MaaS as MaaS<br/>deepseek-r1
+    participant vLLM as vLLM CPU<br/>qwen-2.5-7b
+    participant MCP as MCP Server<br/>openshift / kubernetes
+
+    User->>Console: Ask question
+    Console->>OLS: Forward query
+    OLS->>MCP: Discover tools (MCP protocol)
+    MCP-->>OLS: Available tools list
+
+    OLS->>Proxy: chat/completions + tools
+    Note over Proxy: Remap model:<br/>llama-scout → deepseek-r1<br/>Inject tool_choice<br/>Set stream=false
+
+    Proxy->>LiteLLM: Modified request
+    LiteLLM->>MaaS: Forward to model
+
+    alt Budget OK
+        MaaS-->>LiteLLM: tool_call response
+    else Budget Exceeded
+        MaaS-->>LiteLLM: 400 budget error
+        LiteLLM-->>Proxy: Error response
+        Note over Proxy: Detect budget error<br/>Retry with fallback model
+        Proxy->>LiteLLM: Retry → qwen-2.5-7b-cpu
+        LiteLLM->>vLLM: Forward to CPU model
+        vLLM-->>LiteLLM: tool_call response (~170s)
+    end
+
+    LiteLLM-->>Proxy: tool_call JSON
+    Note over Proxy: Convert to SSE stream<br/>for OLS compatibility
+    Proxy-->>OLS: SSE stream with tool_call
+
+    OLS->>MCP: Execute tool (e.g. checkClusterHealth)
+    MCP-->>OLS: Tool result
+
+    OLS->>Proxy: chat/completions + tool result
+    Proxy->>LiteLLM: Forward
+    LiteLLM-->>Proxy: Final text response
+    Proxy-->>OLS: SSE stream
+    OLS-->>Console: Formatted answer
+    Console-->>User: Display response
 ```
 
 ## Component Reference
+
+```mermaid
+flowchart LR
+    subgraph CORE["Core Components"]
+        direction TB
+        A["🔧 openshift-mcp-server\nQuarkus · 19 tools · ocp_*"]
+        B["🔧 kubernetes-mcp-server\nGo · 19 tools · k8s_*"]
+    end
+
+    subgraph PROXY_LAYER["Proxy & Model Layer"]
+        direction TB
+        C["🔄 tool-choice-proxy\nStreaming fix · tool_choice\nModel remap · CPU fallback"]
+        D["📊 LiteLLM\nMulti-model proxy\nPostgreSQL · API keys"]
+    end
+
+    subgraph MODELS_REF["Models"]
+        direction TB
+        E["☁️ MaaS deepseek-r1\nPrimary · External"]
+        F["🖥️ vLLM qwen-2.5-7b\nFallback · Local CPU"]
+    end
+
+    subgraph EXTERNAL["External Access"]
+        direction TB
+        G["🌐 MCP Gateway\nKuadrant/Envoy\n38 federated tools"]
+    end
+
+    A --> PROXY_LAYER
+    B --> PROXY_LAYER
+    C --> D
+    D --> E
+    D --> F
+    G --> CORE
+```
 
 | Component | Purpose | Required? |
 |-----------|---------|:---------:|
@@ -150,6 +184,17 @@ description: "Complete architecture diagram of the AI and MCP integration with O
 - Aggregates both servers with `ocp_` and `k8s_` prefixes
 
 ---
+
+## Tool Distribution by Category
+
+```mermaid
+pie title 38 MCP Tools Distribution
+    "k8s Read (13)" : 13
+    "k8s Write (6)" : 6
+    "ocp Observability (9)" : 9
+    "ocp Provisioning (5)" : 5
+    "ocp Benchmarks (5)" : 5
+```
 
 ## Complete Tool Reference (38)
 
@@ -218,6 +263,44 @@ description: "Complete architecture diagram of the AI and MCP integration with O
 
 ---
 
+## n8n Workflow Pipeline
+
+```mermaid
+flowchart LR
+    A["🔘 Manual\nTrigger"] --> B["⚙️ Set\nParameters"]
+    B --> C["🔧 MCP\nTool Call"]
+    C --> D["🤖 AI Analysis\nvia LiteLLM"]
+    D --> E["📧 Email Report\nvia Mailpit"]
+
+    style A fill:#2d2d2d,stroke:#CC0000,color:#e0e0e0
+    style B fill:#2d2d2d,stroke:#CC0000,color:#e0e0e0
+    style C fill:#2d2d2d,stroke:#CC0000,color:#e0e0e0
+    style D fill:#2d2d2d,stroke:#CC0000,color:#e0e0e0
+    style E fill:#2d2d2d,stroke:#CC0000,color:#e0e0e0
+```
+
+| # | Workflow | MCP Tool | Server |
+|---|----------|----------|--------|
+| 1 | Pod Status (Agent) | `pods_list_in_namespace` | kubernetes-mcp |
+| 2 | Pod Status (Granite) | `pods_list_in_namespace` | kubernetes-mcp |
+| 3 | Deployment Rollout Status | `monitorDeployments` | openshift-mcp |
+| 4 | Resource Quota Monitor | `resources_list` | kubernetes-mcp |
+| 5 | Helm Releases Audit | `helm_list` | kubernetes-mcp |
+| 6 | Route TLS Expiry | `resources_list` (routes) | kubernetes-mcp |
+| 7 | Event Anomaly Detector | `events_list` | kubernetes-mcp |
+| 8 | Cluster Test Suite | Multi-tool (7 tools) | both |
+| 9 | Cluster Revert | `resources_delete` | kubernetes-mcp |
+| 10 | Health Dashboard | Multi-tool (4 tools) | both |
+| 11 | Resource Provisioner | `createDeployment` + `deployDatabase` | openshift-mcp |
+| 12 | Node Capacity Monitor | `nodes_top` | kubernetes-mcp |
+| 13 | Pod Resource Usage (Top) | `pods_top` | kubernetes-mcp |
+| 14 | Namespace Inventory | `projects_list` | kubernetes-mcp |
+| 15 | PVC Storage Monitor | `resources_list` (PVCs) | kubernetes-mcp |
+| 16 | Operator Health Check | `resources_list` (Subscriptions) | kubernetes-mcp |
+| 17 | MCP Gateway Status | Multi-tool (3 tools) | kubernetes-mcp |
+
+---
+
 ## Testing with MCP Gateway (curl)
 
 ```bash
@@ -253,27 +336,3 @@ curl -sk -X POST \
   -H "Mcp-Session-Id: $SESSION" \
   -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"k8s_pods_list_in_namespace","arguments":{"namespace":"openshift-lightspeed"}}}'
 ```
-
-## n8n Workflows (17)
-
-| # | Workflow | MCP Tool | Server |
-|---|----------|----------|--------|
-| 1 | Pod Status (Agent) | `pods_list_in_namespace` | kubernetes-mcp |
-| 2 | Pod Status (Granite) | `pods_list_in_namespace` | kubernetes-mcp |
-| 3 | Deployment Rollout Status | `monitorDeployments` | openshift-mcp |
-| 4 | Resource Quota Monitor | `resources_list` | kubernetes-mcp |
-| 5 | Helm Releases Audit | `helm_list` | kubernetes-mcp |
-| 6 | Route TLS Expiry | `resources_list` (routes) | kubernetes-mcp |
-| 7 | Event Anomaly Detector | `events_list` | kubernetes-mcp |
-| 8 | Cluster Test Suite | Multi-tool (7 tools) | both |
-| 9 | Cluster Revert | `resources_delete` | kubernetes-mcp |
-| 10 | Health Dashboard | Multi-tool (4 tools) | both |
-| 11 | Resource Provisioner | `createDeployment` + `deployDatabase` | openshift-mcp |
-| 12 | Node Capacity Monitor | `nodes_top` | kubernetes-mcp |
-| 13 | Pod Resource Usage (Top) | `pods_top` | kubernetes-mcp |
-| 14 | Namespace Inventory | `projects_list` | kubernetes-mcp |
-| 15 | PVC Storage Monitor | `resources_list` (PVCs) | kubernetes-mcp |
-| 16 | Operator Health Check | `resources_list` (Subscriptions) | kubernetes-mcp |
-| 17 | MCP Gateway Status | Multi-tool (3 tools) | kubernetes-mcp |
-
-All follow: **Manual Trigger → Set Parameters → MCP Call → AI Analysis (LiteLLM) → Email Report (Mailpit)**

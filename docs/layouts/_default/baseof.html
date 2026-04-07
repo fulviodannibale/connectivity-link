@@ -67,5 +67,44 @@
     </footer>
 
     <script src="{{ "js/main.js" | relURL }}"></script>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            themeVariables: {
+                primaryColor: '#CC0000',
+                primaryTextColor: '#e0e0e0',
+                primaryBorderColor: '#CC0000',
+                lineColor: '#888',
+                secondaryColor: '#2d2d2d',
+                tertiaryColor: '#1a1a1a',
+                nodeTextColor: '#e0e0e0',
+                mainBkg: '#2d2d2d',
+                nodeBorder: '#CC0000',
+                clusterBkg: '#1e1e1e',
+                clusterBorder: '#555',
+                titleColor: '#e0e0e0',
+                edgeLabelBackground: '#1a1a1a',
+                actorBkg: '#2d2d2d',
+                actorBorder: '#CC0000',
+                actorTextColor: '#e0e0e0',
+                signalColor: '#e0e0e0',
+                signalTextColor: '#e0e0e0',
+                labelBoxBkgColor: '#2d2d2d',
+                labelBoxBorderColor: '#CC0000',
+                labelTextColor: '#e0e0e0',
+                loopTextColor: '#e0e0e0',
+                noteBkgColor: '#2d2d2d',
+                noteTextColor: '#e0e0e0',
+                noteBorderColor: '#CC0000',
+                activationBkgColor: '#2d2d2d',
+                activationBorderColor: '#CC0000',
+                sequenceNumberColor: '#fff'
+            },
+            flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis' },
+            sequence: { useMaxWidth: true, actorMargin: 80, messageMargin: 40 }
+        });
+    </script>
 </body>
 </html>

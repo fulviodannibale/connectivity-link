@@ -318,6 +318,22 @@ body {
     display: block;
 }
 
+/* Mermaid diagrams */
+.mermaid {
+    background: #1e1e1e;
+    border: 1px solid var(--rh-border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    overflow-x: auto;
+    text-align: center;
+}
+
+.mermaid svg {
+    max-width: 100%;
+    height: auto;
+}
+
 /* Footer */
 .rh-footer {
     background-color: var(--rh-darker-bg);
