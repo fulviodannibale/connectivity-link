@@ -200,8 +200,8 @@ class ProxyHandler(http.server.BaseHTTPRequestHandler):
                 conn.close()
                 try:
                     err_data = json.loads(peek)
-                    err_msg = err_data.get("error", {}).get("message", "")
-                    err_type = err_data.get("error", {}).get("type", "")
+                    err_msg = err_data.get("error", {}).get("message", "") or ""
+                    err_type = err_data.get("error", {}).get("type", "") or ""
                 except (json.JSONDecodeError, KeyError):
                     err_msg = peek.decode("utf-8", errors="replace")
                     err_type = ""
@@ -342,7 +342,8 @@ class ProxyHandler(http.server.BaseHTTPRequestHandler):
     do_PATCH = _proxy
 
     def log_message(self, fmt, *args):
-        if "/health" not in (args[0] if args else ""):
+        msg = str(args[0]) if args else ""
+        if "/health" not in msg:
             sys.stderr.write(f"[proxy] {args}\n")
 
 
