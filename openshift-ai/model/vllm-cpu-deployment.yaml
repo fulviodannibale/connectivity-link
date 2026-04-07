@@ -49,18 +49,20 @@ spec:
             - vllm.entrypoints.openai.api_server
           args:
             - --port=8080
-            - --model=TinyLlama/TinyLlama-1.1B-Chat-v1.0
-            - --served-model-name=tinyllama-cpu
+            - --model=Qwen/Qwen2.5-7B-Instruct
+            - --served-model-name=qwen-2.5-7b-cpu
             - --dtype=bfloat16
             - --device=cpu
-            - --max-model-len=2048
+            - --max-model-len=4096
             - --enforce-eager
             - --download-dir=/models
+            - --enable-auto-tool-choice
+            - --tool-call-parser=hermes
           env:
             - name: HOME
               value: /tmp
             - name: VLLM_CPU_KVCACHE_SPACE
-              value: "2"
+              value: "4"
             - name: HF_HOME
               value: /models
             - name: HUGGING_FACE_HUB_TOKEN
@@ -71,11 +73,11 @@ spec:
               name: http
           resources:
             requests:
-              cpu: "4"
-              memory: 8Gi
-            limits:
               cpu: "8"
-              memory: 12Gi
+              memory: 24Gi
+            limits:
+              cpu: "16"
+              memory: 32Gi
           volumeMounts:
             - name: model-cache
               mountPath: /models
@@ -85,18 +87,18 @@ spec:
             httpGet:
               path: /health
               port: 8080
-            initialDelaySeconds: 120
+            initialDelaySeconds: 300
             periodSeconds: 30
             timeoutSeconds: 10
-            failureThreshold: 20
+            failureThreshold: 30
           livenessProbe:
             httpGet:
               path: /health
               port: 8080
-            initialDelaySeconds: 180
+            initialDelaySeconds: 360
             periodSeconds: 60
             timeoutSeconds: 10
-            failureThreshold: 5
+            failureThreshold: 10
       volumes:
         - name: model-cache
           persistentVolumeClaim:
@@ -104,7 +106,7 @@ spec:
         - name: shm
           emptyDir:
             medium: Memory
-            sizeLimit: 2Gi
+            sizeLimit: 4Gi
 ---
 apiVersion: v1
 kind: Service
