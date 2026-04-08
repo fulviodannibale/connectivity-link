@@ -6,7 +6,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "5"
 spec:
-  host: gitea-gitea.apps.ocp.qvvqq.sandbox503.opentlc.com
+  host: gitea-gitea.apps.cluster-4kzmc.dynamic.redhatworkshops.io
   port:
     targetPort: http
   tls:

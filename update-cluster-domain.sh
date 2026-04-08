@@ -12,8 +12,8 @@ YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
 # Default demo cluster domain
-OLD_DOMAIN="apps.ocp.qvvqq.sandbox503.opentlc.com"
-# Previous domains: apps.cluster-4kzmc.dynamic.redhatworkshops.io, apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+OLD_DOMAIN="apps.cluster-4kzmc.dynamic.redhatworkshops.io"
+# Previous domain: apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
 
 echo -e "${YELLOW}========================================${NC}"
 echo -e "${YELLOW}Cluster Domain Update Script${NC}"

@@ -23,7 +23,7 @@ spec:
               GITEA_URL="http://gitea-http.gitea.svc.cluster.local:3000"
               ADMIN_USER="gitea_admin"
               ADMIN_PASS="openshift"
-              CLUSTER_DOMAIN="apps.ocp.qvvqq.sandbox503.opentlc.com"
+              CLUSTER_DOMAIN="apps.cluster-4kzmc.dynamic.redhatworkshops.io"
               USER_PASSWORD="Welcome123!"
 
               echo "Waiting for Gitea to be ready..."

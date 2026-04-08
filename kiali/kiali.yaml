@@ -18,9 +18,9 @@ spec:
     grafana:
       enabled: true
       internal_url: "http://grafana-nfl-wallet-service.openshift-cluster-observability-operator.svc.cluster.local:3000"
-      external_url: "https://grafana-nfl-wallet-service.apps.ocp.qvvqq.sandbox503.opentlc.com"
+      external_url: "https://grafana-nfl-wallet-service.apps.cluster-4kzmc.dynamic.redhatworkshops.io"
     tracing:
       enabled: true
       internal_url: "http://jaeger.openshift-opentelemetry.svc.cluster.local:16686"
-      external_url: "https://jaeger.apps.ocp.qvvqq.sandbox503.opentlc.com"
+      external_url: "https://jaeger.apps.cluster-4kzmc.dynamic.redhatworkshops.io"
       use_grpc: false

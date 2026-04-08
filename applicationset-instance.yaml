@@ -59,8 +59,8 @@ spec:
             path: rhbk
             sync_wave: "2"
             app_type: kustomize
-            keycloak_host: rhbk.apps.ocp.qvvqq.sandbox503.opentlc.com
-            app_host: neuralbank.apps.ocp.qvvqq.sandbox503.opentlc.com
+            keycloak_host: rhbk.apps.cluster-4kzmc.dynamic.redhatworkshops.io
+            app_host: neuralbank.apps.cluster-4kzmc.dynamic.redhatworkshops.io
           # DevSpaces (will be handled by separate ApplicationSet)
           # LiteMaaS (cluster domain in litemaas/cluster-config.env; run update-cluster-domain.sh to set)
           - name: litemaas
@@ -336,8 +336,8 @@ spec:
             namespace: neuralbank-stack
             path: neuralbank-stack
             sync_wave: "5"
-            keycloak_host: rhbk.apps.ocp.qvvqq.sandbox503.opentlc.com
-            app_host: neuralbank.apps.ocp.qvvqq.sandbox503.opentlc.com
+            keycloak_host: rhbk.apps.cluster-4kzmc.dynamic.redhatworkshops.io
+            app_host: neuralbank.apps.cluster-4kzmc.dynamic.redhatworkshops.io
   template:
     metadata:
       name: '{{.name}}'
@@ -411,7 +411,7 @@ spec:
           kind: KubernetesImagePuller
           jsonPointers: ["/spec"]
 ---
-# NFL Wallet - multi-environment (cluster domain: ocp.qvvqq.sandbox503.opentlc.com)
+# NFL Wallet - multi-environment (cluster domain: cluster-4kzmc.dynamic.redhatworkshops.io)
 # Chart versions: dev/test → 0.1.3 (RHBK biometric login, NeuroFace)
 #                 prod     → 0.1.1 (sin biometría ni login)
 apiVersion: argoproj.io/v1alpha1
@@ -429,17 +429,17 @@ spec:
             namespace: nfl-wallet-dev
             overlay: dev
             chartVersion: "0.1.3"
-            clusterDomain: ocp.qvvqq.sandbox503.opentlc.com
+            clusterDomain: cluster-4kzmc.dynamic.redhatworkshops.io
           - appName: nfl-wallet
             namespace: nfl-wallet-test
             overlay: test
             chartVersion: "0.1.1"
-            clusterDomain: ocp.qvvqq.sandbox503.opentlc.com
+            clusterDomain: cluster-4kzmc.dynamic.redhatworkshops.io
           - appName: nfl-wallet
             namespace: nfl-wallet-prod
             overlay: prod
             chartVersion: "0.1.1"
-            clusterDomain: ocp.qvvqq.sandbox503.opentlc.com
+            clusterDomain: cluster-4kzmc.dynamic.redhatworkshops.io
   template:
     metadata:
       name: "{{.appName}}-{{.namespace}}"
@@ -613,7 +613,7 @@ spec:
         elements:
           - name: nfl-wallet-observability
             namespace: openshift-cluster-observability-operator
-            clusterDomain: ocp.qvvqq.sandbox503.opentlc.com
+            clusterDomain: cluster-4kzmc.dynamic.redhatworkshops.io
   template:
     metadata:
       name: "{{name}}"
@@ -664,7 +664,7 @@ spec:
           - name: openshift-mcp-server-helm
             namespace: openshift-lightspeed
             chartVersion: "0.1.0-alpha"
-            clusterDomain: ocp.qvvqq.sandbox503.opentlc.com
+            clusterDomain: cluster-4kzmc.dynamic.redhatworkshops.io
   template:
     metadata:
       name: "{{.name}}"
@@ -754,7 +754,7 @@ spec:
           - name: n8n
             namespace: openshift-lightspeed
             chartVersion: "1.16.0"
-            clusterDomain: ocp.qvvqq.sandbox503.opentlc.com
+            clusterDomain: cluster-4kzmc.dynamic.redhatworkshops.io
   template:
     metadata:
       name: "{{.name}}"
@@ -875,7 +875,7 @@ spec:
           - name: gitea-helm
             namespace: gitea
             chartVersion: "12.5.0"
-            clusterDomain: ocp.qvvqq.sandbox503.opentlc.com
+            clusterDomain: cluster-4kzmc.dynamic.redhatworkshops.io
   template:
     metadata:
       name: "{{.name}}"
@@ -976,7 +976,7 @@ spec:
     - scmProvider:
         gitea:
           owner: neuralbank-workshop
-          api: https://gitea-gitea.apps.ocp.qvvqq.sandbox503.opentlc.com
+          api: https://gitea-gitea.apps.cluster-4kzmc.dynamic.redhatworkshops.io
           allBranches: false
           insecure: true
         filters:
