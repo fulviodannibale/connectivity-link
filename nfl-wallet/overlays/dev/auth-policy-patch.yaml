@@ -1,0 +1,50 @@
+# AuthPolicy: API key + OpenID Connect for API endpoints; anonymous for frontend/swagger.
+apiVersion: kuadrant.io/v1
+kind: AuthPolicy
+metadata:
+  name: nfl-wallet-dev-auth
+  namespace: nfl-wallet-dev
+  annotations:
+    argocd.argoproj.io/ignore-healthcheck: "true"
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: Gateway
+    name: nfl-wallet-gateway
+  rules:
+    authentication:
+      "anonymous":
+        priority: 3
+        when:
+          - predicate: 'request.method == "OPTIONS" || request.path.contains("swagger") || request.path.contains("api-docs") || request.path.endsWith("/swagger") || request.path == "/swagger" || (!request.path.startsWith("/api-bills") && !request.path.startsWith("/api-customers") && !request.path.startsWith("/api-raiders") && !request.path.startsWith("/auth/nfl"))'
+        anonymous: {}
+      "api-key-espn":
+        priority: 0
+        when:
+          - predicate: 'request.path.startsWith("/auth/nfl")'
+        apiKey:
+          selector:
+            matchLabels:
+              devportal.kuadrant.io/apiproduct: nfl-wallet-api-espn
+          allNamespaces: true
+        credentials:
+          customHeader:
+            name: x-api-key
+      "api-key":
+        priority: 1
+        when:
+          - predicate: 'request.method != "OPTIONS" && !(request.path.contains("swagger") || request.path.contains("api-docs")) && (request.path.startsWith("/api-bills") || request.path.startsWith("/api-customers") || request.path.startsWith("/api-raiders")) && !request.headers.exists(h, h == "authorization")'
+        apiKey:
+          selector:
+            matchLabels:
+              api: nfl-wallet-dev
+          allNamespaces: true
+        credentials:
+          customHeader:
+            name: X-Api-Key
+      "oidc":
+        priority: 2
+        when:
+          - predicate: 'request.method != "OPTIONS" && !(request.path.contains("swagger") || request.path.contains("api-docs")) && (request.path.startsWith("/api-bills") || request.path.startsWith("/api-customers") || request.path.startsWith("/api-raiders")) && request.headers.exists(h, h == "authorization")'
+        jwt:
+          issuerUrl: https://rhbk.apps.cluster-4kzmc.dynamic.redhatworkshops.io/realms/backstage

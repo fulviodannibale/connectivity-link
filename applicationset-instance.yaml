@@ -411,9 +411,7 @@ spec:
           kind: KubernetesImagePuller
           jsonPointers: ["/spec"]
 ---
-# NFL Wallet - multi-environment (cluster domain: cluster-4kzmc.dynamic.redhatworkshops.io)
-# Chart versions: dev/test → 0.1.3 (RHBK biometric login, NeuroFace)
-#                 prod     → 0.1.1 (sin biometría ni login)
+# NFL Wallet - single environment with API key + OIDC security
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
@@ -429,16 +427,6 @@ spec:
             namespace: nfl-wallet-dev
             overlay: dev
             chartVersion: "0.1.3"
-            clusterDomain: cluster-4kzmc.dynamic.redhatworkshops.io
-          - appName: nfl-wallet
-            namespace: nfl-wallet-test
-            overlay: test
-            chartVersion: "0.1.1"
-            clusterDomain: cluster-4kzmc.dynamic.redhatworkshops.io
-          - appName: nfl-wallet
-            namespace: nfl-wallet-prod
-            overlay: prod
-            chartVersion: "0.1.1"
             clusterDomain: cluster-4kzmc.dynamic.redhatworkshops.io
   template:
     metadata:
@@ -488,25 +476,20 @@ spec:
                 route:
                   enabled: false
                   host: "webapp-{{.namespace}}.apps.{{.clusterDomain}}"
-                {{ if eq .overlay "dev" }}
                 keycloakUrl: https://nfl-wallet-rhbk-neuroface-{{.namespace}}.apps.{{.clusterDomain}}
                 keycloakRealm: neuroface
                 keycloakClientId: nfl-wallet-app
-                {{ end }}
               blueGreen:
                 hostname: "nfl-wallet-canary.apps.{{.clusterDomain}}"
-              {{ if eq .overlay "dev" }}
               espn:
                 apiKey: "mi-clave-segura-123"
-              {{ end }}
               waypoint:
-                enabled: {{ if eq .overlay "dev" }}false{{ else }}true{{ end }}
+                enabled: true
               observability:
                 gatewayPodMonitor:
                   port: "15090"
                 uiPlugin:
                   enabled: false
-              {{ if eq .overlay "dev" }}
               rhbk-neuroface:
                 enabled: true
                 biometric:
@@ -533,10 +516,6 @@ spec:
                 route:
                   enabled: true
                   host: nfl-wallet-rhbk-neuroface-{{.namespace}}.apps.{{.clusterDomain}}
-              {{ else }}
-              rhbk-neuroface:
-                enabled: false
-              {{ end }}
         - repoURL: https://gitlab.com/maximilianoPizarro/connectivity-link.git
           targetRevision: main
           path: nfl-wallet/overlays/{{.overlay}}

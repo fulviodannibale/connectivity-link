@@ -3,10 +3,14 @@ kind: Kustomization
 
 namespace: nfl-wallet-dev
 
-# Gateway route only; canary in prod only (host is cluster-wide)
 resources:
   - ../../base
+  - api-keys-secret.yaml
+  - auth-policy-patch.yaml
   - namespace-mesh.yaml
+  - nfl-wallet-espn-route.yaml
+  - plan-policy.yaml
+  - telemetry-waypoint.yaml
 
 patches:
   - target:
