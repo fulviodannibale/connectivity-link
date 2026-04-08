@@ -6,10 +6,12 @@ namespace: nfl-wallet-dev
 resources:
   - ../../base
   - api-keys-secret.yaml
-  - auth-policy-patch.yaml
+  # auth-policy-patch.yaml requires kuadrant.io/v1 AuthPolicy CRD (Kuadrant operator)
+  # - auth-policy-patch.yaml
   - namespace-mesh.yaml
   - nfl-wallet-espn-route.yaml
-  - plan-policy.yaml
+  # plan-policy.yaml requires extensions.kuadrant.io/v1alpha1 PlanPolicy CRD (Kuadrant operator)
+  # - plan-policy.yaml
   - telemetry-waypoint.yaml
 
 patches:
