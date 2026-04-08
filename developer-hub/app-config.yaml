@@ -20,7 +20,7 @@ data:
         - host: gitlab.com
           token: ${GITLAB_INTEGRATION}
       gitea:
-        - host: gitea-gitea.apps.cluster-4kzmc.dynamic.redhatworkshops.io
+        - host: gitea-gitea.apps.ocp.qvvqq.sandbox503.opentlc.com
           username: ${GITEA_ADMIN_USER}
           password: ${GITEA_ADMIN_PASSWORD}
     auth:
@@ -75,11 +75,11 @@ data:
         allow:
           - host: gitlab.com
           - host: raw.gitlabusercontent.com
-          - host: gitea-gitea.apps.cluster-4kzmc.dynamic.redhatworkshops.io
-          - host: nfl-wallet-dev.apps.cluster-4kzmc.dynamic.redhatworkshops.io
-          - host: nfl-wallet-test.apps.cluster-4kzmc.dynamic.redhatworkshops.io
-          - host: nfl-wallet-test-espn.apps.cluster-4kzmc.dynamic.redhatworkshops.io
-          - host: nfl-wallet-prod.apps.cluster-4kzmc.dynamic.redhatworkshops.io
+          - host: gitea-gitea.apps.ocp.qvvqq.sandbox503.opentlc.com
+          - host: nfl-wallet-dev.apps.ocp.qvvqq.sandbox503.opentlc.com
+          - host: nfl-wallet-test.apps.ocp.qvvqq.sandbox503.opentlc.com
+          - host: nfl-wallet-test-espn.apps.ocp.qvvqq.sandbox503.opentlc.com
+          - host: nfl-wallet-prod.apps.ocp.qvvqq.sandbox503.opentlc.com
     signInPage: oidc
     catalog:
       providers:
@@ -310,12 +310,12 @@ data:
     # Tekton/CI Pipeline Configuration
     # Configure Tekton integration for pipeline visualization
     tekton:
-      dashboardUrl: 'https://tekton-dashboard.apps.cluster-4kzmc.dynamic.redhatworkshops.io'
+      dashboardUrl: 'https://tekton-dashboard.apps.ocp.qvvqq.sandbox503.opentlc.com'
       namespace: openshift-pipelines
     # CI/CD Integration
     ci:
       - name: tekton
-        baseUrl: 'https://tekton-dashboard.apps.cluster-4kzmc.dynamic.redhatworkshops.io'
+        baseUrl: 'https://tekton-dashboard.apps.ocp.qvvqq.sandbox503.opentlc.com'
         # Optional: Configure authentication if needed
         # auth:
         #   token: ${TEKTON_TOKEN}
