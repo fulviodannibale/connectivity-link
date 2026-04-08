@@ -59,6 +59,9 @@ data:
         origin: "${RHDH_BASE_URL}"
       csp:
         upgrade-insecure-requests: false
+        frame-ancestors:
+          - "'self'"
+          - "https://*.apps.cluster-4kzmc.dynamic.redhatworkshops.io"
         img-src:
           - "'self'"
           - "data:"
