@@ -7,8 +7,8 @@ data:
   # NEVER put real API keys here. Use os.environ/VAR_NAME and inject via Secret.
   config.yaml: |
     model_list:
-      - model_name: llama-3-2-3b
+      - model_name: qwen3-8b
         litellm_params:
-          model: openai/llama-3.2-3b
+          model: openai/qwen3-8b
           api_base: "os.environ/LLM_ENDPOINT_URL"
           api_key: "os.environ/LLM_API_KEY"
