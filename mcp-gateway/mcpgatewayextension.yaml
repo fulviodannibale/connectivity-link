@@ -12,6 +12,6 @@ spec:
     name: mcp-gateway
     namespace: mcp-system
     sectionName: mcp
-  publicHost: mcp-gateway.apps.ocp.qvvqq.sandbox503.opentlc.com
+  publicHost: mcp-gateway.apps.cluster-4kzmc.dynamic.redhatworkshops.io
   trustedHeadersKey:
     secretName: trusted-headers-public-key

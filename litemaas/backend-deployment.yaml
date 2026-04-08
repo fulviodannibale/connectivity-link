@@ -64,7 +64,7 @@ spec:
               value: '0'
             # Use internal URL: management endpoints (/customer/new, /models) are at root, not /v1
             - name: LITELLM_API_URL
-              value: 'https://litemaas.apps.ocp.qvvqq.sandbox503.opentlc.com'
+              value: 'https://litemaas.apps.cluster-4kzmc.dynamic.redhatworkshops.io'
             - name: JWT_SECRET
               valueFrom:
                 secretKeyRef:

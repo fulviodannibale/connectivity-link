@@ -6,7 +6,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "4"
 spec:
-  host: mcp-gateway.apps.ocp.qvvqq.sandbox503.opentlc.com
+  host: mcp-gateway.apps.cluster-4kzmc.dynamic.redhatworkshops.io
   to:
     kind: Service
     name: mcp-gateway

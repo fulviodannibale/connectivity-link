@@ -24,7 +24,7 @@ patches:
     patch: |-
       - op: replace
         path: /spec/host
-        value: grafana-nfl-wallet-service.apps.ocp.qvvqq.sandbox503.opentlc.com
+        value: grafana-nfl-wallet-service.apps.cluster-4kzmc.dynamic.redhatworkshops.io
   # Override Prometheus datasource URL (base has promxy-acm-observability)
   - path: grafana-datasource-url-patch.yaml
     target:
