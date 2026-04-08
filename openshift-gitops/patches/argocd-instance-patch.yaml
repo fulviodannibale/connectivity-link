@@ -6,8 +6,9 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "0"
 spec:
-  # Application Controller: más recursos para evitar OOMKilled con muchas apps/ApplicationSets.
-  # Opcional: spec.ha.enabled: true para Redis HA si usas varias réplicas en producción.
+  # ── Application Controller ────────────────────────────────────────────
+  # 8Gi limit + GOMEMLIMIT keeps the Go GC under control and prevents OOMKilled.
+  # Processors: operation=25 for parallel syncs, status=50 for parallel health checks.
   controller:
     resources:
       limits:
@@ -16,43 +17,45 @@ spec:
       requests:
         cpu: "1"
         memory: 2Gi
-    # Réplicas para que un fallo no deje GitOps sin controller
-    sharding:
-      enabled: true
-      replicas: 2
-  # Habilitar ApplicationSet controller
+    processors:
+      operation: 25
+      status: 50
+    env:
+      - name: GOGC
+        value: "80"
+      - name: GOMEMLIMIT
+        value: "6GiB"
+      - name: ARGOCD_RECONCILIATION_TIMEOUT
+        value: "300s"
+      - name: ARGOCD_HARD_RECONCILIATION_TIMEOUT
+        value: "600s"
+    sharding: {}
+
+  # ── ApplicationSet Controller ──────────────────────────────────────────
   applicationSet:
+    resources:
+      limits:
+        cpu: "1"
+        memory: 1Gi
+      requests:
+        cpu: 100m
+        memory: 256Mi
+
+  # ── Repo Server ────────────────────────────────────────────────────────
+  # Renders Helm/Kustomize manifests; 2Gi avoids OOM on large charts.
+  repo:
     resources:
       limits:
         cpu: "2"
         memory: 2Gi
       requests:
-        cpu: 500m
-        memory: 1Gi
-  # Habilitar autenticación OAuth nativa de OpenShift
-  sso:
-    provider: dex
-    dex:
-      openShiftOAuth: true
-  rbac:
-    defaultPolicy: ''
-    policy: |
-      g, system:cluster-admins, role:admin
-      g, cluster-admins, role:admin
-      g, system:authenticated, role:admin
-      g, system:authenticated:oauth, role:admin
-    scopes: '[groups]'
-  # Repo server: más recursos y réplicas para evitar timeouts y "connection refused" al generar manifiestos
-  repo:
-    resources:
-      limits:
-        cpu: "4"
-        memory: 4Gi
-      requests:
-        cpu: 500m
-        memory: 1Gi
-    replicas: 2
-    # Opciones del Repositorio (Aquí se monta el CMP)
+        cpu: 250m
+        memory: 512Mi
+    env:
+      - name: GOGC
+        value: "80"
+      - name: GOMEMLIMIT
+        value: "1536MiB"
     sidecarContainers:
       - name: my-custom-plugin-sidecar
         command: [/var/run/argocd/argocd-cmp-server]
@@ -65,18 +68,104 @@ spec:
             name: var-files
           - mountPath: /home/argocd/cmp-server/plugins
             name: plugins
-          # Montamos el ConfigMap que creamos en el paso 3
           - mountPath: /home/argocd/cmp-server/config/plugin.yaml
             name: my-custom-plugin
             subPath: plugin.yaml
-
     volumes:
       - configMap:
           name: my-custom-plugin
         name: my-custom-plugin
 
-  # Health de Service: Healthy al existir (evita "waiting for healthy state of /Service/postgres-db" en rhbk).
-  # Formato que el operador OpenShift GitOps escribe en argocd-cm (group vacío = core).
+  # ── Redis ──────────────────────────────────────────────────────────────
+  redis:
+    resources:
+      limits:
+        cpu: "1"
+        memory: 1Gi
+      requests:
+        cpu: 100m
+        memory: 256Mi
+
+  # ── API Server ─────────────────────────────────────────────────────────
+  server:
+    resources:
+      limits:
+        cpu: "2"
+        memory: 1Gi
+      requests:
+        cpu: 125m
+        memory: 256Mi
+
+  # ── Auth / RBAC ────────────────────────────────────────────────────────
+  sso:
+    provider: dex
+    dex:
+      openShiftOAuth: true
+  rbac:
+    defaultPolicy: ''
+    policy: |
+      g, system:cluster-admins, role:admin
+      g, cluster-admins, role:admin
+      g, system:authenticated, role:admin
+      g, system:authenticated:oauth, role:admin
+    scopes: '[groups]'
+
+  # ── Resource exclusions ────────────────────────────────────────────────
+  # High-churn resources excluded to reduce controller memory and API watch load.
+  resourceExclusions: |
+    - apiGroups: ["", "discovery.k8s.io"]
+      clusters: ["*"]
+      kinds: [Endpoints, EndpointSlice]
+    - apiGroups: [apiregistration.k8s.io]
+      clusters: ["*"]
+      kinds: [APIService]
+    - apiGroups: [coordination.k8s.io]
+      clusters: ["*"]
+      kinds: [Lease]
+    - apiGroups: [authentication.k8s.io, authorization.k8s.io]
+      clusters: ["*"]
+      kinds:
+        - SelfSubjectReview
+        - TokenReview
+        - LocalSubjectAccessReview
+        - SelfSubjectAccessReview
+        - SelfSubjectRulesReview
+        - SubjectAccessReview
+    - apiGroups: [certificates.k8s.io]
+      clusters: ["*"]
+      kinds: [CertificateSigningRequest]
+    - apiGroups: [cert-manager.io]
+      clusters: ["*"]
+      kinds: [CertificateRequest]
+    - apiGroups: [cilium.io]
+      clusters: ["*"]
+      kinds: [CiliumIdentity, CiliumEndpoint, CiliumEndpointSlice]
+    - apiGroups: [kyverno.io, reports.kyverno.io, wgpolicyk8s.io]
+      clusters: ["*"]
+      kinds:
+        - PolicyReport
+        - ClusterPolicyReport
+        - EphemeralReport
+        - ClusterEphemeralReport
+        - AdmissionReport
+        - ClusterAdmissionReport
+        - BackgroundScanReport
+        - ClusterBackgroundScanReport
+        - UpdateRequest
+    - apiGroups: [tekton.dev]
+      clusters: ["*"]
+      kinds: [TaskRun, PipelineRun]
+    - apiGroups: [events.k8s.io]
+      clusters: ["*"]
+      kinds: [Event]
+    - apiGroups: [""]
+      clusters: ["*"]
+      kinds: [Event]
+    - apiGroups: [metrics.k8s.io]
+      clusters: ["*"]
+      kinds: [PodMetrics, NodeMetrics]
+
+  # ── Custom health checks ──────────────────────────────────────────────
   resourceHealthChecks:
     - group: ""
       kind: Service
@@ -85,21 +174,17 @@ spec:
         hs.status = "Healthy"
         hs.message = "Service exists"
         return hs
-  # Inyectar también en argocd-cm vía extraConfig (por si el operador no aplica resourceHealthChecks).
   extraConfig:
     resource.customizations.health._Service: |
       hs = {}
       hs.status = "Healthy"
       hs.message = "Service exists"
       return hs
-  # Configuraciones globales adicionales
   resourceCustomizations: |
-    # KeycloakRealmImport: ignore initialPassword diff (operator clears/redacts it after apply)
     "k8s.keycloak.org/KeycloakRealmImport":
       ignoreDifferences: |
         jqPathExpressions:
           - .spec.realm.users[].initialPassword
-    # Ejemplo: Solucionar problemas de salud en PVCs o CRDs raros
     "*.k8s.io/PersistentVolumeClaim":
       health.lua: |
         hs = {}
@@ -111,7 +196,6 @@ spec:
           hs.message = "Waiting for volume"
         end
         return hs
-    # OpenShift Route: Healthy when it exists (avoids blocking servicemeshoperator3 app when Route has no status.ingress)
     "route.openshift.io/Route":
       health.lua: |
         hs = {}
@@ -123,7 +207,6 @@ spec:
           hs.message = "Route created"
         end
         return hs
-    # Service: Healthy when it exists (avoids "waiting for healthy state of /Service/postgres-db" in rhbk app)
     "/Service":
       health.lua: |
         hs = {}
@@ -142,7 +225,6 @@ spec:
         hs.status = "Healthy"
         hs.message = "Service exists"
         return hs
-    # Gateway API: Healthy when Accepted (ignore Programmed/AddressNotAssigned; traffic works via OpenShift Route)
     "gateway.networking.k8s.io/Gateway":
       health.lua: |
         hs = {}
