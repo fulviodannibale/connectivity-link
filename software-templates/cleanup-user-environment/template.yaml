@@ -67,4 +67,4 @@ spec:
   output:
     links:
       - title: "Entorno eliminado"
-        url: "https://gitea-gitea.apps.cluster-4kzmc.dynamic.redhatworkshops.io"
+        url: "https://gitea-gitea.apps.ocp.qvvqq.sandbox503.opentlc.com"
