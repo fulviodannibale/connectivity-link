@@ -8,7 +8,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "3"
 spec:
-  host: thanos-querier.apps.cluster-4kzmc.dynamic.redhatworkshops.io
+  host: thanos-querier.apps.ocp.qvvqq.sandbox503.opentlc.com
   to:
     kind: Service
     name: thanos-querier-connectivity-link-querier

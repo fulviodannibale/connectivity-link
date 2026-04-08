@@ -33,7 +33,7 @@ metadata:
   namespace: default
   description: Stadium Wallet - Web application (React frontend)
   annotations:
-    backstage.io/view-url: https://nfl-wallet-prod.apps.cluster-4kzmc.dynamic.redhatworkshops.io
+    backstage.io/view-url: https://nfl-wallet-prod.apps.ocp.qvvqq.sandbox503.opentlc.com
   tags:
     - nfl-wallet
     - frontend
@@ -57,7 +57,7 @@ metadata:
   namespace: default
   description: Stadium Wallet - Development environment
   annotations:
-    backstage.io/view-url: https://nfl-wallet-dev.apps.cluster-4kzmc.dynamic.redhatworkshops.io
+    backstage.io/view-url: https://nfl-wallet-dev.apps.ocp.qvvqq.sandbox503.opentlc.com
   tags:
     - nfl-wallet
     - dev
@@ -80,7 +80,7 @@ metadata:
   namespace: default
   description: Stadium Wallet - Test environment
   annotations:
-    backstage.io/view-url: https://nfl-wallet-test.apps.cluster-4kzmc.dynamic.redhatworkshops.io
+    backstage.io/view-url: https://nfl-wallet-test.apps.ocp.qvvqq.sandbox503.opentlc.com
   tags:
     - nfl-wallet
     - test
@@ -103,7 +103,7 @@ metadata:
   namespace: default
   description: Stadium Wallet - Production environment
   annotations:
-    backstage.io/view-url: https://nfl-wallet-prod.apps.cluster-4kzmc.dynamic.redhatworkshops.io
+    backstage.io/view-url: https://nfl-wallet-prod.apps.ocp.qvvqq.sandbox503.opentlc.com
   tags:
     - nfl-wallet
     - prod
@@ -142,11 +142,11 @@ spec:
       description: Customer data for NFL Stadium Wallet.
       version: v1
     servers:
-      - url: https://nfl-wallet-dev.apps.cluster-4kzmc.dynamic.redhatworkshops.io/api-customers
+      - url: https://nfl-wallet-dev.apps.ocp.qvvqq.sandbox503.opentlc.com/api-customers
         description: Dev
-      - url: https://nfl-wallet-test.apps.cluster-4kzmc.dynamic.redhatworkshops.io/api-customers
+      - url: https://nfl-wallet-test.apps.ocp.qvvqq.sandbox503.opentlc.com/api-customers
         description: Test
-      - url: https://nfl-wallet-prod.apps.cluster-4kzmc.dynamic.redhatworkshops.io/api-customers
+      - url: https://nfl-wallet-prod.apps.ocp.qvvqq.sandbox503.opentlc.com/api-customers
         description: Prod
     paths:
       /Customers:
@@ -235,11 +235,11 @@ spec:
       description: Buffalo Bills wallet balance and transactions for NFL Stadium Wallet.
       version: v1
     servers:
-      - url: https://nfl-wallet-dev.apps.cluster-4kzmc.dynamic.redhatworkshops.io/api-bills
+      - url: https://nfl-wallet-dev.apps.ocp.qvvqq.sandbox503.opentlc.com/api-bills
         description: Dev
-      - url: https://nfl-wallet-test.apps.cluster-4kzmc.dynamic.redhatworkshops.io/api-bills
+      - url: https://nfl-wallet-test.apps.ocp.qvvqq.sandbox503.opentlc.com/api-bills
         description: Test
-      - url: https://nfl-wallet-prod.apps.cluster-4kzmc.dynamic.redhatworkshops.io/api-bills
+      - url: https://nfl-wallet-prod.apps.ocp.qvvqq.sandbox503.opentlc.com/api-bills
         description: Prod
     paths:
       /Wallet/balance/{customerId}:
@@ -413,7 +413,7 @@ spec:
       description: ESPN NFL scoreboard data proxied through NFL Wallet gateway. Request API access to obtain an API key.
       version: v1
     servers:
-      - url: https://nfl-wallet-test-espn.apps.cluster-4kzmc.dynamic.redhatworkshops.io
+      - url: https://nfl-wallet-test-espn.apps.ocp.qvvqq.sandbox503.opentlc.com
         description: Test (API key required for /auth/nfl)
     paths:
       /auth/nfl:
@@ -474,11 +474,11 @@ spec:
       description: Las Vegas Raiders wallet balance and transactions for NFL Stadium Wallet.
       version: v1
     servers:
-      - url: https://nfl-wallet-dev.apps.cluster-4kzmc.dynamic.redhatworkshops.io/api-raiders
+      - url: https://nfl-wallet-dev.apps.ocp.qvvqq.sandbox503.opentlc.com/api-raiders
         description: Dev
-      - url: https://nfl-wallet-test.apps.cluster-4kzmc.dynamic.redhatworkshops.io/api-raiders
+      - url: https://nfl-wallet-test.apps.ocp.qvvqq.sandbox503.opentlc.com/api-raiders
         description: Test
-      - url: https://nfl-wallet-prod.apps.cluster-4kzmc.dynamic.redhatworkshops.io/api-raiders
+      - url: https://nfl-wallet-prod.apps.ocp.qvvqq.sandbox503.opentlc.com/api-raiders
         description: Prod
     paths:
       /Wallet/balance/{customerId}:

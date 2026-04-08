@@ -2,4 +2,4 @@
 # Thanos aggregates connectivity-link-stack; both URLs work. Prefer Thanos for multi-Prometheus.
 - op: replace
   path: /spec/datasource/url
-  value: "https://thanos-querier.apps.cluster-4kzmc.dynamic.redhatworkshops.io"
+  value: "https://thanos-querier.apps.ocp.qvvqq.sandbox503.opentlc.com"
