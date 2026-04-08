@@ -1,0 +1,70 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: cleanup-user-environment
+  title: "[Platform] Cleanup User Environment"
+  description: "Elimina todos los repos de Gitea, ArgoCD apps, namespace y recursos de un usuario. Solo para platform engineers."
+  tags:
+    - platform-engineering
+    - cleanup
+    - admin
+spec:
+  owner: platform-engineering
+  type: service
+  parameters:
+    - title: Usuario a limpiar
+      required:
+        - targetUser
+        - confirmDelete
+      properties:
+        targetUser:
+          title: Usuario objetivo
+          type: string
+          description: "El usuario cuyo entorno se va a eliminar completamente (ej: user5)"
+          pattern: "^user[0-9]+$"
+          ui:autofocus: true
+        confirmDelete:
+          title: "Confirmar eliminación completa"
+          type: boolean
+          description: "Marcar para confirmar que se eliminará TODO el entorno del usuario (repos, namespace, deployments, pipelines)"
+          default: false
+          ui:widget: checkbox
+  steps:
+    - id: delete-repos-backend
+      name: "Eliminar repo neuralbank-backend"
+      action: http:backstage:request
+      input:
+        method: DELETE
+        path: "/proxy/gitea/api/v1/repos/${{ parameters.targetUser }}/neuralbank-backend"
+        headers:
+          Authorization: "Basic Z2l0ZWFfYWRtaW46b3BlbnNoaWZ0"
+      if: ${{ parameters.confirmDelete }}
+    - id: delete-repos-frontend
+      name: "Eliminar repo neuralbank-frontend"
+      action: http:backstage:request
+      input:
+        method: DELETE
+        path: "/proxy/gitea/api/v1/repos/${{ parameters.targetUser }}/neuralbank-frontend"
+        headers:
+          Authorization: "Basic Z2l0ZWFfYWRtaW46b3BlbnNoaWZ0"
+      if: ${{ parameters.confirmDelete }}
+    - id: delete-repos-mcp
+      name: "Eliminar repo customer-service-mcp"
+      action: http:backstage:request
+      input:
+        method: DELETE
+        path: "/proxy/gitea/api/v1/repos/${{ parameters.targetUser }}/customer-service-mcp"
+        headers:
+          Authorization: "Basic Z2l0ZWFfYWRtaW46b3BlbnNoaWZ0"
+      if: ${{ parameters.confirmDelete }}
+    - id: delete-namespace
+      name: "Eliminar namespace"
+      action: http:backstage:request
+      input:
+        method: DELETE
+        path: "/proxy/kubernetes/api/v1/namespaces/${{ parameters.targetUser }}-neuralbank"
+      if: ${{ parameters.confirmDelete }}
+  output:
+    links:
+      - title: "Entorno eliminado"
+        url: "https://gitea-gitea.apps.cluster-4kzmc.dynamic.redhatworkshops.io"

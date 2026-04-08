@@ -192,7 +192,7 @@ spec:
         clientAuthenticatorType: client-secret
         fullScopeAllowed: true
         redirectUris:
-          - 'https://backstage-developer-hub-developer-hub.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/api/auth/oidc/handler/frame'
+          - 'https://backstage-developer-hub-developer-hub.apps.cluster-4kzmc.dynamic.redhatworkshops.io/api/auth/oidc/handler/frame'
         frontchannelLogout: true
         serviceAccountsEnabled: true
         clientId: backstage
@@ -226,7 +226,7 @@ spec:
           realm_client: 'false'
         protocol: openid-connect
         webOrigins:
-          - 'https://backstage-developer-hub-developer-hub.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com/'
+          - 'https://backstage-developer-hub-developer-hub.apps.cluster-4kzmc.dynamic.redhatworkshops.io/'
         consentRequired: false
         protocolMappers:
           - config:
@@ -564,21 +564,21 @@ spec:
         id: 9ca37cc0-6daf-40e2-a167-7c924a2bc876
         serviceAccountClientId: backstage-plugin
         requiredActions: []
-      # Developer Hub Users - 10 usuarios con acceso común
-      # Distributed randomly across existing groups
+      # Developer Hub Users - 30 usuarios uniformes para workshop
+      # Todos en /developers con password Welcome123! y username userN
       - disableableCredentialTypes: []
         enabled: true
         emailVerified: true
-        email: user1@developer-hub.local
+        email: user1@connectivity-link.local
         firstName: User
-        lastName: One
+        lastName: "1"
         realmRoles:
           - default-roles-backstage
         groups:
           - /developers
-        username: user1-dev
+        username: user1
         totp: false
-        id: a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d
+        id: 7f3a8b2c-4d9e-4f1a-9e2b-3c4d5e6f7a01
         requiredActions: []
         credentials:
           - type: password
@@ -587,16 +587,16 @@ spec:
       - disableableCredentialTypes: []
         enabled: true
         emailVerified: true
-        email: user2@developer-hub.local
+        email: user2@connectivity-link.local
         firstName: User
-        lastName: Two
+        lastName: "2"
         realmRoles:
           - default-roles-backstage
         groups:
           - /developers
-        username: user2-dev
+        username: user2
         totp: false
-        id: b2c3d4e5-f6a7-5b6c-9d0e-1f2a3b4c5d6e
+        id: 8e4b9c3d-5f0e-4a2b-8f3c-4d5e6f7a8b02
         requiredActions: []
         credentials:
           - type: password
@@ -605,16 +605,16 @@ spec:
       - disableableCredentialTypes: []
         enabled: true
         emailVerified: true
-        email: user3@developer-hub.local
+        email: user3@connectivity-link.local
         firstName: User
-        lastName: Three
+        lastName: "3"
         realmRoles:
           - default-roles-backstage
         groups:
-          - /devteam1
-        username: user3-devteam1
+          - /developers
+        username: user3
         totp: false
-        id: c3d4e5f6-a7b8-6c7d-0e1f-2a3b4c5d6e7f
+        id: 9f5c0d4e-6a1f-4b3c-9d4e-5e6f7a8b9c03
         requiredActions: []
         credentials:
           - type: password
@@ -623,16 +623,16 @@ spec:
       - disableableCredentialTypes: []
         enabled: true
         emailVerified: true
-        email: user4@developer-hub.local
+        email: user4@connectivity-link.local
         firstName: User
-        lastName: Four
+        lastName: "4"
         realmRoles:
           - default-roles-backstage
         groups:
-          - /devteam1
-        username: user4-devteam1
+          - /developers
+        username: user4
         totp: false
-        id: d4e5f6a7-b8c9-7d8e-1f2a-3b4c5d6e7f8a
+        id: a06d1e5f-7b20-4c4d-0e5f-6f7a8b9c0d04
         requiredActions: []
         credentials:
           - type: password
@@ -641,16 +641,16 @@ spec:
       - disableableCredentialTypes: []
         enabled: true
         emailVerified: true
-        email: user5@developer-hub.local
+        email: user5@connectivity-link.local
         firstName: User
-        lastName: Five
+        lastName: "5"
         realmRoles:
           - default-roles-backstage
         groups:
-          - /infrastructure
-        username: user5-infra
+          - /developers
+        username: user5
         totp: false
-        id: e5f6a7b8-c9d0-8e9f-2a3b-4c5d6e7f8a9b
+        id: b17e2f60-8c31-4d5e-1f60-7a8b9c0d1e05
         requiredActions: []
         credentials:
           - type: password
@@ -659,16 +659,16 @@ spec:
       - disableableCredentialTypes: []
         enabled: true
         emailVerified: true
-        email: user6@developer-hub.local
+        email: user6@connectivity-link.local
         firstName: User
-        lastName: Six
+        lastName: "6"
         realmRoles:
           - default-roles-backstage
         groups:
-          - /infrastructure
-        username: user6-infra
+          - /developers
+        username: user6
         totp: false
-        id: f6a7b8c9-d0e1-9f0a-3b4c-5d6e7f8a9b0c
+        id: c28f3071-9d42-4e6f-2061-8b9c0d1e2f06
         requiredActions: []
         credentials:
           - type: password
@@ -677,16 +677,16 @@ spec:
       - disableableCredentialTypes: []
         enabled: true
         emailVerified: true
-        email: user7@developer-hub.local
+        email: user7@connectivity-link.local
         firstName: User
-        lastName: Seven
+        lastName: "7"
         realmRoles:
           - default-roles-backstage
         groups:
-          - /platformengineers
-        username: user7-platform
+          - /developers
+        username: user7
         totp: false
-        id: a7b8c9d0-e1f2-0a1b-4c5d-6e7f8a9b0c1d
+        id: d3904182-ae53-4f70-3172-9c0d1e2f3a07
         requiredActions: []
         credentials:
           - type: password
@@ -695,16 +695,16 @@ spec:
       - disableableCredentialTypes: []
         enabled: true
         emailVerified: true
-        email: user8@developer-hub.local
+        email: user8@connectivity-link.local
         firstName: User
-        lastName: Eight
+        lastName: "8"
         realmRoles:
           - default-roles-backstage
         groups:
-          - /platformengineers
-        username: user8-platform
+          - /developers
+        username: user8
         totp: false
-        id: b8c9d0e1-f2a3-1b2c-5d6e-7f8a9b0c1d2e
+        id: e4a15293-bf64-4081-4283-0d1e2f3a4b08
         requiredActions: []
         credentials:
           - type: password
@@ -713,16 +713,16 @@ spec:
       - disableableCredentialTypes: []
         enabled: true
         emailVerified: true
-        email: user9@developer-hub.local
+        email: user9@connectivity-link.local
         firstName: User
-        lastName: Nine
+        lastName: "9"
         realmRoles:
           - default-roles-backstage
         groups:
-          - /rhdh
-        username: user9-rhdh
+          - /developers
+        username: user9
         totp: false
-        id: c9d0e1f2-a3b4-2c3d-6e7f-8a9b0c1d2e3f
+        id: f5b263a4-c075-4192-5394-1e2f3a4b5c09
         requiredActions: []
         credentials:
           - type: password
@@ -731,16 +731,376 @@ spec:
       - disableableCredentialTypes: []
         enabled: true
         emailVerified: true
-        email: user10@developer-hub.local
+        email: user10@connectivity-link.local
         firstName: User
-        lastName: Ten
+        lastName: "10"
         realmRoles:
           - default-roles-backstage
         groups:
-          - /rhdh
-        username: user10-rhdh
+          - /developers
+        username: user10
         totp: false
-        id: d0e1f2a3-b4c5-3d4e-7f8a-9b0c1d2e3f4a
+        id: 06c374b5-d186-42a3-6405-2f3a4b5c6d0a
+        requiredActions: []
+        credentials:
+          - type: password
+            value: Welcome123!
+            temporary: false
+      - disableableCredentialTypes: []
+        enabled: true
+        emailVerified: true
+        email: user11@connectivity-link.local
+        firstName: User
+        lastName: "11"
+        realmRoles:
+          - default-roles-backstage
+        groups:
+          - /developers
+        username: user11
+        totp: false
+        id: 17d485c6-e297-43b4-7516-3a4b5c6d7e0b
+        requiredActions: []
+        credentials:
+          - type: password
+            value: Welcome123!
+            temporary: false
+      - disableableCredentialTypes: []
+        enabled: true
+        emailVerified: true
+        email: user12@connectivity-link.local
+        firstName: User
+        lastName: "12"
+        realmRoles:
+          - default-roles-backstage
+        groups:
+          - /developers
+        username: user12
+        totp: false
+        id: 28e596d7-f3a8-44c5-8627-4b5c6d7e8f0c
+        requiredActions: []
+        credentials:
+          - type: password
+            value: Welcome123!
+            temporary: false
+      - disableableCredentialTypes: []
+        enabled: true
+        emailVerified: true
+        email: user13@connectivity-link.local
+        firstName: User
+        lastName: "13"
+        realmRoles:
+          - default-roles-backstage
+        groups:
+          - /developers
+        username: user13
+        totp: false
+        id: 39f6a7e8-04b9-45d6-9738-5c6d7e8f9a0d
+        requiredActions: []
+        credentials:
+          - type: password
+            value: Welcome123!
+            temporary: false
+      - disableableCredentialTypes: []
+        enabled: true
+        emailVerified: true
+        email: user14@connectivity-link.local
+        firstName: User
+        lastName: "14"
+        realmRoles:
+          - default-roles-backstage
+        groups:
+          - /developers
+        username: user14
+        totp: false
+        id: 4a07b8f9-15ca-46e7-a849-6d7e8f9a0b1e
+        requiredActions: []
+        credentials:
+          - type: password
+            value: Welcome123!
+            temporary: false
+      - disableableCredentialTypes: []
+        enabled: true
+        emailVerified: true
+        email: user15@connectivity-link.local
+        firstName: User
+        lastName: "15"
+        realmRoles:
+          - default-roles-backstage
+        groups:
+          - /developers
+        username: user15
+        totp: false
+        id: 5b18c90a-26db-47f8-b95a-7e8f9a0b1c2f
+        requiredActions: []
+        credentials:
+          - type: password
+            value: Welcome123!
+            temporary: false
+      - disableableCredentialTypes: []
+        enabled: true
+        emailVerified: true
+        email: user16@connectivity-link.local
+        firstName: User
+        lastName: "16"
+        realmRoles:
+          - default-roles-backstage
+        groups:
+          - /developers
+        username: user16
+        totp: false
+        id: 6c29da1b-37ec-48a9-ca6b-8f9a0b1c2d30
+        requiredActions: []
+        credentials:
+          - type: password
+            value: Welcome123!
+            temporary: false
+      - disableableCredentialTypes: []
+        enabled: true
+        emailVerified: true
+        email: user17@connectivity-link.local
+        firstName: User
+        lastName: "17"
+        realmRoles:
+          - default-roles-backstage
+        groups:
+          - /developers
+        username: user17
+        totp: false
+        id: 7d3aeb2c-48fd-49ba-db7c-9a0b1c2d3e41
+        requiredActions: []
+        credentials:
+          - type: password
+            value: Welcome123!
+            temporary: false
+      - disableableCredentialTypes: []
+        enabled: true
+        emailVerified: true
+        email: user18@connectivity-link.local
+        firstName: User
+        lastName: "18"
+        realmRoles:
+          - default-roles-backstage
+        groups:
+          - /developers
+        username: user18
+        totp: false
+        id: 8e4bfc3d-59fe-4acb-ec8d-0b1c2d3e4f52
+        requiredActions: []
+        credentials:
+          - type: password
+            value: Welcome123!
+            temporary: false
+      - disableableCredentialTypes: []
+        enabled: true
+        emailVerified: true
+        email: user19@connectivity-link.local
+        firstName: User
+        lastName: "19"
+        realmRoles:
+          - default-roles-backstage
+        groups:
+          - /developers
+        username: user19
+        totp: false
+        id: 9f5c0d4e-6a0f-4bdc-fd9e-1c2d3e4f5a63
+        requiredActions: []
+        credentials:
+          - type: password
+            value: Welcome123!
+            temporary: false
+      - disableableCredentialTypes: []
+        enabled: true
+        emailVerified: true
+        email: user20@connectivity-link.local
+        firstName: User
+        lastName: "20"
+        realmRoles:
+          - default-roles-backstage
+        groups:
+          - /developers
+        username: user20
+        totp: false
+        id: a06d1e5f-7b10-4ced-0e0f-2d3e4f5a6b74
+        requiredActions: []
+        credentials:
+          - type: password
+            value: Welcome123!
+            temporary: false
+      - disableableCredentialTypes: []
+        enabled: true
+        emailVerified: true
+        email: user21@connectivity-link.local
+        firstName: User
+        lastName: "21"
+        realmRoles:
+          - default-roles-backstage
+        groups:
+          - /developers
+        username: user21
+        totp: false
+        id: b17e2f60-8c21-4dfe-1f10-3e4f5a6b7c85
+        requiredActions: []
+        credentials:
+          - type: password
+            value: Welcome123!
+            temporary: false
+      - disableableCredentialTypes: []
+        enabled: true
+        emailVerified: true
+        email: user22@connectivity-link.local
+        firstName: User
+        lastName: "22"
+        realmRoles:
+          - default-roles-backstage
+        groups:
+          - /developers
+        username: user22
+        totp: false
+        id: c28f3071-9d32-4e0f-2021-4f5a6b7c8d96
+        requiredActions: []
+        credentials:
+          - type: password
+            value: Welcome123!
+            temporary: false
+      - disableableCredentialTypes: []
+        enabled: true
+        emailVerified: true
+        email: user23@connectivity-link.local
+        firstName: User
+        lastName: "23"
+        realmRoles:
+          - default-roles-backstage
+        groups:
+          - /developers
+        username: user23
+        totp: false
+        id: d3904182-ae43-4f1f-3132-5a6b7c8d9ea7
+        requiredActions: []
+        credentials:
+          - type: password
+            value: Welcome123!
+            temporary: false
+      - disableableCredentialTypes: []
+        enabled: true
+        emailVerified: true
+        email: user24@connectivity-link.local
+        firstName: User
+        lastName: "24"
+        realmRoles:
+          - default-roles-backstage
+        groups:
+          - /developers
+        username: user24
+        totp: false
+        id: e4a15293-bf54-402f-4243-6b7c8d9e0fb8
+        requiredActions: []
+        credentials:
+          - type: password
+            value: Welcome123!
+            temporary: false
+      - disableableCredentialTypes: []
+        enabled: true
+        emailVerified: true
+        email: user25@connectivity-link.local
+        firstName: User
+        lastName: "25"
+        realmRoles:
+          - default-roles-backstage
+        groups:
+          - /developers
+        username: user25
+        totp: false
+        id: f5b263a4-c065-413f-5354-7c8d9e0f1ac9
+        requiredActions: []
+        credentials:
+          - type: password
+            value: Welcome123!
+            temporary: false
+      - disableableCredentialTypes: []
+        enabled: true
+        emailVerified: true
+        email: user26@connectivity-link.local
+        firstName: User
+        lastName: "26"
+        realmRoles:
+          - default-roles-backstage
+        groups:
+          - /developers
+        username: user26
+        totp: false
+        id: 06c374b5-d176-424f-6465-8d9e0f1a2bda
+        requiredActions: []
+        credentials:
+          - type: password
+            value: Welcome123!
+            temporary: false
+      - disableableCredentialTypes: []
+        enabled: true
+        emailVerified: true
+        email: user27@connectivity-link.local
+        firstName: User
+        lastName: "27"
+        realmRoles:
+          - default-roles-backstage
+        groups:
+          - /developers
+        username: user27
+        totp: false
+        id: 17d485c6-e287-435f-7576-9e0f1a2b3ceb
+        requiredActions: []
+        credentials:
+          - type: password
+            value: Welcome123!
+            temporary: false
+      - disableableCredentialTypes: []
+        enabled: true
+        emailVerified: true
+        email: user28@connectivity-link.local
+        firstName: User
+        lastName: "28"
+        realmRoles:
+          - default-roles-backstage
+        groups:
+          - /developers
+        username: user28
+        totp: false
+        id: 28e596d7-f397-446f-8687-0f1a2b3c4dfc
+        requiredActions: []
+        credentials:
+          - type: password
+            value: Welcome123!
+            temporary: false
+      - disableableCredentialTypes: []
+        enabled: true
+        emailVerified: true
+        email: user29@connectivity-link.local
+        firstName: User
+        lastName: "29"
+        realmRoles:
+          - default-roles-backstage
+        groups:
+          - /developers
+        username: user29
+        totp: false
+        id: 39f6a7e8-04a7-457f-9798-1a2b3c4d5e0d
+        requiredActions: []
+        credentials:
+          - type: password
+            value: Welcome123!
+            temporary: false
+      - disableableCredentialTypes: []
+        enabled: true
+        emailVerified: true
+        email: user30@connectivity-link.local
+        firstName: User
+        lastName: "30"
+        realmRoles:
+          - default-roles-backstage
+        groups:
+          - /developers
+        username: user30
+        totp: false
+        id: 4a07b8f9-15b8-468f-a8a9-2b3c4d5e6f1e
         requiredActions: []
         credentials:
           - type: password

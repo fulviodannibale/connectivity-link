@@ -3,7 +3,7 @@
 # Sends chat completion requests and monitors token usage and rate limit responses.
 # Reference: https://developers.redhat.com/articles/2026/02/18/manage-ai-resource-use-tokenratelimitpolicy
 
-LITELLM_URL="https://litellm.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com"
+LITELLM_URL="https://litellm.apps.cluster-4kzmc.dynamic.redhatworkshops.io"
 API_KEY="sk-openshift-mcp-1234"
 MODEL="llama-scout-17b"
 

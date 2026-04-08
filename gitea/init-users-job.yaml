@@ -1,0 +1,141 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: gitea-init-users
+  namespace: gitea
+  annotations:
+    argocd.argoproj.io/sync-wave: "6"
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 5
+  template:
+    spec:
+      serviceAccountName: gitea-init-users
+      restartPolicy: OnFailure
+      containers:
+        - name: init-users
+          image: registry.redhat.io/openshift4/ose-cli:latest
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              set -e
+              GITEA_URL="http://gitea-http.gitea.svc.cluster.local:3000"
+              ADMIN_USER="gitea_admin"
+              ADMIN_PASS="openshift"
+              CLUSTER_DOMAIN="apps.cluster-4kzmc.dynamic.redhatworkshops.io"
+              USER_PASSWORD="Welcome123!"
+
+              echo "Waiting for Gitea to be ready..."
+              for i in $(seq 1 60); do
+                if curl -sf "$GITEA_URL/api/v1/version" > /dev/null 2>&1; then
+                  echo "Gitea is ready"
+                  break
+                fi
+                echo "Waiting... ($i/60)"
+                sleep 5
+              done
+
+              echo "Creating 30 users and their namespaces..."
+              for i in $(seq 1 30); do
+                USERNAME="user${i}"
+                EMAIL="${USERNAME}@connectivity-link.local"
+                NS="${USERNAME}-neuralbank"
+
+                echo "--- Processing ${USERNAME} ---"
+
+                # Create Gitea user
+                HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" \
+                  -X POST "$GITEA_URL/api/v1/admin/users" \
+                  -u "${ADMIN_USER}:${ADMIN_PASS}" \
+                  -H "Content-Type: application/json" \
+                  -d "{
+                    \"username\": \"${USERNAME}\",
+                    \"email\": \"${EMAIL}\",
+                    \"password\": \"${USER_PASSWORD}\",
+                    \"must_change_password\": false,
+                    \"login_name\": \"${USERNAME}\",
+                    \"visibility\": \"public\"
+                  }")
+                if [ "$HTTP_CODE" = "201" ]; then
+                  echo "  Created Gitea user ${USERNAME}"
+                elif [ "$HTTP_CODE" = "422" ]; then
+                  echo "  Gitea user ${USERNAME} already exists"
+                else
+                  echo "  Warning: Gitea user creation returned HTTP ${HTTP_CODE}"
+                fi
+
+                # Create namespace
+                cat <<NSEOF | oc apply -f - 2>/dev/null || true
+              apiVersion: v1
+              kind: Namespace
+              metadata:
+                name: ${NS}
+                labels:
+                  app.kubernetes.io/part-of: neuralbank-workshop
+                  workshop-user: "${USERNAME}"
+              NSEOF
+                echo "  Namespace ${NS} ensured"
+
+                # Create RoleBinding
+                cat <<RBEOF | oc apply -f - 2>/dev/null || true
+              apiVersion: rbac.authorization.k8s.io/v1
+              kind: RoleBinding
+              metadata:
+                name: ${USERNAME}-edit
+                namespace: ${NS}
+              subjects:
+                - kind: User
+                  name: ${USERNAME}
+                  apiGroup: rbac.authorization.k8s.io
+              roleRef:
+                kind: ClusterRole
+                name: edit
+                apiGroup: rbac.authorization.k8s.io
+              RBEOF
+                echo "  RoleBinding for ${USERNAME} in ${NS}"
+
+                # Create ResourceQuota
+                cat <<RQEOF | oc apply -f - 2>/dev/null || true
+              apiVersion: v1
+              kind: ResourceQuota
+              metadata:
+                name: neuralbank-quota
+                namespace: ${NS}
+              spec:
+                hard:
+                  requests.cpu: "600m"
+                  requests.memory: "1200Mi"
+                  limits.cpu: "2400m"
+                  limits.memory: "2400Mi"
+                  pods: "10"
+                  services: "8"
+                  persistentvolumeclaims: "5"
+                  requests.storage: "4Gi"
+                  secrets: "15"
+                  configmaps: "10"
+              RQEOF
+                echo "  ResourceQuota for ${NS}"
+
+                # Create LimitRange for PVCs
+                cat <<LREOF | oc apply -f - 2>/dev/null || true
+              apiVersion: v1
+              kind: LimitRange
+              metadata:
+                name: neuralbank-limits
+                namespace: ${NS}
+              spec:
+                limits:
+                  - type: PersistentVolumeClaim
+                    max:
+                      storage: 2Gi
+                    min:
+                      storage: 100Mi
+                    default:
+                      storage: 1Gi
+              LREOF
+                echo "  LimitRange for ${NS}"
+
+              done
+
+              echo "=== All 30 users and namespaces created ==="

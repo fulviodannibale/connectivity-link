@@ -10,7 +10,7 @@ spec:
     - name: litellm-gateway
       namespace: openshift-lightspeed
   hostnames:
-    - litellm.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+    - litellm.apps.cluster-4kzmc.dynamic.redhatworkshops.io
   rules:
     - matches:
         - path:

@@ -3,7 +3,7 @@
 # Generates continuous traffic across dev/test/prod environments
 # View in Kiali: https://kiali-openshift-cluster-observability-operator.apps.<cluster-domain>
 
-CLUSTER_DOMAIN="${CLUSTER_DOMAIN:-cluster-6tx4w.6tx4w.sandbox5380.opentlc.com}"
+CLUSTER_DOMAIN="${CLUSTER_DOMAIN:-cluster-4kzmc.dynamic.redhatworkshops.io}"
 
 DEV="https://nfl-wallet-dev.apps.${CLUSTER_DOMAIN}"
 TEST="https://nfl-wallet-test.apps.${CLUSTER_DOMAIN}"

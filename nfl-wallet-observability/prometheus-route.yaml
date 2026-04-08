@@ -9,7 +9,7 @@ metadata:
   labels:
     app.kubernetes.io/component: prometheus
 spec:
-  host: prometheus-observability.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+  host: prometheus-observability.apps.cluster-4kzmc.dynamic.redhatworkshops.io
   to:
     kind: Service
     name: connectivity-link-stack-prometheus

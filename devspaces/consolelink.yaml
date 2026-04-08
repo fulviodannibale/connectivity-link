@@ -6,7 +6,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "6"
 spec:
-  href: https://devspaces.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+  href: https://devspaces.apps.cluster-4kzmc.dynamic.redhatworkshops.io
   location: ApplicationMenu
   text: Red Hat OpenShift Dev Spaces
   applicationMenu:

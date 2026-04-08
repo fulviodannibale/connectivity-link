@@ -18,9 +18,11 @@ data:
     integrations:
       gitlab:
         - host: gitlab.com
-          # Token is required to avoid rate limits when using multiple providers
-          # Set GITLAB_INTEGRATION secret with your GITLAB personal access token
           token: ${GITLAB_INTEGRATION}
+      gitea:
+        - host: gitea-gitea.apps.cluster-4kzmc.dynamic.redhatworkshops.io
+          username: ${GITEA_ADMIN_USER}
+          password: ${GITEA_ADMIN_PASSWORD}
     auth:
       environment: production
       session:
@@ -73,10 +75,11 @@ data:
         allow:
           - host: gitlab.com
           - host: raw.gitlabusercontent.com
-          - host: nfl-wallet-dev.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
-          - host: nfl-wallet-test.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
-          - host: nfl-wallet-test-espn.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
-          - host: nfl-wallet-prod.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+          - host: gitea-gitea.apps.cluster-4kzmc.dynamic.redhatworkshops.io
+          - host: nfl-wallet-dev.apps.cluster-4kzmc.dynamic.redhatworkshops.io
+          - host: nfl-wallet-test.apps.cluster-4kzmc.dynamic.redhatworkshops.io
+          - host: nfl-wallet-test-espn.apps.cluster-4kzmc.dynamic.redhatworkshops.io
+          - host: nfl-wallet-prod.apps.cluster-4kzmc.dynamic.redhatworkshops.io
     signInPage: oidc
     catalog:
       providers:
@@ -268,6 +271,9 @@ data:
         # Red Hat Developer Hub Software Templates Collection
         - type: url
           target: https://raw.gitlabusercontent.com/redhat-developer/red-hat-developer-hub-software-templates/main/templates.yaml
+        # Neuralbank Workshop Software Templates
+        - type: url
+          target: https://gitlab.com/maximilianoPizarro/connectivity-link/blob/main/software-templates/templates-catalog.yaml
       rules:
           - allow: [Component, Group, User, Resource, Location, Template, API, APIProduct, System, Domain]
     # ArgoCD Integration
@@ -304,12 +310,12 @@ data:
     # Tekton/CI Pipeline Configuration
     # Configure Tekton integration for pipeline visualization
     tekton:
-      dashboardUrl: 'https://tekton-dashboard.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com'
+      dashboardUrl: 'https://tekton-dashboard.apps.cluster-4kzmc.dynamic.redhatworkshops.io'
       namespace: openshift-pipelines
     # CI/CD Integration
     ci:
       - name: tekton
-        baseUrl: 'https://tekton-dashboard.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com'
+        baseUrl: 'https://tekton-dashboard.apps.cluster-4kzmc.dynamic.redhatworkshops.io'
         # Optional: Configure authentication if needed
         # auth:
         #   token: ${TEKTON_TOKEN}

@@ -8,7 +8,7 @@ metadata:
     argocd.argoproj.io/sync-wave: "5"
 spec:
   hostnames:
-    - litemaas.apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
+    - litemaas.apps.cluster-4kzmc.dynamic.redhatworkshops.io
   parentRefs:
     - name: litemaas-gateway
       namespace: litemaas

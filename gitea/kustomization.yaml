@@ -1,0 +1,9 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - rolebinding.yaml
+  - route.yaml
+  - init-users-job.yaml
+  - argocd-repo-secret.yaml
+
+namespace: gitea
