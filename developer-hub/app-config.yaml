@@ -50,9 +50,6 @@ data:
             options:
               token: ${MCP_TOKEN}
               subject: mcp-clients              
-        keys:
-          - secret: "${BACKEND_SECRET}"
-          - secret: "${MCP_TOKEN}"
       actions:
         pluginSources:
           - software-catalog-mcp-tool

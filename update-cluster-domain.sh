@@ -13,8 +13,7 @@ NC='\033[0m' # No Color
 
 # Default demo cluster domain
 OLD_DOMAIN="apps.cluster-4kzmc.dynamic.redhatworkshops.io"
-# Previous domain: apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
-# Note: apps.ocp.qvvqq.sandbox503.opentlc.com is an external proxy alias for this cluster
+# Previous domains: apps.ocp.qvvqq.sandbox503.opentlc.com, apps.cluster-6tx4w.6tx4w.sandbox5380.opentlc.com
 
 echo -e "${YELLOW}========================================${NC}"
 echo -e "${YELLOW}Cluster Domain Update Script${NC}"
